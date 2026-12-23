@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { t } from './language.js'
 
 /** A modal that is open while it is on the page. Its content closes it by calling `close`. */
 export function Dialog({
@@ -36,7 +37,7 @@ export function Dialog({
             {title}
           </h2>
           <button type="button" className="pds-button pds-button-sm" onClick={close}>
-            Close
+            {t('Close')}
           </button>
         </header>
         {children(close)}

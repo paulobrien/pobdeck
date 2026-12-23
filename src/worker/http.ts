@@ -1,9 +1,17 @@
+import type { MessageValues } from '../shared/language.js'
+
 export function json(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 }
 
-export function errorResponse(status: number, code: string, message: string): Response {
-  return json({ error: { code, message } }, status)
+export function errorResponse(
+  status: number,
+  code: string,
+  message: string,
+  /** The parts of the message, for the page to translate. */
+  parts?: { template: string; values: MessageValues },
+): Response {
+  return json({ error: { code, message, ...parts } }, status)
 }
 
 /** Adds the headers every response should carry. Custom HTML frames set stricter ones themselves. */

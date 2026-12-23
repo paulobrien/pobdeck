@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ErrorMessage } from '../../app/action.js'
 import { useDeck } from '../../app/deck.js'
 import { ViewLinks } from '../../app/filter-group.js'
+import { t, type Message } from '../../app/language.js'
 import { Board } from './board.js'
 import { SetupDialog } from './setup-dialog.js'
 import { AddTask, TaskItems, useTaskEditor } from './task-items.js'
@@ -38,22 +39,22 @@ export function TasksScreen({ path }: { path: string }) {
       {error}
       <div className="flex flex-wrap items-center gap-2">
         <ViewLinks
-          label="Task views"
+          label={t('Task views')}
           current={path === 'board' ? 'board' : ''}
           views={VIEWS.map(([id, label]) => ({
             id,
-            label,
+            label: t(label),
             href: id ? `#/tasks/${id}` : '#/tasks',
           }))}
         />
         {categories.length > 0 && (
           <select
             className="pds-input deck-filter"
-            aria-label="Category"
+            aria-label={t('Category')}
             value={category ?? ''}
             onChange={(event) => setChosen(event.target.value)}
           >
-            <option value="">All categories</option>
+            <option value="">{t('All categories')}</option>
             {categories.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}
@@ -66,7 +67,7 @@ export function TasksScreen({ path }: { path: string }) {
           className="pds-button pds-button-sm pds-button-outline"
           onClick={() => setSettingUp(true)}
         >
-          Columns and categories
+          {t('Columns and categories')}
         </button>
       </div>
       {path === 'board' ? (
@@ -79,17 +80,17 @@ export function TasksScreen({ path }: { path: string }) {
         />
       ) : (
         <div className="pds-card pds-card-lg grid gap-6">
-          <AddTask label="New task" start={{ category }} />
-          {tasks.length === 0 && <p className="pds-hint">Nothing to do.</p>}
+          <AddTask label={t('New task')} start={{ category }} />
+          {tasks.length === 0 && <p className="pds-hint">{t('Nothing to do.')}</p>}
           {groupByDate(tasks, today).map(([title, group]) => (
             <section key={title} className="grid gap-3">
-              <h2 className="pds-card-title">{title}</h2>
+              <h2 className="pds-card-title">{t(title)}</h2>
               <TaskItems tasks={group} categories={categories} edit={edit} />
             </section>
           ))}
           {done.data.tasks.length > 0 && (
             <details>
-              <summary className="deck-summary">Recently done</summary>
+              <summary className="deck-summary">{t('Recently done')}</summary>
               <div className="pt-3">
                 <TaskItems tasks={done.data.tasks} categories={categories} edit={edit} />
               </div>
@@ -112,9 +113,9 @@ export function TasksScreen({ path }: { path: string }) {
   )
 }
 
-function groupByDate(tasks: Task[], today: string): [string, Task[]][] {
+function groupByDate(tasks: Task[], today: string): [Message, Task[]][] {
   const dated = tasks.filter(({ due }) => due !== null).sort((a, b) => a.due!.localeCompare(b.due!))
-  const groups: [string, Task[]][] = [
+  const groups: [Message, Task[]][] = [
     ['Overdue', dated.filter(({ due }) => due! < today)],
     ['Today', dated.filter(({ due }) => due === today)],
     ['Coming up', dated.filter(({ due }) => due! > today)],

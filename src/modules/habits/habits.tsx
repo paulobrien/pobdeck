@@ -1,3 +1,4 @@
+import { locale, t } from '../../app/language.js'
 import { runCommand } from '../../app/api.js'
 import { useCommand } from '../../app/deck.js'
 import { DAY_NAMES } from '../../app/fields.js'
@@ -49,11 +50,11 @@ export const levelOf = (habit: HabitFields, count: number) =>
   count === 0 ? 0 : count < dailyGoal(habit) ? 1 : 2
 
 export const plural = (count: number, word: string) =>
-  `${count.toLocaleString()} ${word}${count === 1 ? '' : 's'}`
+  `${count.toLocaleString(locale())} ${word}${count === 1 ? '' : 's'}`
 
 export function describeSchedule({ every, weekdays, target }: HabitFields): string {
   if (every === 'week') return `${target === 1 ? 'Once' : plural(target, 'time')} a week`
-  const days = weekdays.length ? weekdays.map((day) => DAY_NAMES[day]).join(', ') : 'Every day'
+  const days = weekdays.length ? weekdays.map((day) => t(DAY_NAMES[day])).join(', ') : 'Every day'
   return target === 1 ? days : `${days}, ${plural(target, 'time')}`
 }
 

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { LANGUAGES } from '../../shared/language.js'
 import { isTimeZone, todayIn } from '../../shared/dates.js'
 import { defineWrite } from './define.js'
 import { CommandError } from './errors.js'
@@ -17,6 +18,8 @@ const settingsData = z.object({
   // Settings saved before there were tasks have neither of these.
   timeZone: z.string().default('Europe/London'),
   dayStart: z.number().int().default(0),
+  // Settings saved before there was a choice of language have none.
+  language: z.enum(['system', ...LANGUAGES]).default('system'),
 })
 type SettingsData = z.infer<typeof settingsData>
 
@@ -86,10 +89,16 @@ export const settingsUpdate = defineWrite({
       .max(12)
       .optional()
       .describe('The hour a new day starts. At 4, a task ticked at 2am counts for the day before.'),
+    language: settingsData.shape.language
+      .unwrap()
+      .optional()
+      .describe(
+        'The language of the page’s own words: fr for French, or system to follow the browser.',
+      ),
   }),
   output: z.object({ settings: settingsSchema }),
   destructive: true,
-  async prepare({ version, name, appearance, theme, timeZone, dayStart }, { db }, draft) {
+  async prepare({ version, name, appearance, theme, timeZone, dayStart, language }, { db }, draft) {
     const before = await findRecord(db, settingsType, SETTINGS_ID)
     if (theme !== undefined && (await resolveTheme(db, theme)).id !== theme) {
       throw new CommandError('not_found', 'There is no theme with this id. See themes_list.')
@@ -100,6 +109,7 @@ export const settingsUpdate = defineWrite({
       theme: theme ?? before.data.theme,
       timeZone: timeZone ?? before.data.timeZone,
       dayStart: dayStart ?? before.data.dayStart,
+      language: language ?? before.data.language,
     }
     return {
       summary: 'Changed the settings',

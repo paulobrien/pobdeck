@@ -40,6 +40,14 @@ Follow [Work on the code](README.md#work-on-the-code) in the README. Everything 
 - **Use the design tokens** for colours, type and corners, and try your change in light and dark, on a phone width and with a keyboard.
 - **Nothing private in the repo.** That means no account or resource ids, secrets, real addresses or personal data, including in tests and screenshots.
 
+## Translations
+
+The page is written in English. Each other language has a file in `src/app/languages`, which gives its words for each piece of English. To correct one, change the text on the right. Keep names in curly brackets, such as `{count}`, as they are.
+
+To add a language, copy `fr.ts` and add the language to `src/shared/language.ts`, `src/app/language.tsx` and `src/app/settings-dialog.tsx`. Corrections from people who speak the language every day are especially welcome.
+
+If you write new text for the page and do not speak French, put your best attempt and say so in the pull request.
+
 ## Send a pull request
 
 1. Fork the repo and make a branch.

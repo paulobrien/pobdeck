@@ -1,13 +1,15 @@
-/** Part of a date, such as its weekday, in the words of this device's language. */
+import { locale, t } from './language.js'
+
+/** Part of a date, such as its weekday, in the words of the page's language. */
 export const datePart = (date: string, options: Intl.DateTimeFormatOptions) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, { ...options, timeZone: 'UTC' })
+  new Date(`${date}T00:00:00Z`).toLocaleDateString(locale(), { ...options, timeZone: 'UTC' })
 
 export const describeTime = (time: string) =>
-  new Date(`1970-01-01T${time}`).toLocaleTimeString(undefined, { timeStyle: 'short' })
+  new Date(`1970-01-01T${time}`).toLocaleTimeString(locale(), { timeStyle: 'short' })
 
 export const describeTimes = (time: string, endTime = '') =>
   time === ''
-    ? 'All day'
+    ? t('All day')
     : endTime === '' || endTime === time
       ? describeTime(time)
-      : `${describeTime(time)} to ${describeTime(endTime)}`
+      : t('{start} to {end}', { start: describeTime(time), end: describeTime(endTime) })

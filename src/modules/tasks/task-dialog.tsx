@@ -5,6 +5,7 @@ import { useDeck } from '../../app/deck.js'
 import { Dialog } from '../../app/dialog.js'
 import { MarkdownInput } from '../../app/markdown-input.js'
 import { Field } from '../../app/fields.js'
+import { t } from '../../app/language.js'
 import { RepeatFields } from '../../app/repeat-fields.js'
 import {
   PRIORITIES,
@@ -70,10 +71,10 @@ export function TaskDialog({
   }
 
   return (
-    <Dialog title="Edit task" onClose={onClose}>
+    <Dialog title={t('Edit task')} onClose={onClose}>
       {(close) => (
         <form onSubmit={(event) => submit(event, close)} className="grid gap-4">
-          <Field label="Title">
+          <Field label={t('Title')}>
             {(id) => (
               <input
                 id={id}
@@ -86,7 +87,7 @@ export function TaskDialog({
             )}
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Due">
+            <Field label={t('Due')}>
               {(id) => (
                 <input
                   id={id}
@@ -101,7 +102,7 @@ export function TaskDialog({
                 />
               )}
             </Field>
-            <Field label="Priority">
+            <Field label={t('Priority')}>
               {(id) => (
                 <select
                   id={id}
@@ -109,15 +110,15 @@ export function TaskDialog({
                   value={form.priority}
                   onChange={(event) => set({ priority: event.target.value as Priority })}
                 >
-                  {Object.entries(PRIORITIES).map(([value, label]) => (
+                  {(Object.keys(PRIORITIES) as Priority[]).map((value) => (
                     <option key={value} value={value}>
-                      {label}
+                      {t(PRIORITIES[value])}
                     </option>
                   ))}
                 </select>
               )}
             </Field>
-            <Field label="Column">
+            <Field label={t('Column')}>
               {(id) => (
                 <select
                   id={id}
@@ -133,7 +134,7 @@ export function TaskDialog({
                 </select>
               )}
             </Field>
-            <Field label="Category">
+            <Field label={t('Category')}>
               {(id) => (
                 <select
                   id={id}
@@ -141,7 +142,7 @@ export function TaskDialog({
                   value={form.category ?? ''}
                   onChange={(event) => set({ category: event.target.value || null })}
                 >
-                  <option value="">None</option>
+                  <option value="">{t('None')}</option>
                   {categories.map(({ id: value, name }) => (
                     <option key={value} value={value}>
                       {name}
@@ -154,7 +155,7 @@ export function TaskDialog({
           {!task.done && (
             <RepeatFields repeat={form.repeat} onChange={(repeat) => set({ repeat })} />
           )}
-          <Field label="Notes">
+          <Field label={t('Notes')}>
             {(id) => (
               <MarkdownInput
                 id={id}
@@ -175,7 +176,7 @@ export function TaskDialog({
           <ErrorMessage error={error} />
           <div className="flex gap-2">
             <button type="submit" className="pds-button pds-button-primary" disabled={busy}>
-              {busy ? 'Saving…' : 'Save'}
+              {t(busy ? 'Saving…' : 'Save')}
             </button>
             <button
               type="button"
@@ -189,7 +190,7 @@ export function TaskDialog({
                 )
               }
             >
-              Delete
+              {t('Delete')}
             </button>
           </div>
         </form>
@@ -219,13 +220,13 @@ function Subtasks({
 
   return (
     <fieldset className="grid gap-2">
-      <legend className="pds-label mb-2">Steps</legend>
+      <legend className="pds-label mb-2">{t('Steps')}</legend>
       {subtasks.map((subtask, index) => (
         <div key={index} className="flex items-center gap-2">
           <input
             type="checkbox"
             className="deck-checkbox"
-            aria-label={`Done: ${subtask.text}`}
+            aria-label={t('Done: {title}', { title: subtask.text })}
             checked={subtask.done}
             onChange={(event) =>
               onChange(subtasks.with(index, { ...subtask, done: event.target.checked }))
@@ -233,7 +234,7 @@ function Subtasks({
           />
           <input
             className="pds-input"
-            aria-label={`Step ${index + 1}`}
+            aria-label={t('Step {number}', { number: index + 1 })}
             required
             maxLength={200}
             value={subtask.text}
@@ -244,18 +245,18 @@ function Subtasks({
           <button
             type="button"
             className="pds-button pds-button-sm"
-            aria-label={`Remove step ${index + 1}`}
+            aria-label={t('Remove step {number}', { number: index + 1 })}
             onClick={() => onChange(subtasks.toSpliced(index, 1))}
           >
-            Remove
+            {t('Remove')}
           </button>
         </div>
       ))}
       <div className="flex gap-2">
         <input
           className="pds-input"
-          aria-label="New step"
-          placeholder="New step"
+          aria-label={t('New step')}
+          placeholder={t('New step')}
           maxLength={200}
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -272,7 +273,7 @@ function Subtasks({
           disabled={!text.trim() || subtasks.length >= 100}
           onClick={add}
         >
-          Add
+          {t('Add')}
         </button>
       </div>
     </fieldset>

@@ -1,4 +1,5 @@
 import { version } from '../../package.json'
+import { t } from './language.js'
 
 const RELEASES = 'https://github.com/paulobrien/pobdeck/releases'
 
@@ -6,9 +7,9 @@ const RELEASES = 'https://github.com/paulobrien/pobdeck/releases'
 export function About() {
   return (
     <p className="pds-hint">
-      POBdeck version {version}.{' '}
+      {t('POBdeck version {version}.', { version })}{' '}
       <a className="deck-link" href={RELEASES} target="_blank" rel="noopener noreferrer">
-        See all releases
+        {t('See all releases')}
       </a>
     </p>
   )

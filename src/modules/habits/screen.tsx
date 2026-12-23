@@ -4,6 +4,7 @@ import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
 import { useDeck } from '../../app/deck.js'
 import { Empty } from '../../app/empty.js'
+import { t } from '../../app/language.js'
 import { DAY_NAMES } from '../../app/fields.js'
 import { addDays, weekdayOf } from '../../shared/dates.js'
 import { HabitDialog } from './habit-dialog.js'
@@ -180,7 +181,7 @@ function RecentDays({ habit, today }: { habit: Habit; today: string }) {
               disabled={busy}
               onClick={() => set(date, level === 2 ? 0 : dailyGoal(habit))}
             >
-              {date === today ? 'Today' : DAY_NAMES[weekdayOf(date)]}
+              {date === today ? 'Today' : t(DAY_NAMES[weekdayOf(date)])}
               <span
                 className="deck-day-mark"
                 data-level={level}

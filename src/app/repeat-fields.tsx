@@ -1,13 +1,21 @@
 import type { Repeat, Unit } from '../shared/dates.js'
 import { Field, WeekdayPicker } from './fields.js'
+import { t, type Message } from './language.js'
 
 export type RepeatChoice = Omit<Repeat, 'from'>
 
-const UNITS: Record<Unit, string> = {
+const UNITS: Record<Unit, Message> = {
   day: 'Daily',
   week: 'Weekly',
   month: 'Monthly',
   year: 'Yearly',
+}
+
+const HOW_MANY: Record<Unit, Message> = {
+  day: 'Every how many days',
+  week: 'Every how many weeks',
+  month: 'Every how many months',
+  year: 'Every how many years',
 }
 
 /** How often something repeats, or never. */
@@ -21,7 +29,7 @@ export function RepeatFields({
   return (
     <div className="grid gap-3">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Repeat">
+        <Field label={t('Repeat')}>
           {(id) => (
             <select
               id={id}
@@ -39,17 +47,17 @@ export function RepeatFields({
                 )
               }
             >
-              <option value="">Never</option>
-              {Object.entries(UNITS).map(([unit, label]) => (
+              <option value="">{t('Never')}</option>
+              {(Object.keys(UNITS) as Unit[]).map((unit) => (
                 <option key={unit} value={unit}>
-                  {label}
+                  {t(UNITS[unit])}
                 </option>
               ))}
             </select>
           )}
         </Field>
         {repeat && (
-          <Field label={`Every how many ${repeat.unit}s`}>
+          <Field label={t(HOW_MANY[repeat.unit])}>
             {(id) => (
               <input
                 id={id}
@@ -67,12 +75,12 @@ export function RepeatFields({
       </div>
       {repeat?.unit === 'week' && (
         <fieldset>
-          <legend className="pds-label mb-2">On these days</legend>
+          <legend className="pds-label mb-2">{t('On these days')}</legend>
           <WeekdayPicker
             chosen={repeat.weekdays}
             onChange={(weekdays) => onChange({ ...repeat, weekdays })}
           />
-          <p className="pds-hint mt-2">Choose none to use the weekday of its date.</p>
+          <p className="pds-hint mt-2">{t('Choose none to use the weekday of its date.')}</p>
         </fieldset>
       )}
     </div>

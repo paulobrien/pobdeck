@@ -48,6 +48,18 @@ For text with formatting, show it with `Markdown` from `src/app/markdown.tsx` an
 
 `src/app/fields.tsx` has a labelled field, a weekday picker and colour names. Give an element `data-colour` with a name from `src/shared/colours.ts`, and use `--deck-colour` in its styles. Teal, violet and pink are for telling groups apart. Blue, green, amber and red also mean a status.
 
+## Words on the page
+
+Tasks and Settings can be translated, and other screens will follow. In those, wrap the page's own words in `t` from `src/app/language.tsx`, as in `t('Add to {column}', { column: name })`. The English is the key, and it does not compile until `src/app/languages/fr.ts` has the French.
+
+- Write whole sentences. Do not join pieces, because other languages order them differently.
+- For a count, use `plural(count, '{count} step', '{count} steps')`.
+- To put a link or other element in a sentence, use `rich`.
+- Call these while drawing, not when the file loads, because the language can change. A list at the top of a file can hold the English, typed as `Message`.
+- Give `locale()` to `toLocaleString` and `Intl`.
+
+In a command, give `CommandError` anything that varies as a value, as in `new CommandError('conflict', 'It holds up to {max}.', { max })`. Agents get it in English, and the page translates it if it can. Tool descriptions stay in English.
+
 ## Screens
 
 A `screen` has a name, a title and a component. It is linked beside the dashboards and shown at `#/name`. The component gets whatever follows the name as `path`. Set `wide` for a screen that fills the window. `useDeck().today` is the owner's date, and changes when their day does. In a command, use `readToday`.

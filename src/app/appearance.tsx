@@ -1,6 +1,7 @@
 import type { ColourName, Colours } from '../shared/theme.js'
 import { FilterGroup } from './filter-group.js'
 import { ErrorMessage, useAction } from './action.js'
+import { t, type Message } from './language.js'
 import { runCommand, type Appearance, type Settings, type Theme } from './api.js'
 
 interface Look {
@@ -9,7 +10,7 @@ interface Look {
 }
 
 const STORAGE_KEY = 'pobdeck-look'
-export const CHOICES: [Appearance, string][] = [
+export const CHOICES: [Appearance, Message][] = [
   ['system', 'Auto'],
   ['light', 'Light'],
   ['dark', 'Dark'],
@@ -146,12 +147,12 @@ export function AppearanceToggle({
   return (
     <div className="grid gap-2">
       <FilterGroup
-        label="Appearance"
+        label={t('Appearance')}
         value={settings.appearance}
         onValueChange={(value) => {
           if (!busy && settings.appearance !== value) void choose(value)
         }}
-        options={CHOICES.map(([value, label]) => ({ value, label }))}
+        options={CHOICES.map(([value, label]) => ({ value, label: t(label) }))}
       />
       <ErrorMessage error={error} />
     </div>

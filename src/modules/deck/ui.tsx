@@ -1,3 +1,4 @@
+import { locale } from '../../app/language.js'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand, type Widget } from '../../app/api.js'
 import { useDeck, type ModuleUi } from '../../app/deck.js'
@@ -22,7 +23,7 @@ function NumberWidget({
   const { value, unit, caption } = widget.settings
   return (
     <Stat label={caption}>
-      {value.toLocaleString(undefined, { maximumFractionDigits: 10 })}
+      {value.toLocaleString(locale(), { maximumFractionDigits: 10 })}
       {unit && <span className="pds-card-title"> {unit}</span>}
     </Stat>
   )

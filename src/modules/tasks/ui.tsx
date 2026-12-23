@@ -1,6 +1,7 @@
 import { ErrorMessage } from '../../app/action.js'
 import { runCommand, type Widget } from '../../app/api.js'
 import { useDeck, type ModuleUi } from '../../app/deck.js'
+import { locale, plural, t, type Message } from '../../app/language.js'
 import { Stat } from '../../app/stat.js'
 import { addDays } from '../../shared/dates.js'
 import { TasksScreen } from './screen.js'
@@ -12,7 +13,7 @@ const SHOWN = 50
 
 const lacks = (data: TaskList | null, category: string) =>
   data !== null && category !== '' && !data.categories.some(({ id }) => id === category)
-const NoCategory = () => <p className="pds-hint">This category is no longer on the deck.</p>
+const NoCategory = () => <p className="pds-hint">{t('This category is no longer on the deck.')}</p>
 
 function DueWidget({ widget }: { widget: Widget<{ days: number; category: string }> }) {
   const { today } = useDeck()
@@ -27,9 +28,13 @@ function DueWidget({ widget }: { widget: Widget<{ days: number; category: string
     <TasksWidget
       data={data}
       error={error}
-      label="Add for today"
+      label={t('Add for today')}
       start={{ due: today, category: category || null }}
-      empty={days === 0 ? 'Nothing due today.' : `Nothing due in the next ${days} days.`}
+      empty={
+        days === 0
+          ? t('Nothing due today.')
+          : plural(days, 'Nothing due today or tomorrow.', 'Nothing due in the next {count} days.')
+      }
     />
   )
 }
@@ -43,15 +48,16 @@ function ColumnWidget({ widget }: { widget: Widget<{ column: string; category: s
     ...(category && { category }),
   })
   const name = data && columnName(data.columns, column)
-  if (data && !name) return <p className="pds-hint">This column is no longer on the board.</p>
+  if (data && !name)
+    return <p className="pds-hint">{t('This column is no longer on the board.')}</p>
   if (lacks(data, category)) return <NoCategory />
   return (
     <TasksWidget
       data={data}
       error={error}
-      label={`Add to ${name}`}
+      label={t('Add to {column}', { column: name ?? '' })}
       start={column === 'done' ? null : { column, category: category || null }}
-      empty={`Nothing in ${name}.`}
+      empty={t('Nothing in {column}.', { column: name ?? '' })}
     />
   )
 }
@@ -80,7 +86,10 @@ function TasksWidget({
           <TaskItems tasks={data.tasks} categories={data.categories} edit={edit} />
           {data.total > data.tasks.length && (
             <p className="pds-hint">
-              Showing {data.tasks.length} of {data.total} tasks.
+              {t('Showing {shown} of {total} tasks.', {
+                shown: data.tasks.length,
+                total: data.total,
+              })}
             </p>
           )}
           {start && <AddTask label={label} start={start} />}
@@ -91,11 +100,11 @@ function TasksWidget({
   )
 }
 
-const COUNTS: Record<keyof TaskList['counts'], string> = {
-  open: 'open',
-  overdue: 'overdue',
-  today: 'due today',
-  doneToday: 'done today',
+const COUNTS: Record<keyof TaskList['counts'], [one: Message, other: Message]> = {
+  open: ['Task open', 'Tasks open'],
+  overdue: ['Task overdue', 'Tasks overdue'],
+  today: ['Task due today', 'Tasks due today'],
+  doneToday: ['Task done today', 'Tasks done today'],
 }
 
 function CountWidget({ widget }: { widget: Widget<{ count: keyof typeof COUNTS }> }) {
@@ -103,8 +112,8 @@ function CountWidget({ widget }: { widget: Widget<{ count: keyof typeof COUNTS }
   const { data, error } = useTasks({ limit: 1 })
   if (!data) return <ErrorMessage error={error} />
   return (
-    <Stat href="#/tasks" label={`${data.counts[count] === 1 ? 'Task' : 'Tasks'} ${COUNTS[count]}`}>
-      {data.counts[count].toLocaleString()}
+    <Stat href="#/tasks" label={plural(data.counts[count], ...COUNTS[count])}>
+      {data.counts[count].toLocaleString(locale())}
     </Stat>
   )
 }

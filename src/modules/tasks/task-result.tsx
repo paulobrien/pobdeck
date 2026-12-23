@@ -1,6 +1,7 @@
 import { DONE } from './limits.js'
 import { ErrorMessage } from '../../app/action.js'
 import { Dialog } from '../../app/dialog.js'
+import { t } from '../../app/language.js'
 import { LoadRecord } from '../../app/record.js'
 import { TaskDialog } from './task-dialog.js'
 import { useTasks, type Task } from './tasks.js'
@@ -10,7 +11,7 @@ export function TaskResult({ id, onClose }: { id: string; onClose: () => void })
   const { data, error } = useTasks({ limit: 1 })
   if (!data) {
     return error === null ? null : (
-      <Dialog title="Task" onClose={onClose}>
+      <Dialog title={t('Task')} onClose={onClose}>
         {() => <ErrorMessage error={error} />}
       </Dialog>
     )

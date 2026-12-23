@@ -287,6 +287,8 @@ The tracked items filter is a row of buttons that narrows every box of tracked i
 
 The deck is called My Deck until you change its name under **Settings**. The name is at the top of every page and in the browser tab, and is used when you install the deck as an app. An app that is already installed may keep its old name.
 
+The page is in English. A French translation has started: choose **Français** under **Settings > Language** to use it for Settings, Tasks and the buttons at the top. The rest stays in English for now, and so do the names that a new deck starts with, such as the To do column, which you can rename. [Contributing](CONTRIBUTING.md#translations) says how to help.
+
 Two themes come with the deck, Fun and Corporate. To make your own, press Ctrl+K and choose **Theme**, then **New theme**. It starts from the one in use, with colours for light and dark, and shows a sample as you change them. It cannot be saved while any text or button would be too hard to see, going by the WCAG AA contrast ratios. Agents can make themes too, with the same check.
 
 **Export** saves a custom theme as a JSON file to share. **Import a theme** opens one in the editor, so you can look before you save it.
@@ -408,7 +410,7 @@ It needs a connection to open. If you lose it while writing a note, your words a
 | `undo`               | Undoes one change, whoever made it                                                                                  |
 | `trash_list`         | Lists deleted items                                                                                                 |
 | `trash_restore`      | Puts a deleted item back                                                                                            |
-| `settings_update`    | Sets the deck's name, theme, light or dark, the time zone and when a new day starts                                 |
+| `settings_update`    | Sets the deck's name, theme, light or dark, language, the time zone and when a new day starts                       |
 | `themes_list`        | Lists the themes and their colours                                                                                  |
 | `theme_edit`         | Adds, changes or deletes a custom theme. Its text must be readable                                                  |
 

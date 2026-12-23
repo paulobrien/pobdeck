@@ -2,6 +2,7 @@ import { GripVertical } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { useDeck } from '../../app/deck.js'
+import { t } from '../../app/language.js'
 import { AddTask, TaskItem } from './task-items.js'
 import { updateTask, type Category, type Column, type Task } from './tasks.js'
 
@@ -146,7 +147,7 @@ export function Board({
                         type="button"
                         className="deck-handle deck-board-handle"
                         data-handle={task.id}
-                        aria-label={`Move ${task.title} with the arrow keys`}
+                        aria-label={t('Move {title} with the arrow keys', { title: task.title })}
                         onKeyDown={(event) => onKeyDown(event, task)}
                       >
                         <GripVertical aria-hidden="true" className="deck-button-icon" />
@@ -156,7 +157,10 @@ export function Board({
                 ))}
               </ul>
               {!column.done && (
-                <AddTask label={`Add to ${column.name}`} start={{ column: column.id, category }} />
+                <AddTask
+                  label={t('Add to {column}', { column: column.name })}
+                  start={{ column: column.id, category }}
+                />
               )}
             </section>
           )

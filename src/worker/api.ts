@@ -51,7 +51,8 @@ export async function handleApi(
     )
   } catch (error) {
     if (error instanceof CommandError) {
-      return errorResponse(STATUS[error.code], error.code, error.message)
+      const { code, message, template, values } = error
+      return errorResponse(STATUS[code], code, message, { template, values })
     }
     throw error
   }

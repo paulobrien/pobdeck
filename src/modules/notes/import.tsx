@@ -1,3 +1,4 @@
+import { locale } from '../../app/language.js'
 import { readExported } from '../../app/exported.js'
 import { useRef, useSyncExternalStore, type ChangeEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
@@ -287,7 +288,7 @@ export function Files() {
     const long = notes.findIndex(({ text }) => text.length > MAX_TEXT)
     if (long >= 0) {
       throw new Error(
-        `${files[long]!.name} is too long. A note can be up to ${MAX_TEXT.toLocaleString()} characters, so nothing was added.`,
+        `${files[long]!.name} is too long. A note can be up to ${MAX_TEXT.toLocaleString(locale())} characters, so nothing was added.`,
       )
     }
     return { notes, total: notes.length, said: '' }

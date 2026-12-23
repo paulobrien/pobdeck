@@ -1,3 +1,4 @@
+import { locale } from '../language.js'
 import { Extension } from '@tiptap/core'
 import { Slice } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
@@ -387,7 +388,7 @@ export default function RichText({
       <ErrorMessage error={problem} />
       {length > maxLength && (
         <p className="pds-alert pds-tone-destructive" role="alert">
-          This is {(length - maxLength).toLocaleString()} characters too long to save.
+          This is {(length - maxLength).toLocaleString(locale())} characters too long to save.
         </p>
       )}
     </div>

@@ -119,6 +119,12 @@ With our conversion, the differences were in form only and no words were lost. `
 - The updater was tried on a copy at an older release with a history of its own, a database id and a note in its database. It ended up the same as the new one, apart from its id, and the note was still there after the migrations. In December 2026 the workflow opened a pull request on GitHub, from 0.6.0 to 0.6.1, in a deck made with the deploy button.
 - `export_read`, `connection_check` and the three email commands are for the page only, so the number of tools is still 39.
 
+## Languages
+
+The deck has a language setting. The page loads the words for it before it draws, so people who use English download nothing extra. Whatever is missing shows in English. Dates and numbers follow the browser, unless the deck is set to a different language.
+
+French covers Settings, Tasks and the top of the page. Until the rest is done it is listed in `UNFINISHED`, so a browser set to French does not switch to it by itself. Still in English are the other screens, widget settings, most errors, the setup guide and the history, which is saved as English sentences. No French speaker has checked the wording yet.
+
 ## Installed on a phone
 
 - The manifest and icons are plain files in `public/`. Access protects them like everything else, so the page asks for the manifest with the sign-in cookie.
@@ -167,5 +173,6 @@ All browser tests were in Chromium.
 - Try Safari, Firefox, a screen reader, and typing on a real phone keyboard.
 - Check one work and one home calendar against their sources for a month, including repeats and a clock change.
 - Update a live deck to a release that changes the database.
+- Finish the French translation, and have a French speaker check it.
 - Import a deck's own export, which would make it a backup that can be restored.
 - A compact layout, module settings, and switching a module off.

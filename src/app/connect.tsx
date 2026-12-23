@@ -2,20 +2,21 @@ import { useState } from 'react'
 import type { AgentAnswer } from '../shared/setup.js'
 import { ErrorMessage, useAction } from './action.js'
 import { runCommand } from './api.js'
+import { rich, t, translate, type Message } from './language.js'
 
 interface Answer {
   name: string
   answer: AgentAnswer
 }
 
-const SHORT: Record<AgentAnswer, string> = {
+const SHORT: Record<AgentAnswer, Message> = {
   ready: 'Can reach the sign-in',
   no_oauth: 'Cannot sign in',
   no_access: 'Not stopped by Access',
   blocked: 'Blocked',
   unknown: 'Could not be checked',
 }
-const ADVICE: Record<Exclude<AgentAnswer, 'ready'>, string> = {
+const ADVICE: Record<Exclude<AgentAnswer, 'ready'>, Message> = {
   no_oauth:
     'Access protects the deck, but agents cannot sign in. In Zero Trust, edit the deck’s Access application and turn on Managed OAuth under Advanced settings.',
   no_access:
@@ -39,10 +40,12 @@ export function Connect() {
 
   return (
     <section className="grid gap-3">
-      <h3 className="pds-card-title">Connect an agent</h3>
+      <h3 className="pds-card-title">{t('Connect an agent')}</h3>
       <p>
-        Add this address to your agent as an MCP server that uses OAuth. For one that should only
-        read, add <code className="font-mono">/read</code> to the end.
+        {rich(
+          'Add this address to your agent as an MCP server that uses OAuth. For one that should only read, add {ending} to the end.',
+          { ending: <code className="font-mono">/read</code> },
+        )}
       </p>
       <p className="deck-panel font-mono break-all">{address}</p>
       <div className="flex flex-wrap gap-2">
@@ -56,7 +59,7 @@ export function Connect() {
             })
           }
         >
-          {copied ? 'Copied' : 'Copy address'}
+          {t(copied ? 'Copied' : 'Copy address')}
         </button>
         <button
           type="button"
@@ -69,7 +72,7 @@ export function Connect() {
             })
           }
         >
-          {checking.busy ? 'Checking…' : 'Check the connection'}
+          {t(checking.busy ? 'Checking…' : 'Check the connection')}
         </button>
       </div>
       <ErrorMessage error={copying.error ?? checking.error} />
@@ -78,9 +81,9 @@ export function Connect() {
           <ul className="grid gap-1">
             {answers.map(({ name, answer }) => (
               <li key={name} className="flex flex-wrap justify-between gap-x-4">
-                <span>{name}</span>
+                <span>{translate(name)}</span>
                 <span className="deck-label" data-colour={answer === 'ready' ? 'green' : 'amber'}>
-                  {SHORT[answer]}
+                  {t(SHORT[answer])}
                 </span>
               </li>
             ))}
@@ -88,13 +91,14 @@ export function Connect() {
         )}
         {problems.map((answer) => (
           <p key={answer} className="pds-hint">
-            {ADVICE[answer]}
+            {t(ADVICE[answer])}
           </p>
         ))}
         {answers && problems.length === 0 && (
           <p className="pds-hint">
-            If an agent still cannot connect, add its redirect address to the Access application.
-            The README lists the ones for Claude, ChatGPT, Copilot and Muse.
+            {t(
+              'If an agent still cannot connect, add its redirect address to the Access application. The README lists the ones for Claude, ChatGPT, Copilot and Muse.',
+            )}
           </p>
         )}
       </div>

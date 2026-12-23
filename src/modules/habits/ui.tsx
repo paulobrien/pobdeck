@@ -1,3 +1,4 @@
+import { locale } from '../../app/language.js'
 import type { ReactNode } from 'react'
 import { ErrorMessage } from '../../app/action.js'
 import type { Widget } from '../../app/api.js'
@@ -60,7 +61,7 @@ function StreakWidget({ widget }: { widget: Widget<{ habit: string }> }) {
           href="#/habits"
           label={`${habit.name}: ${habit.streak === 1 ? habit.every : `${habit.every}s`} in a row`}
         >
-          {habit.streak.toLocaleString()}
+          {habit.streak.toLocaleString(locale())}
         </Stat>
       )}
     </OneHabit>

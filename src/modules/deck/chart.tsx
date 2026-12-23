@@ -1,3 +1,4 @@
+import { locale } from '../../app/language.js'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Widget } from '../../app/api.js'
 
@@ -11,10 +12,10 @@ const AXIS_LABEL_WIDTH = 7
 const PADDING = { top: 12, right: 12, bottom: 24 }
 
 const format = (value: number, unit = '') =>
-  value.toLocaleString(undefined, { maximumFractionDigits: 10 }) + (unit && ` ${unit}`)
+  value.toLocaleString(locale(), { maximumFractionDigits: 10 }) + (unit && ` ${unit}`)
 const formatTick = (value: number) =>
   value.toLocaleString(
-    undefined,
+    locale(),
     Math.abs(value) >= 10_000 ? { notation: 'compact' } : { maximumFractionDigits: 10 },
   )
 

@@ -5,6 +5,7 @@ import { runCommand } from '../../app/api.js'
 import { useDeck } from '../../app/deck.js'
 import { Dialog } from '../../app/dialog.js'
 import { ColourSelect } from '../../app/fields.js'
+import { t } from '../../app/language.js'
 import type { Category, Column } from './tasks.js'
 
 /** Changes save as they are made, like the rest of the board. */
@@ -27,18 +28,19 @@ export function SetupDialog({
   const open = columns.filter(({ done }) => !done)
 
   return (
-    <Dialog title="Columns and categories" onClose={onClose}>
+    <Dialog title={t('Columns and categories')} onClose={onClose}>
       {() => (
         <>
           <ErrorMessage error={error} />
           <section className="grid gap-3">
-            <h3 className="pds-card-title">Columns</h3>
+            <h3 className="pds-card-title">{t('Columns')}</h3>
             <ul className="grid gap-2">
               {columns.map(({ id, version, name, done }, index) => (
                 <NamedRow
                   key={id}
                   name={name}
-                  kind="column"
+                  label={t('Name of the {name} column', { name })}
+                  removeLabel={t('Delete the {name} column', { name })}
                   busy={busy}
                   rename={(value) =>
                     void save('task_column_edit', { action: 'update', id, version, name: value })
@@ -52,7 +54,7 @@ export function SetupDialog({
                   <button
                     type="button"
                     className="pds-button pds-button-sm pds-icon-button"
-                    aria-label={`Move ${name} earlier`}
+                    aria-label={t('Move {name} earlier', { name })}
                     disabled={busy || index === 0}
                     onClick={() =>
                       void save('task_column_edit', {
@@ -68,7 +70,7 @@ export function SetupDialog({
                   <button
                     type="button"
                     className="pds-button pds-button-sm pds-icon-button"
-                    aria-label={`Move ${name} later`}
+                    aria-label={t('Move {name} later', { name })}
                     disabled={busy || index === columns.length - 1}
                     onClick={() =>
                       void save('task_column_edit', {
@@ -85,23 +87,26 @@ export function SetupDialog({
               ))}
             </ul>
             <AddNamed
-              label="New column"
+              label={t('New column')}
               busy={busy}
               add={(name) => save('task_column_edit', { action: 'add', name })}
             />
             <p className="pds-hint">
-              Tasks in “{columns.find(({ done }) => done)?.name}” count as done. If you delete a
-              column, its tasks move to the first one.
+              {t(
+                'Tasks in “{column}” count as done. If you delete a column, its tasks move to the first one.',
+                { column: columns.find(({ done }) => done)?.name ?? '' },
+              )}
             </p>
           </section>
           <section className="grid gap-3">
-            <h3 className="pds-card-title">Categories</h3>
+            <h3 className="pds-card-title">{t('Categories')}</h3>
             <ul className="grid gap-2">
               {categories.map(({ id, version, name, colour }) => (
                 <NamedRow
                   key={id}
                   name={name}
-                  kind="category"
+                  label={t('Name of the {name} category', { name })}
+                  removeLabel={t('Delete the {name} category', { name })}
                   busy={busy}
                   rename={(value) =>
                     void save('task_category_edit', { action: 'update', id, version, name: value })
@@ -110,7 +115,7 @@ export function SetupDialog({
                 >
                   <ColourSelect
                     className="deck-colour-choice"
-                    aria-label={`Colour of ${name}`}
+                    aria-label={t('Colour of {name}', { name })}
                     value={colour}
                     disabled={busy}
                     onChange={(colour) =>
@@ -121,7 +126,7 @@ export function SetupDialog({
               ))}
             </ul>
             <AddNamed
-              label="New category"
+              label={t('New category')}
               busy={busy}
               add={(name) => save('task_category_edit', { action: 'add', name })}
             />
@@ -134,14 +139,16 @@ export function SetupDialog({
 
 function NamedRow({
   name,
-  kind,
+  label,
+  removeLabel,
   busy,
   rename,
   remove,
   children,
 }: {
   name: string
-  kind: string
+  label: string
+  removeLabel: string
   busy: boolean
   rename: (name: string) => void
   remove: (() => void) | undefined
@@ -165,7 +172,7 @@ function NamedRow({
       <form onSubmit={submit} className="flex flex-wrap items-center gap-1">
         <input
           className="pds-input deck-name-input"
-          aria-label={`Name of the ${name} ${kind}`}
+          aria-label={label}
           maxLength={50}
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -176,7 +183,7 @@ function NamedRow({
             className="pds-button pds-button-sm pds-button-primary"
             disabled={busy}
           >
-            Rename
+            {t('Rename')}
           </button>
         )}
         {children}
@@ -184,11 +191,11 @@ function NamedRow({
           <button
             type="button"
             className="pds-button pds-button-sm"
-            aria-label={`Delete the ${name} ${kind}`}
+            aria-label={removeLabel}
             disabled={busy}
             onClick={remove}
           >
-            Delete
+            {t('Delete')}
           </button>
         )}
       </form>
@@ -228,7 +235,7 @@ function AddNamed({
         className="pds-button pds-button-outline"
         disabled={busy || !name.trim()}
       >
-        Add
+        {t('Add')}
       </button>
     </form>
   )

@@ -3,6 +3,7 @@ import { ErrorMessage, useAction } from './action.js'
 import { runCommand, type DashboardData, type DashboardInfo } from './api.js'
 import { useDeck } from './deck.js'
 import { Dialog } from './dialog.js'
+import { t } from './language.js'
 import { screens } from './modules.js'
 
 export function DashboardTabs({
@@ -36,7 +37,7 @@ export function DashboardTabs({
   return (
     <>
       <div className="deck-app-tabs flex flex-wrap items-center gap-2">
-        <nav aria-label="Pages" className="min-w-0">
+        <nav aria-label={t('Pages')} className="min-w-0">
           <ul ref={list} className="deck-tabs">
             {dashboards.map(({ id, name }) => (
               <li key={id}>
@@ -56,7 +57,7 @@ export function DashboardTabs({
                   className="pds-button deck-toggle"
                   aria-current={name === screen ? 'page' : undefined}
                 >
-                  {title}
+                  {t(title)}
                 </a>
               </li>
             ))}

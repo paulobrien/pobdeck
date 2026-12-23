@@ -1,3 +1,4 @@
+import { locale } from '../../app/language.js'
 import { useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
@@ -66,7 +67,7 @@ export function ImageDialog({
             )}
           </Field>
           <p className="pds-hint break-words">
-            {Math.max(1, Math.round(image.bytes / 1024)).toLocaleString()} KB ·{' '}
+            {Math.max(1, Math.round(image.bytes / 1024)).toLocaleString(locale())} KB ·{' '}
             {formatTime(image.updatedAt)} by {describe(image.updatedBy)}
           </p>
           <ErrorMessage error={error} />

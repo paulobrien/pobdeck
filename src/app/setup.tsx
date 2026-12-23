@@ -154,4 +154,4 @@ function SetupGuide() {
   )
 }
 
-mount(<SetupGuide />)
+void mount(<SetupGuide />)

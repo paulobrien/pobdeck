@@ -1,9 +1,10 @@
 import { Bold, Heading2, Italic, Link, List, ListChecks, type LucideIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { applyFormat, FORMATS, type Format } from '../shared/markdown.js'
+import { t, type Message } from './language.js'
 import { Markdown } from './markdown.js'
 
-const BUTTONS: Record<Format, { label: string; icon: LucideIcon }> = {
+const BUTTONS: Record<Format, { label: Message; icon: LucideIcon }> = {
   bold: { label: 'Bold', icon: Bold },
   italic: { label: 'Italic', icon: Italic },
   heading: { label: 'Heading', icon: Heading2 },
@@ -60,7 +61,7 @@ export function MarkdownInput({
 
   return (
     <div className="grid gap-2">
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Formatting">
+      <div className="flex flex-wrap gap-1" role="group" aria-label={t('Formatting')}>
         {!previewing &&
           FORMATS.map((name) => {
             const { label: title, icon: Icon } = BUTTONS[name]
@@ -69,8 +70,8 @@ export function MarkdownInput({
                 key={name}
                 type="button"
                 className="pds-button pds-button-sm pds-icon-button"
-                aria-label={title}
-                title={title}
+                aria-label={t(title)}
+                title={t(title)}
                 onClick={() => format(name)}
               >
                 <Icon aria-hidden="true" />
@@ -86,7 +87,7 @@ export function MarkdownInput({
             if (previewing) requestAnimationFrame(() => box.current?.focus())
           }}
         >
-          {previewing ? 'Edit text' : 'Preview'}
+          {t(previewing ? 'Edit text' : 'Preview')}
         </button>
       </div>
       {previewing && (

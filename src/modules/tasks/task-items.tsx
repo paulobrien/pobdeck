@@ -4,10 +4,11 @@ import { runCommand } from '../../app/api.js'
 import { useDeck } from '../../app/deck.js'
 import { ColourLabel } from '../../app/fields.js'
 import { describeDate } from '../../app/format.js'
+import { plural, t } from '../../app/language.js'
 import { TaskDialog } from './task-dialog.js'
 import {
   describeRepeat,
-  PRIORITIES,
+  LEVELS,
   updateTask,
   type Category,
   type Column,
@@ -59,7 +60,7 @@ export function TaskItem({
         <input
           type="checkbox"
           className="deck-checkbox"
-          aria-label={`Done: ${task.title}`}
+          aria-label={t('Done: {title}', { title: task.title })}
           checked={task.done}
           disabled={busy}
           onChange={(event) => void tick(event.target.checked)}
@@ -75,15 +76,18 @@ export function TaskItem({
           <p className="pds-hint flex flex-wrap gap-x-3 gap-y-1 empty:hidden">
             {task.due && (
               <span className={!task.done && task.due < today ? 'deck-overdue' : undefined}>
-                {!task.done && task.due < today && 'Overdue: '}
-                {describeDate(task.due, today)}
+                {!task.done && task.due < today
+                  ? t('Overdue: {date}', { date: describeDate(task.due, today) })
+                  : describeDate(task.due, today)}
               </span>
             )}
-            {task.priority !== 'none' && <span>{PRIORITIES[task.priority]} priority</span>}
+            {task.priority !== 'none' && <span>{t(LEVELS[task.priority])}</span>}
             {task.repeat && <span>{describeRepeat(task.repeat)}</span>}
             {task.subtasks.length > 0 && (
               <span>
-                {ticked} of {task.subtasks.length} steps
+                {plural(task.subtasks.length, '{done} of {count} step', '{done} of {count} steps', {
+                  done: ticked,
+                })}
               </span>
             )}
             {category && <ColourLabel colour={category.colour}>{category.name}</ColourLabel>}
@@ -148,7 +152,7 @@ export function AddTask({ label, start }: { label: string; start: NewTask }) {
           className="pds-button pds-button-outline"
           disabled={busy || !title.trim()}
         >
-          Add
+          {t('Add')}
         </button>
       </div>
       <ErrorMessage error={error} />

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ComponentType } from 'react'
+import type { Message } from './language.js'
 import { CommandFailure, runCommand, type Widget } from './api.js'
 
 interface DeckState {
@@ -60,7 +61,7 @@ export function useCommand<Result>(name: string, input: object = {}) {
 
 export interface ModuleScreen {
   name: string
-  title: string
+  title: Message
   /** `path` is what follows the name in the address, such as `board` in `#/tasks/board`. */
   component: ComponentType<{ path: string }>
   /** True if it uses the whole width of the window. */

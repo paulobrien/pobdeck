@@ -520,11 +520,16 @@ export const noFileStorage = () =>
   )
 
 function changedSinceRead(version?: number): CommandError {
-  const now = version === undefined ? '' : ` It is now at version ${version}.`
-  return new CommandError(
-    'conflict',
-    `This has changed since you read it, so nothing was saved.${now} Read the latest version, then try again.`,
-  )
+  return version === undefined
+    ? new CommandError(
+        'conflict',
+        'This has changed since you read it, so nothing was saved. Read the latest version, then try again.',
+      )
+    : new CommandError(
+        'conflict',
+        'This has changed since you read it, so nothing was saved. It is now at version {version}. Read the latest version, then try again.',
+        { version },
+      )
 }
 
 const snapshot = ({ data, deletedAt }: StoredRecord): string =>

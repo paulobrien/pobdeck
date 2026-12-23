@@ -3,6 +3,7 @@ import { ErrorMessage, useAction } from './action.js'
 import { runCommand } from './api.js'
 import { useCommand, useDeck } from './deck.js'
 import { Field } from './fields.js'
+import { t } from './language.js'
 
 export interface AgentEmailSettings {
   /** What the owner calls the agent. */
@@ -21,19 +22,19 @@ export function AgentEmail() {
   const { data, error } = useCommand<AgentEmailSettings>('agent_email_read')
   return (
     <section className="grid gap-3">
-      <h3 className="pds-card-title">Email your agent</h3>
+      <h3 className="pds-card-title">{t('Email your agent')}</h3>
       <p className="pds-hint">
-        If your agent has its own email address, the deck can send it the requests on tracked items.
-        They must come from an address the agent accepts as yours, on a domain you have set up for
-        sending in Cloudflare.{' '}
+        {t(
+          'If your agent has its own email address, the deck can send it the requests on tracked items. They must come from an address the agent accepts as yours, on a domain you have set up for sending in Cloudflare.',
+        )}{' '}
         <a className="deck-link" href={GUIDE} target="_blank" rel="noopener noreferrer">
-          How to set it up
+          {t('How to set it up')}
         </a>
       </p>
       <ErrorMessage error={error} />
       {data && !data.canSend && (
         <p className="pds-hint">
-          This deployment cannot send email yet. Deploy the newest version first.
+          {t('This deployment cannot send email yet. Deploy the newest version first.')}
         </p>
       )}
       {data?.canSend && <AgentEmailForm key={data.version} saved={data} />}
@@ -63,7 +64,9 @@ function AgentEmailForm({ saved }: { saved: AgentEmailSettings }) {
     setSent(false)
     void testing.run(async () => {
       await runCommand('agent_email_send', {
-        text: 'This is a test from my deck. There is nothing to do. Please tell me that it arrived.',
+        text: t(
+          'This is a test from my deck. There is nothing to do. Please tell me that it arrived.',
+        ),
       })
       setSent(true)
     })
@@ -71,7 +74,7 @@ function AgentEmailForm({ saved }: { saved: AgentEmailSettings }) {
 
   return (
     <form onSubmit={submit} className="grid gap-4">
-      <Field label="Agent’s name">
+      <Field label={t('Agent’s name')}>
         {(id) => (
           <input
             id={id}
@@ -83,7 +86,7 @@ function AgentEmailForm({ saved }: { saved: AgentEmailSettings }) {
         )}
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Agent’s email address">
+        <Field label={t('Agent’s email address')}>
           {(id) => (
             <input
               id={id}
@@ -96,7 +99,7 @@ function AgentEmailForm({ saved }: { saved: AgentEmailSettings }) {
             />
           )}
         </Field>
-        <Field label="Send from">
+        <Field label={t('Send from')}>
           {(id) => (
             <input
               id={id}
@@ -113,15 +116,15 @@ function AgentEmailForm({ saved }: { saved: AgentEmailSettings }) {
       <ErrorMessage error={saving.error ?? testing.error} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <button type="submit" className="pds-button pds-button-outline" disabled={busy || !changed}>
-          {saving.busy ? 'Saving…' : 'Save addresses'}
+          {t(saving.busy ? 'Saving…' : 'Save addresses')}
         </button>
         {saved.to !== '' && (
           <button type="button" className="pds-button" disabled={busy || changed} onClick={test}>
-            {testing.busy ? 'Sending…' : 'Send a test'}
+            {t(testing.busy ? 'Sending…' : 'Send a test')}
           </button>
         )}
         <span className="pds-hint" role="status">
-          {sent && 'Sent. Ask your agent if it arrived.'}
+          {sent && t('Sent. Ask your agent if it arrived.')}
         </span>
       </div>
     </form>

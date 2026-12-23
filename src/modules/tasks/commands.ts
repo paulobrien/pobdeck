@@ -270,7 +270,7 @@ class Workbench {
   save(draft: Draft): Map<string, StoredTask> {
     const open = [...this.#tasks.values()].filter(({ data }) => data.column !== DONE)
     if (open.length > MAX_OPEN) {
-      throw new CommandError('conflict', `A deck holds up to ${MAX_OPEN} open tasks.`)
+      throw new CommandError('conflict', 'A deck holds up to {max} open tasks.', { max: MAX_OPEN })
     }
     return new Map(
       [...this.#changed].map((taskId) => {

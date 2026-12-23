@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { LABEL_COLOURS, type LabelColour } from '../shared/colours.js'
+import { t, type Message } from './language.js'
 import { WEEKDAYS, type Weekday } from '../shared/dates.js'
 
 /** A label above a form control, which takes the id it is given. */
@@ -24,7 +25,7 @@ export function ColourLabel({ colour, children }: { colour: LabelColour; childre
   )
 }
 
-const COLOUR_NAMES: Record<LabelColour, string> = {
+const COLOUR_NAMES: Record<LabelColour, Message> = {
   grey: 'Grey',
   blue: 'Blue',
   green: 'Green',
@@ -57,14 +58,14 @@ export function ColourSelect({
     >
       {LABEL_COLOURS.map((colour) => (
         <option key={colour} value={colour}>
-          {COLOUR_NAMES[colour]}
+          {t(COLOUR_NAMES[colour])}
         </option>
       ))}
     </select>
   )
 }
 
-export const DAY_NAMES: Record<Weekday, string> = {
+export const DAY_NAMES: Record<Weekday, Message> = {
   mon: 'Mon',
   tue: 'Tue',
   wed: 'Wed',
@@ -97,7 +98,7 @@ export function WeekdayPicker({
             )
           }
         >
-          {DAY_NAMES[day]}
+          {t(DAY_NAMES[day])}
         </button>
       ))}
     </div>

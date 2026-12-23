@@ -11,6 +11,7 @@ import { DashboardTabs } from './dashboard-tabs.js'
 import { Dashboard } from './dashboard.js'
 import { DeckContext } from './deck.js'
 import { HistoryDialog } from './history.js'
+import { applyLanguage, t } from './language.js'
 import { mount } from './mount.js'
 import { resultTypes, screens } from './modules.js'
 import { NewVersion } from './new-version.js'
@@ -61,6 +62,7 @@ function App() {
         behind.current = false
         settings.current = overview.settings
         applyLook({ appearance: overview.settings.appearance, theme: overview.theme })
+        await applyLanguage(overview.settings.language)
         setDeck(overview)
         setRevision((value) => value + 1)
       } else if (failed.current) {
@@ -128,7 +130,7 @@ function App() {
     : (deck?.dashboards.find(({ id }) => id === hash) ?? deck?.dashboards[0])
 
   const name = deck?.settings.name
-  const place = screen?.title ?? dashboard?.name
+  const place = screen ? t(screen.title) : dashboard?.name
   useEffect(() => {
     if (name) document.title = place ? `${place} · ${name}` : name
   }, [name, place])
@@ -160,20 +162,20 @@ function App() {
   })
   const destinations = (deck: Overview): Destination[] => [
     ...deck.dashboards.map(({ id, name }) => page(name, id)),
-    ...screens.map(({ name, title }) => page(title, `/${name}`)),
+    ...screens.map(({ name, title }) => page(t(title), `/${name}`)),
     ...(dashboard
       ? [
-          action('Add widget', () => setOpen('add')),
-          action(editing ? 'Finish editing dashboard' : 'Edit dashboard', () =>
+          action(t('Add widget'), () => setOpen('add')),
+          action(t(editing ? 'Finish editing dashboard' : 'Edit dashboard'), () =>
             setEditing(!editing),
           ),
         ]
       : []),
-    action('History', () => setOpen('history')),
-    action('Settings', () => setOpen('settings')),
-    action('Theme', () => setOpen('theme')),
+    action(t('History'), () => setOpen('history')),
+    action(t('Settings'), () => setOpen('settings')),
+    action(t('Theme'), () => setOpen('theme')),
     ...CHOICES.filter(([value]) => value !== deck.settings.appearance).map(([value, label]) =>
-      action(`Appearance: ${label}`, () => {
+      action(t('Appearance: {choice}', { choice: t(label) }), () => {
         saveAppearance(deck.settings, value).then(refresh, (failure: Error) =>
           setLoadError(failure.message),
         )
@@ -193,37 +195,41 @@ function App() {
                 type="button"
                 className="pds-button pds-button-outline deck-header-button"
                 aria-keyshortcuts="Control+K Meta+K"
-                title="Search (Ctrl+K or ⌘K)"
+                title={t('Search (Ctrl+K or ⌘K)')}
                 onClick={() => setOpen('palette')}
               >
-                <HeaderLabel icon={Search}>Search</HeaderLabel>
+                <HeaderLabel icon={Search}>{t('Search')}</HeaderLabel>
               </button>
               {/* Phones have this under Settings, to leave room for the page. */}
               {!phone && <AppearanceToggle settings={deck.settings} refresh={refresh} />}
               <button
                 type="button"
                 className="pds-button pds-button-outline deck-header-button"
-                title="History"
+                title={t('History')}
                 onClick={() => setOpen('history')}
               >
-                <HeaderLabel icon={Clock}>History</HeaderLabel>
+                <HeaderLabel icon={Clock}>{t('History')}</HeaderLabel>
               </button>
               <button
                 type="button"
                 className="pds-button pds-button-outline deck-header-button"
-                title="Settings"
+                title={t('Settings')}
                 onClick={() => setOpen('settings')}
               >
-                <HeaderLabel icon={Settings2}>Settings</HeaderLabel>
+                <HeaderLabel icon={Settings2}>{t('Settings')}</HeaderLabel>
               </button>
               {dashboard && (
                 <button
                   type="button"
                   className={`pds-button pds-button-outline ${editing ? '' : 'deck-header-button'}`}
-                  title={editing ? undefined : 'Edit dashboard'}
+                  title={editing ? undefined : t('Edit dashboard')}
                   onClick={() => setEditing(!editing)}
                 >
-                  {editing ? 'Done' : <HeaderLabel icon={Pencil}>Edit dashboard</HeaderLabel>}
+                  {editing ? (
+                    t('Done')
+                  ) : (
+                    <HeaderLabel icon={Pencil}>{t('Edit dashboard')}</HeaderLabel>
+                  )}
                 </button>
               )}
               {dashboard && editing && (
@@ -232,17 +238,17 @@ function App() {
                   className="pds-button pds-button-outline"
                   onClick={() => setOpen('theme')}
                 >
-                  Theme
+                  {t('Theme')}
                 </button>
               )}
               {dashboard && (
                 <button
                   type="button"
                   className="pds-button pds-button-primary deck-header-button"
-                  title="Add widget"
+                  title={t('Add widget')}
                   onClick={() => setOpen('add')}
                 >
-                  <HeaderLabel icon={Plus}>Add widget</HeaderLabel>
+                  <HeaderLabel icon={Plus}>{t('Add widget')}</HeaderLabel>
                 </button>
               )}
             </div>
@@ -257,7 +263,7 @@ function App() {
             className="pds-button pds-button-primary justify-self-start"
             onClick={() => window.location.reload()}
           >
-            Sign in
+            {t('Sign in')}
           </button>
         )}
         {deck && (
@@ -274,9 +280,10 @@ function App() {
           </Boundary>
         )}
         {dashboard?.widgets.length === 0 && (
-          <Empty title="This dashboard is empty">
-            Add a widget here, or ask an agent to build one. The address to give an agent is under
-            Settings.
+          <Empty title={t('This dashboard is empty')}>
+            {t(
+              'Add a widget here, or ask an agent to build one. The address to give an agent is under Settings.',
+            )}
           </Empty>
         )}
         {deck && dashboard && (
@@ -314,4 +321,4 @@ function HeaderLabel({ icon: Icon, children }: { icon: LucideIcon; children: str
   )
 }
 
-mount(<App />)
+void mount(<App />)

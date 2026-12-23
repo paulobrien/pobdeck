@@ -3,6 +3,7 @@ import { ErrorMessage } from './action.js'
 import type { Actor } from './api.js'
 import { useCommand } from './deck.js'
 import { Dialog } from './dialog.js'
+import { t } from './language.js'
 
 export type Loaded<Data> = Data & {
   id: string
@@ -30,7 +31,7 @@ export function LoadRecord<Data>({
   }
   return (
     error !== null && (
-      <Dialog title="This could not be opened" onClose={onClose}>
+      <Dialog title={t('This could not be opened')} onClose={onClose}>
         {() => <ErrorMessage error={error} />}
       </Dialog>
     )
