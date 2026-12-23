@@ -120,16 +120,32 @@ export function TaskItems({
   )
 }
 
-export function AddTask({ label, start }: { label: string; start: NewTask }) {
+/** A box to add a task. It asks for a category unless `start` already gives one. */
+export function AddTask({
+  label,
+  start,
+  categories,
+}: {
+  label: string
+  start: NewTask
+  categories: Category[]
+}) {
   const id = useId()
   const { refresh } = useDeck()
   const [title, setTitle] = useState('')
+  // Kept after adding, so that several tasks can go in one category.
+  const [chosen, setChosen] = useState('')
+  const asks = !start.category && categories.length > 0
+  // One deleted meanwhile no longer counts.
+  const picked = categories.some((category) => category.id === chosen) ? chosen : ''
   const { busy, error, run } = useAction()
 
   function submit(event: FormEvent) {
     event.preventDefault()
     void run(async () => {
-      await runCommand('tasks_add', { tasks: [{ title, ...start }] })
+      await runCommand('tasks_add', {
+        tasks: [{ title, ...start, ...(asks && { category: picked || null }) }],
+      })
       setTitle((now) => (now === title ? '' : now))
       await refresh()
     })
@@ -137,23 +153,40 @@ export function AddTask({ label, start }: { label: string; start: NewTask }) {
 
   return (
     <form onSubmit={submit} className="grid gap-2">
-      <div className="flex gap-2">
+      <div className={asks ? 'flex flex-wrap gap-2' : 'flex gap-2'}>
         <input
           id={id}
-          className="pds-input"
+          className={asks ? 'pds-input deck-add-title' : 'pds-input'}
           aria-label={label}
           placeholder={label}
           maxLength={200}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
-        <button
-          type="submit"
-          className="pds-button pds-button-outline"
-          disabled={busy || !title.trim()}
-        >
-          {t('Add')}
-        </button>
+        <div className={asks ? 'deck-add-end' : 'contents'}>
+          {asks && (
+            <select
+              className="pds-input"
+              aria-label={t('Category')}
+              value={picked}
+              onChange={(event) => setChosen(event.target.value)}
+            >
+              <option value="">{t('No category')}</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <button
+            type="submit"
+            className="pds-button pds-button-outline"
+            disabled={busy || !title.trim()}
+          >
+            {t('Add')}
+          </button>
+        </div>
       </div>
       <ErrorMessage error={error} />
     </form>

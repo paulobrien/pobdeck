@@ -80,7 +80,8 @@ describe('repeat rules', () => {
       }
     }
     expect(different).toEqual([])
-  })
+    // All calculation, so a busy computer needs longer than the usual five seconds.
+  }, 30_000)
 
   it('leave out months without the day', () => {
     const rule = readRule('FREQ=MONTHLY')!

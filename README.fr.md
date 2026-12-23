@@ -18,7 +18,7 @@ Ce guide couvre l'essentiel : installer le deck, connecter un agent et le mettre
 - **Tableaux de bord :** des widgets pour du texte, des listes, des nombres, des graphiques, des liens, des images, des pages intégrées et votre propre HTML, avec une disposition pour l'ordinateur, une autre pour le téléphone, et des thèmes personnalisés.
 - **Notes :** un éditeur mis en forme qui enregistre au fil de la frappe, avec étiquettes, liens, historique, notes du jour, modèles, import et export en Markdown.
 - **Calendrier :** vos événements à côté de ceux des calendriers que vous suivez, comme Google ou Outlook.
-- **Tâches :** une liste et un tableau, avec échéances, répétitions, étapes et catégories.
+- **Tâches :** une liste et un tableau, avec échéances, répétitions, étapes et catégories à choisir dès l’ajout.
 - **Habitudes :** le suivi du jour, les séries et un an d'historique.
 - **Suivi :** ce que les agents suivent pour vous et ce qui a besoin de vous.
 - **Recherche :** retrouve tout ce que contient le deck, et permet d'y ajouter des éléments au clavier.

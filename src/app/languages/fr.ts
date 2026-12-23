@@ -207,6 +207,7 @@ L’historique des modifications et les adresses privées des calendriers suivis
   Board: 'Tableau',
   Category: 'Catégorie',
   'None|category': 'Aucune',
+  'No category': 'Sans catégorie',
   'All categories': 'Toutes les catégories',
   'Columns and categories': 'Colonnes et catégories',
   'Nothing to do.': 'Rien à faire.',

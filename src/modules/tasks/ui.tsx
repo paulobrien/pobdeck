@@ -98,7 +98,7 @@ function TasksWidget({
               })}
             </p>
           )}
-          {start && <AddTask label={label} start={start} />}
+          {start && <AddTask label={label} start={start} categories={data.categories} />}
         </>
       )}
       {dialog}

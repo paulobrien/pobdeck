@@ -1683,6 +1683,22 @@
   .deck-colour-choice {
     width: auto;
   }
+  /* One row where there is room. Otherwise the title has a row to itself. */
+  .deck-add-title {
+    flex: 999 1 calc(var(--pds-space-16) * 3);
+    width: auto;
+  }
+  .deck-add-end {
+    display: flex;
+    flex: 1 1 auto;
+    gap: var(--pds-space-2);
+    min-width: 0;
+  }
+  .deck-add-end > select {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
   .deck-name-input {
     flex: 1;
     min-width: calc(var(--pds-space-16) * 2);

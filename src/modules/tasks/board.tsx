@@ -160,6 +160,7 @@ export function Board({
                 <AddTask
                   label={t('Add to {column}', { column: column.name })}
                   start={{ column: column.id, category }}
+                  categories={categories}
                 />
               )}
             </section>

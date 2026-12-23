@@ -80,7 +80,7 @@ export function TasksScreen({ path }: { path: string }) {
         />
       ) : (
         <div className="pds-card pds-card-lg grid gap-6">
-          <AddTask label={t('New task')} start={{ category }} />
+          <AddTask label={t('New task')} start={{ category }} categories={categories} />
           {tasks.length === 0 && <p className="pds-hint">{t('Nothing to do.')}</p>}
           {groupByDate(tasks, today).map(([title, group]) => (
             <section key={title} className="grid gap-3">

@@ -41,7 +41,7 @@ Everything in these pictures is made up.
 - **Dashboards:** arrange widgets for text, lists, numbers, charts, links, pictures, embeds and your own HTML, with separate desktop and phone layouts and custom themes.
 - **Notes:** a formatted editor that saves as you type, with tags, links, history, daily notes, templates, and Markdown import and export.
 - **Calendar:** your own events beside others you follow, such as Google or Outlook.
-- **Tasks:** a list and a board, with due dates, repeats, steps and categories.
+- **Tasks:** a list and a board, with due dates, repeats, steps and categories you can pick as you add.
 - **Habits:** check-ins, streaks and a year of history.
 - **Tracker:** what agents are following for you, and what needs you. You can email a request to an agent that has its own address.
 - **Search:** finds anything on the deck, and adds things, from the keyboard.
