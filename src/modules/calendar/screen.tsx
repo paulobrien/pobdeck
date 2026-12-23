@@ -1,3 +1,4 @@
+import { locale, t, type Message } from '../../app/language.js'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { ErrorMessage } from '../../app/action.js'
@@ -13,7 +14,7 @@ import { daysFrom, onDay, toItem, useCalendar, type Feed, type Shown } from './e
 import { FeedsDialog } from './feeds-dialog.js'
 import { Month, monthRange } from './month.js'
 
-const VIEWS = { month: 'Month', week: 'Week', agenda: 'Agenda' }
+const VIEWS = { month: 'Month', week: 'Week', agenda: 'Agenda' } satisfies Record<string, Message>
 type View = keyof typeof VIEWS
 const AGENDA_DAYS = 30
 
@@ -44,7 +45,10 @@ function nameOf(view: View, day: string) {
   if (view === 'month') return datePart(day, { month: 'long', year: 'numeric' })
   const { from, to } = rangeOf(view, day)
   const short = { day: 'numeric', month: 'short' } as const
-  return `${datePart(from, short)} to ${datePart(to, { ...short, year: 'numeric' })}`
+  return t('{start} to {end}|dates', {
+    start: datePart(from, short),
+    end: datePart(to, { ...short, year: 'numeric' }),
+  })
 }
 
 /** Opens an event from any list of them. */
@@ -110,11 +114,11 @@ export function CalendarScreen({ path }: { path: string }) {
     <>
       <div className="flex flex-wrap items-center gap-2">
         <ViewLinks
-          label="Calendar views"
+          label={t('Calendar views')}
           current={view}
-          views={Object.entries(VIEWS).map(([name, label]) => ({
+          views={Object.entries<Message>(VIEWS).map(([name, label]) => ({
             id: name,
-            label,
+            label: t(label),
             href: addressOf(name as View, day),
           }))}
         />
@@ -123,21 +127,23 @@ export function CalendarScreen({ path }: { path: string }) {
           className="pds-button pds-button-outline"
           onClick={() => setFollowing(true)}
         >
-          Other calendars
+          {t('Other calendars')}
         </button>
         <button
           type="button"
           className="pds-button pds-button-primary"
           onClick={() => setAdding(day >= from && view !== 'month' ? day : inMonth(day, today))}
         >
-          Add event
+          {t('Add event')}
         </button>
       </div>
       <ErrorMessage error={error} />
       {failed.length > 0 && (
         <p className="pds-alert pds-tone-warning" role="status">
-          {failed.map(({ name }) => name).join(' and ')} could not be checked, so what is shown may
-          be out of date. See Other calendars.
+          {t(
+            '{names} could not be checked, so what is shown may be out of date. See Other calendars.',
+            { names: new Intl.ListFormat(locale()).format(failed.map(({ name }) => name)) },
+          )}
         </p>
       )}
       <section className="pds-card pds-card-lg grid gap-4">
@@ -147,19 +153,19 @@ export function CalendarScreen({ path }: { path: string }) {
           </h2>
           <a
             className="pds-button pds-button-sm pds-icon-button"
-            aria-label="Earlier"
-            title="Earlier"
+            aria-label={t('Earlier')}
+            title={t('Earlier')}
             href={addressOf(view, move(view, day, -1))}
           >
             <ChevronLeft aria-hidden="true" />
           </a>
           <a className="pds-button pds-button-sm" href={addressOf(view, today)}>
-            Today
+            {t('Today')}
           </a>
           <a
             className="pds-button pds-button-sm pds-icon-button"
-            aria-label="Later"
-            title="Later"
+            aria-label={t('Later')}
+            title={t('Later')}
             href={addressOf(view, move(view, day, 1))}
           >
             <ChevronRight aria-hidden="true" />
@@ -171,7 +177,7 @@ export function CalendarScreen({ path }: { path: string }) {
                 className="pds-button pds-button-sm pds-button-outline"
                 href={address(day)}
               >
-                {label}
+                {t(label)}
               </a>
             ))}
         </header>
@@ -181,9 +187,13 @@ export function CalendarScreen({ path }: { path: string }) {
           (events.length > 0 ? (
             <Agenda items={events.map((event) => toItem(event, from, feeds, open)).sort(byDay)} />
           ) : (
-            data && <p className="pds-hint">Nothing in these {AGENDA_DAYS} days.</p>
+            data && (
+              <p className="pds-hint">
+                {t('Nothing in these {count} days.', { count: AGENDA_DAYS })}
+              </p>
+            )
           ))}
-        {data?.more && <p className="pds-hint">There are more events than fit here.</p>}
+        {data?.more && <p className="pds-hint">{t('There are more events than fit here.')}</p>}
       </section>
       {adding && <EventDialog start={newEvent(adding)} onClose={() => setAdding(null)} />}
       {following && <FeedsDialog feeds={feeds} onClose={() => setFollowing(false)} />}
@@ -214,16 +224,16 @@ function Week({
           <li key={date} data-today={date === today || undefined}>
             <h3 className="pds-label">
               {datePart(date, { weekday: 'short', day: 'numeric' })}
-              {date === today && <span className="sr-only"> (today)</span>}
+              {date === today && <span className="sr-only"> {t('(today)')}</span>}
             </h3>
             {dayPages.map(({ label, address }) => (
               <a
                 key={label}
                 className="deck-link deck-day-page"
                 href={address(date)}
-                aria-label={`${label}, ${datePart(date, { weekday: 'long', day: 'numeric', month: 'long' })}`}
+                aria-label={`${t(label)}, ${datePart(date, { weekday: 'long', day: 'numeric', month: 'long' })}`}
               >
-                {label}
+                {t(label)}
               </a>
             ))}
             <ul className="deck-week-events">

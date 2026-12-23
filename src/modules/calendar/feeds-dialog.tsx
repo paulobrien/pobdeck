@@ -1,3 +1,4 @@
+import { rich, t, translate } from '../../app/language.js'
 import { useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
@@ -10,7 +11,7 @@ import type { Feed } from './events.js'
 
 export function FeedsDialog({ feeds, onClose }: { feeds: Feed[]; onClose: () => void }) {
   return (
-    <Dialog title="Other calendars" onClose={onClose}>
+    <Dialog title={t('Other calendars')} onClose={onClose}>
       {() => (
         <div className="grid gap-6">
           {feeds.length > 0 && (
@@ -45,12 +46,12 @@ function FeedItem({ feed }: { feed: Feed }) {
   return (
     <li className="deck-panel grid gap-3">
       <ColourLabel colour={colour}>{name}</ColourLabel>
-      <p className="pds-hint">Last checked {formatTime(checkedAt)}</p>
-      <ErrorMessage error={error ?? feed.error} />
+      <p className="pds-hint">{t('Last checked {time}', { time: formatTime(checkedAt) })}</p>
+      <ErrorMessage error={error ?? (feed.error && translate(feed.error))} />
       <div className="flex flex-wrap items-center gap-2">
         <span>
           <ColourSelect
-            aria-label={`Colour of ${name}`}
+            aria-label={t('Colour of {name}', { name })}
             value={colour}
             onChange={(colour) => edit({ action: 'update', id, version, colour })}
           />
@@ -61,16 +62,16 @@ function FeedItem({ feed }: { feed: Feed }) {
           disabled={busy}
           onClick={() => edit({ action: 'refresh', id })}
         >
-          {busy ? 'Checking…' : 'Check now'}
+          {t(busy ? 'Checking…' : 'Check now')}
         </button>
         <button
           type="button"
           className="pds-button pds-button-sm"
-          aria-label={`Stop following ${name}`}
+          aria-label={t('Stop following {name}', { name })}
           disabled={busy}
           onClick={() => edit({ action: 'delete', id, version })}
         >
-          Stop following
+          {t('Stop following')}
         </button>
       </div>
     </li>
@@ -93,21 +94,21 @@ function AddFeed() {
 
   return (
     <form onSubmit={submit} className="grid gap-4">
-      <h3 className="pds-card-title">Follow a calendar</h3>
-      <Field label="Name">
+      <h3 className="pds-card-title">{t('Follow a calendar')}</h3>
+      <Field label={t('Name')}>
         {(id) => (
           <input
             id={id}
             className="pds-input"
             required
             maxLength={50}
-            placeholder="Such as Work"
+            placeholder={t('Such as Work')}
             value={name}
             onChange={({ target }) => setName(target.value)}
           />
         )}
       </Field>
-      <Field label="Private iCal address">
+      <Field label={t('Private iCal address')}>
         {(id) => (
           <input
             id={id}
@@ -122,25 +123,30 @@ function AddFeed() {
           />
         )}
       </Field>
-      <Field label="Colour">
+      <Field label={t('Colour')}>
         {(id) => <ColourSelect id={id} value={colour} onChange={setColour} />}
       </Field>
       <details>
-        <summary className="deck-summary">Where to find the address</summary>
+        <summary className="deck-summary">{t('Where to find the address')}</summary>
         <ul className="grid gap-2 pt-3">
           <li>
-            <strong>Google Calendar:</strong> open the calendar’s settings on a computer, and copy
-            “Secret address in iCal format”.
+            {rich(
+              '{app}: open the calendar’s settings on a computer, and copy “Secret address in iCal format”.',
+              { app: <strong>Google Calendar</strong> },
+            )}
           </li>
           <li>
-            <strong>Outlook:</strong> in Settings, open Calendar, then Shared calendars. Publish the
-            calendar and copy the ICS link. Your employer may not allow this for a work calendar.
+            {rich(
+              '{app}: in Settings, open Calendar, then Shared calendars. Publish the calendar and copy the ICS link. Your employer may not allow this for a work calendar.',
+              { app: <strong>Outlook</strong> },
+            )}
           </li>
         </ul>
       </details>
       <p className="pds-hint">
-        Anyone with this address can read the calendar, so the deck never shows it again or gives it
-        to agents. Agents can read the events.
+        {t(
+          'Anyone with this address can read the calendar, so the deck never shows it again or gives it to agents. Agents can read the events.',
+        )}
       </p>
       <ErrorMessage error={error} />
       <button
@@ -148,7 +154,7 @@ function AddFeed() {
         className="pds-button pds-button-primary justify-self-start"
         disabled={busy}
       >
-        {busy ? 'Checking…' : 'Follow'}
+        {t(busy ? 'Checking…' : 'Follow')}
       </button>
     </form>
   )

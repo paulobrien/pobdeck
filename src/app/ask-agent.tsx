@@ -1,3 +1,4 @@
+import { t } from './language.js'
 import { useId, useState } from 'react'
 import { ErrorMessage, useAction } from './action.js'
 import type { AgentEmailSettings } from './agent-email.js'
@@ -20,13 +21,13 @@ export function AskAgent({
   const sending = useAction()
   const copying = useAction()
   const ready = email !== null && email.canSend && email.to !== ''
-  const agent = email?.name || 'your agent'
+  const agent = email?.name || t('your agent')
 
   const send = () => {
     setDone('')
     void sending.run(async () => {
       await runCommand('agent_email_send', { text, about })
-      setDone(`Sent to ${agent}.`)
+      setDone(t('Sent to {agent}.', { agent }))
       await refresh()
     })
   }
@@ -36,16 +37,18 @@ export function AskAgent({
       try {
         await navigator.clipboard.writeText(text)
       } catch {
-        throw new Error('Your browser did not allow copying. Select the text and copy it instead.')
+        throw new Error(
+          t('Your browser did not allow copying. Select the text and copy it instead.'),
+        )
       }
-      setDone('Copied. Paste it into your chat.')
+      setDone(t('Copied. Paste it into your chat.'))
     })
   }
 
   return (
     <section className="grid gap-2">
       <label htmlFor={id} className="pds-label">
-        Ask {agent}
+        {t('Ask {agent}', { agent })}
       </label>
       <textarea
         id={id}
@@ -67,7 +70,7 @@ export function AskAgent({
             disabled={sending.busy || text.trim() === ''}
             onClick={send}
           >
-            {sending.busy ? 'Sending…' : `Email ${agent}`}
+            {sending.busy ? t('Sending…') : t('Email {agent}', { agent })}
           </button>
         )}
         <button
@@ -76,7 +79,7 @@ export function AskAgent({
           disabled={sending.busy}
           onClick={copy}
         >
-          Copy request
+          {t('Copy request')}
         </button>
         <span className="pds-hint" role="status">
           {done}
@@ -85,8 +88,11 @@ export function AskAgent({
       {email && (
         <p className="pds-hint">
           {ready
-            ? `The email also says which item this is about, and asks ${agent} to delete it afterwards.`
-            : 'To send it from here, set up email to your agent in Settings.'}
+            ? t(
+                'The email also says which item this is about, and asks {agent} to delete it afterwards.',
+                { agent },
+              )
+            : t('To send it from here, set up email to your agent in Settings.')}
         </p>
       )}
     </section>

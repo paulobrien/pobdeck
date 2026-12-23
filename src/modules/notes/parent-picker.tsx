@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { inTree, usePages } from './notes.js'
 
 /** Chooses the note that others go inside. */
@@ -30,10 +31,10 @@ export function ParentPicker({
       value={choose ? 'choose' : (value ?? '')}
       onChange={(event) => onChange(event.target.value || null)}
     >
-      {choose && <option value="choose">Choose…</option>}
-      <option value="">No other note</option>
+      {choose && <option value="choose">{t('Choose…')}</option>}
+      <option value="">{t('No other note')}</option>
       {value !== null && !allowed.some((page) => page.id === value) && (
-        <option value={value}>{data ? 'Deleted' : 'Loading…'}</option>
+        <option value={value}>{t(data ? 'Deleted' : 'Loading…')}</option>
       )}
       {allowed.map(({ id, title, depth }) => (
         <option key={id} value={id}>

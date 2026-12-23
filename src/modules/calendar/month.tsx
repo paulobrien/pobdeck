@@ -1,3 +1,4 @@
+import { plural } from '../../app/language.js'
 import { useDeck } from '../../app/deck.js'
 import { datePart, describeTime } from '../../app/times.js'
 import { addDays, startOfWeek } from '../../shared/dates.js'
@@ -40,7 +41,7 @@ export function Month({
         {days.map((date) => {
           const found = onDay(events, date)
           const label = datePart(date, { weekday: 'long', day: 'numeric', month: 'long' })
-          const count = found.length === 1 ? '1 event' : `${found.length} events`
+          const count = plural(found.length, '1 event', '{count} events')
           return (
             <li
               key={date}
@@ -73,7 +74,9 @@ export function Month({
                   ))}
                   {found.length > SHOWN + 1 && (
                     <li>
-                      <a href={`#/calendar/agenda-${date}`}>{found.length - SHOWN} more</a>
+                      <a href={`#/calendar/agenda-${date}`}>
+                        {plural(found.length - SHOWN, '{count} more', '{count} more')}
+                      </a>
                     </li>
                   )}
                 </ul>

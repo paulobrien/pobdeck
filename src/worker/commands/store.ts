@@ -102,7 +102,8 @@ export async function findRecord<Data extends object>(
   id: string,
 ): Promise<StoredRecord<Data>> {
   const row = await db.prepare(`SELECT * FROM ${type.table} WHERE id = ?1`).bind(id).first<Row>()
-  if (!row) throw new CommandError('not_found', `There is no ${type.name} with this id.`)
+  if (!row)
+    throw new CommandError('not_found', 'There is no {type} with this id.', { type: type.name })
   return fromRow(type, row)
 }
 
@@ -128,7 +129,11 @@ export async function findRecords<Data extends object>(
   const found = await findExisting(db, type, ids)
   return ids.map((id) => {
     const record = found.get(id)
-    if (!record) throw new CommandError('not_found', `There is no ${type.name} with the id ${id}.`)
+    if (!record)
+      throw new CommandError('not_found', 'There is no {type} with the id {id}.', {
+        type: type.name,
+        id,
+      })
     return record
   })
 }
@@ -292,7 +297,8 @@ export async function checkNesting(db: D1Database, type: RecordType, placed: Sto
       if (seen.has(at)) {
         throw new CommandError(
           'conflict',
-          `That would put a ${type.name} inside itself, because others have moved since.`,
+          'That would put a {type} inside itself, because others have moved since.',
+          { type: type.name },
         )
       }
       seen.add(at)
@@ -507,7 +513,9 @@ export class Draft {
   /** Refuses a record that is in the trash or has changed since the caller read it. */
   check(type: { name: string }, record: StoredRecord, expectedVersion: number) {
     if (record.deletedAt !== null) {
-      throw new CommandError('conflict', `This ${type.name} is in the trash. Restore it first.`)
+      throw new CommandError('conflict', 'This {type} is in the trash. Restore it first.', {
+        type: type.name,
+      })
     }
     if (record.version !== expectedVersion) throw changedSinceRead(record.version)
   }

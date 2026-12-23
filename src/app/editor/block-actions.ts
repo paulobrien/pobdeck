@@ -1,3 +1,4 @@
+import { t, type Message } from '../language.js'
 import type { Editor } from '@tiptap/core'
 import type { Node, ResolvedPos } from '@tiptap/pm/model'
 import { Selection, TextSelection } from '@tiptap/pm/state'
@@ -64,7 +65,7 @@ export const linkTick = (editor: Editor, from: number, address: string) =>
     const end = start + words.content.size
     const link = state.schema.marks.link!.create({ href: address })
     const hasLink = words.children.some(({ marks }) => marks.some(({ type }) => type === link.type))
-    if (hasLink) tr.insert(end, [state.schema.text(' '), state.schema.text('Task', [link])])
+    if (hasLink) tr.insert(end, [state.schema.text(' '), state.schema.text(t('Task'), [link])])
     else tr.addMark(start, end, link)
     return true
   })
@@ -105,7 +106,7 @@ export const wrapInCallout = (editor: Editor, kind: CalloutKind) =>
   })
 
 export const KINDS = {
-  text: 'Text',
+  text: 'Text|block',
   heading1: 'Large heading',
   heading2: 'Heading',
   heading3: 'Small heading',
@@ -116,7 +117,7 @@ export const KINDS = {
   callout: 'Callout',
   fold: 'Folding section',
   code: 'Code',
-}
+} satisfies Record<string, Message>
 export type Kind = keyof typeof KINDS
 
 /** Makes the selected blocks into another kind. */

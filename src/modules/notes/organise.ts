@@ -1,3 +1,5 @@
+import { fillMessage } from '../../shared/language.js'
+import { counted } from '../../worker/commands/text.js'
 import { z } from 'zod'
 import { MAX_TAGS_EACH } from './limits.js'
 import { LABEL_COLOURS } from '../../shared/colours.js'
@@ -18,11 +20,22 @@ import {
 } from './records.js'
 import { readTags, tagPath } from './tags.js'
 
+/** What the activity log says, for one note and for several. */
+const SUMMARIES = {
+  tagged: ['Tagged a note', 'Tagged {count} notes'],
+  moved: ['Moved a note', 'Moved {count} notes'],
+  archived: ['Archived a note', 'Archived {count} notes'],
+  unarchived: ['Took a note from the archive', 'Took {count} notes from the archive'],
+  favourited: ['Made a note a favourite', 'Made {count} notes favourites'],
+  unfavourited: ['Took a note from favourites', 'Took {count} notes from favourites'],
+  template: ['Made a note a template', 'Made {count} notes templates'],
+  plain: ['Stopped using a note as a template', 'Stopped using {count} notes as templates'],
+  several: ['Organised a note', 'Organised {count} notes'],
+} as const
+
 const MAX_NOTES = 100
 /** With those inside them. Keeps one delete well inside what D1 does in one go. */
 const MAX_TRASHED = 500
-
-const several = (count: number) => (count === 1 ? 'a note' : `${count} notes`)
 
 export const notesOrganise = defineWrite({
   name: 'notes_organise',
@@ -117,8 +130,8 @@ export const notesOrganise = defineWrite({
       return {
         summary:
           inside.length === 0
-            ? `Deleted ${several(ids.length)}`
-            : `Deleted ${several(ids.length)} and ${inside.length} inside`,
+            ? counted(ids.length, 'Deleted a note', 'Deleted {count} notes')
+            : fillMessage('Deleted {count} notes, with those inside others', { count: all.length }),
         result: { changed: all.length },
       }
     }
@@ -169,15 +182,15 @@ export const notesOrganise = defineWrite({
     if (draft.isEmpty) throw new CommandError('conflict', 'The notes are already like that.')
 
     const parts = [
-      (addTags.length > 0 || removeTags.length > 0) && 'Tagged',
-      (parent !== undefined || before !== undefined) && 'Moved',
-      archived !== undefined && (archived ? 'Archived' : 'Took from the archive'),
-      favourite !== undefined && (favourite ? 'Made favourites of' : 'Took from favourites'),
-      template !== undefined &&
-        (template === 'none' ? 'Stopped using as a template' : 'Made a template of'),
+      (addTags.length > 0 || removeTags.length > 0) && SUMMARIES.tagged,
+      (parent !== undefined || before !== undefined) && SUMMARIES.moved,
+      archived !== undefined && (archived ? SUMMARIES.archived : SUMMARIES.unarchived),
+      favourite !== undefined && (favourite ? SUMMARIES.favourited : SUMMARIES.unfavourited),
+      template !== undefined && (template === 'none' ? SUMMARIES.plain : SUMMARIES.template),
     ].filter((part) => part !== false)
+    const [one, other] = parts.length === 1 ? parts[0]! : SUMMARIES.several
     return {
-      summary: `${parts.length === 1 ? parts[0] : 'Organised'} ${several(ids.length)}`,
+      summary: counted(ids.length, one, other),
       result: {
         changed: after.filter((record, index) => record !== records[index]).length,
         notes: after.map(({ id, version }) => ({ id, version })),

@@ -1,3 +1,4 @@
+import { t, type Message } from '../../app/language.js'
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import type { RichTextHandle } from '../../app/editor/rich-text.js'
 import { describe } from '../../app/format.js'
@@ -61,12 +62,12 @@ export function NoteEditor({
         <ClashBox
           key={index}
           clash={clash}
-          who={by ? describe(by) : 'Someone'}
+          who={by ? describe(by) : t('Someone')}
           onChoose={(choice) => session.choose(clash, choice)}
         />
       ))}
       <RichTextInput
-        label="Note"
+        label={t('Note')}
         value={mine.text}
         outside={outside}
         onChange={(text, from) => {
@@ -78,7 +79,10 @@ export function NoteEditor({
         seamless={!compact}
         handle={text}
         from={() =>
-          `From [${mine.title.replace(/[\\[\]]/g, '\\$&') || 'a note'}](${addressOf(session.id)}).`
+          t('From [{title}]({address}).', {
+            title: mine.title.replace(/[\\[\]]/g, '\\$&') || t('a note'),
+            address: addressOf(session.id),
+          })
         }
         // The words are there to read before the editor is.
         whileLoading={mine.text ? <Markdown text={mine.text} /> : null}
@@ -115,8 +119,8 @@ function TitleInput({
     <textarea
       ref={box}
       className="deck-note-title-input"
-      aria-label="Title"
-      placeholder="Untitled"
+      aria-label={t('Title')}
+      placeholder={t('Untitled')}
       rows={1}
       maxLength={MAX_TITLE}
       autoFocus={autoFocus}
@@ -132,7 +136,7 @@ function TitleInput({
   )
 }
 
-const MESSAGES: Record<SessionState['status'], string> = {
+const MESSAGES: Record<SessionState['status'], Message> = {
   saved: 'Saved',
   saving: 'Saving…',
   offline: 'Offline. Kept on this device.',
@@ -150,11 +154,11 @@ export function SaveStatus({ session }: { session: NoteSession }) {
   return (
     <div className="deck-save-status">
       <span className="pds-hint" data-trouble={isTrouble || undefined} title={error ?? undefined}>
-        {saved || session.isDirty ? MESSAGES[status] : 'New note'}
+        {t(saved || session.isDirty ? MESSAGES[status] : 'New note')}
       </span>
       {/* Only trouble is read out. Hearing “Saved” after every pause would be unbearable. */}
       <span className="sr-only" role="status">
-        {isTrouble && MESSAGES[status]}
+        {isTrouble && t(MESSAGES[status])}
       </span>
       {status === 'signed-out' && (
         <button
@@ -162,7 +166,7 @@ export function SaveStatus({ session }: { session: NoteSession }) {
           className="pds-button pds-button-sm pds-button-primary"
           onClick={() => window.location.reload()}
         >
-          Sign in
+          {t('Sign in')}
         </button>
       )}
       {(status === 'error' || status === 'offline') && (
@@ -171,7 +175,7 @@ export function SaveStatus({ session }: { session: NoteSession }) {
           className="pds-button pds-button-sm"
           onClick={() => void session.save()}
         >
-          Try now
+          {t('Try now')}
         </button>
       )}
       {status === 'gone' && (
@@ -184,7 +188,7 @@ export function SaveStatus({ session }: { session: NoteSession }) {
             window.location.hash = addressOf(id)
           }}
         >
-          Save as a new note
+          {t('Save as a new note')}
         </button>
       )}
     </div>

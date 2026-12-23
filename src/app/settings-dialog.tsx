@@ -113,7 +113,7 @@ export function SettingsDialog({
               </select>
               <p id="settings-language-hint" className="pds-hint">
                 {isUnfinished(language) &&
-                  t('Only Settings and Tasks are in this language so far. The rest is in English.')}
+                  t('This language is not finished, so some of the page is in English.')}
               </p>
             </div>
             <div className="grid gap-2">

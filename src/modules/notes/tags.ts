@@ -32,7 +32,9 @@ export const TAG: RecordType<TagData> = {
     for (const { id, data } of back) {
       const beside = tags.all.filter((tag) => tags.live(tag.data.parent) === tags.live(data.parent))
       if (beside.some((tag) => tag.id !== id && sameName(tag.data.name, data.name))) {
-        throw new CommandError('conflict', `There is another tag called ${data.name} now.`)
+        throw new CommandError('conflict', 'There is another tag called {name} now.', {
+          name: data.name,
+        })
       }
     }
   },
@@ -178,7 +180,9 @@ export class Tags {
       data.parent = around?.id ?? null
       const other = this.child(data.parent, data.name)
       if (other && other.id !== tag.id) {
-        throw new CommandError('conflict', `There is already a tag called ${newPath}.`)
+        throw new CommandError('conflict', 'There is already a tag called {name}.', {
+          name: newPath,
+        })
       }
       const below = Math.max(
         ...[...this.within(tag.id)].map((id) => this.pathOf(id).split('/').length),

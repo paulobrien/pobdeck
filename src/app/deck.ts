@@ -89,7 +89,7 @@ export interface ModuleUi {
   /** Makes a task of some words in a text, and says where it is. */
   makeTask?: (title: string, notes: string) => Promise<string>
   /** Its page for a date, linked from the calendar. */
-  dayPage?: { label: string; address: (date: string) => string }
+  dayPage?: { label: Message; address: (date: string) => string }
   /** Files for the download of everything, in a form that other apps can use. */
   exportFiles?: ExportFiles
 }
@@ -106,7 +106,7 @@ export type ExportFiles = (
 ) => { path: string; text: string }[]
 
 export interface LinkTargets {
-  label: string
+  label: Message
   load: () => Promise<{ title: string; address: string }[]>
   /** Adds one. The address is known at once, and `done` says when it is there. */
   create?: (title: string) => { address: string; done: Promise<unknown> }
@@ -121,7 +121,7 @@ export type SettingEditor = ComponentType<{
 }>
 
 export interface ResultType {
-  label: string
+  label: Message
   /** Shows one record. Open while it is on the page. */
   dialog?: ComponentType<{ id: string; onClose: () => void }>
   /** In place of a dialog: the address of the record's own page. */
@@ -129,8 +129,7 @@ export interface ResultType {
 }
 
 export interface QuickAdd {
-  /** Such as “Add task”. */
-  label: string
+  /** Such as “Add task”. */ label: Message
   /** Lower comes first. Enter adds the first when nothing is found. */
   order: number
   maxLength: number

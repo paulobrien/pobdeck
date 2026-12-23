@@ -85,8 +85,8 @@ function explain(error: unknown): CommandError {
   console.error('Cloudflare did not send an email', code)
   return new CommandError(
     'conflict',
-    REASONS[code] ??
-      `Cloudflare did not send the message (${code}). Try again, or copy it instead.`,
+    REASONS[code] ?? 'Cloudflare did not send the message ({code}). Try again, or copy it instead.',
+    { code },
   )
 }
 

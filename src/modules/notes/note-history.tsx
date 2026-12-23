@@ -1,3 +1,4 @@
+import { t, translateSummary } from '../../app/language.js'
 import { useState } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { type Activity, type ChangeDetail } from '../../app/api.js'
@@ -33,7 +34,7 @@ export function NoteHistory({
   })
   const [chosen, setChosen] = useState<string | null>(null)
   return (
-    <Dialog title="History of this note" side onClose={onClose}>
+    <Dialog title={t('History of this note')} side onClose={onClose}>
       {(close) => (
         <>
           <ErrorMessage error={error} />
@@ -49,8 +50,8 @@ export function NoteHistory({
                   <span className="pds-label">{formatTime(entry.at)}</span>
                   <br />
                   <span className="pds-hint">
-                    {entry.summary} · {describe(entry.by)}
-                    {index === 0 && ' · Now'}
+                    {translateSummary(entry.summary)} · {describe(entry.by)}{' '}
+                    {index === 0 && ` · ${t('Now')}`}
                   </span>
                 </button>
                 {chosen === entry.id && (
@@ -68,7 +69,9 @@ export function NoteHistory({
             ))}
           </ol>
           {data?.activity.length === SHOWN && (
-            <p className="pds-hint">Only the last {SHOWN} changes are listed.</p>
+            <p className="pds-hint">
+              {t('Only the last {count} changes are listed.', { count: SHOWN })}
+            </p>
           )}
         </>
       )}
@@ -111,19 +114,20 @@ function Version({
         <>
           {before && before.title !== after.title && (
             <p className="break-words">
-              Title: {before.title && <del>{before.title}</del>} <ins>{after.title || 'None'}</ins>
+              <span className="pds-label">{t('Title')}</span>{' '}
+              {before.title && <del>{before.title}</del>} <ins>{after.title || t('Untitled')}</ins>
             </p>
           )}
-          {!blocks.some(isChanged) && <p className="pds-hint">The words did not change.</p>}
+          {!blocks.some(isChanged) && <p className="pds-hint">{t('The words did not change.')}</p>}
           {blocks.filter(isChanged).map(({ from, to }, index) => (
             <div key={index} className="grid gap-2">
               {before && from.length > 0 && (
-                <del className="deck-diff" aria-label="Before">
+                <del className="deck-diff" aria-label={t('Before')}>
                   <Markdown text={from.join('\n\n')} />
                 </del>
               )}
               {to.length > 0 && (
-                <ins className="deck-diff" aria-label="After">
+                <ins className="deck-diff" aria-label={t('After')}>
                   <Markdown text={to.join('\n\n')} />
                 </ins>
               )}
@@ -139,7 +143,7 @@ function Version({
             disabled={busy}
             onClick={() => void run(() => onBringBack(after))}
           >
-            {busy ? 'Bringing back…' : 'Bring back this version'}
+            {t(busy ? 'Bringing back…' : 'Bring back this version')}
           </button>
         )}
         <button
@@ -148,7 +152,7 @@ function Version({
           aria-pressed={whole}
           onClick={() => setWhole(!whole)}
         >
-          {whole ? 'Show what changed' : 'Show the whole note'}
+          {t(whole ? 'Show what changed' : 'Show the whole note')}
         </button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { t, type Message } from '../language.js'
 import { Extension, type Editor, type Range } from '@tiptap/core'
 import { PluginKey, type EditorState } from '@tiptap/pm/state'
 import { Suggestion, type SuggestionProps } from '@tiptap/suggestion'
@@ -33,9 +34,11 @@ export interface MenuChoice {
   icon: LucideIcon
   run(editor: Editor, range: Range, listener: MenuListener): void
 }
-interface SlashItem extends MenuChoice {
+interface SlashItem extends Omit<MenuChoice, 'label' | 'group'> {
+  group: Message
+  label: Message
   /** Other words that find it. */
-  also: string
+  also: Message
 }
 
 const on = (editor: Editor, range: Range) => editor.chain().focus().deleteRange(range)
@@ -48,7 +51,7 @@ const kind =
 
 const SLASH_ITEMS: SlashItem[] = [
   {
-    group: 'Text',
+    group: 'Text|block',
     label: 'Heading',
     hint: '##',
     also: 'title h2',
@@ -56,7 +59,7 @@ const SLASH_ITEMS: SlashItem[] = [
     run: kind('heading2'),
   },
   {
-    group: 'Text',
+    group: 'Text|block',
     label: 'Large heading',
     hint: '#',
     also: 'title h1',
@@ -64,7 +67,7 @@ const SLASH_ITEMS: SlashItem[] = [
     run: kind('heading1'),
   },
   {
-    group: 'Text',
+    group: 'Text|block',
     label: 'Small heading',
     hint: '###',
     also: 'title h3',
@@ -72,7 +75,7 @@ const SLASH_ITEMS: SlashItem[] = [
     run: kind('heading3'),
   },
   {
-    group: 'Text',
+    group: 'Text|block',
     label: 'Plain text',
     also: 'paragraph normal',
     icon: Pilcrow,
@@ -167,16 +170,23 @@ const SLASH_ITEMS: SlashItem[] = [
   },
 ]
 
-const matching = (query: string, hasPictures: boolean) => {
-  const wanted = query.toLowerCase()
+/** Without accents, as people often leave them out when they search. */
+const plain = (words: string) =>
+  words
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+
+/** The English words find an item too, whatever the language. */
+const matching = (query: string, hasPictures: boolean): MenuChoice[] => {
+  const wanted = plain(query)
   return SLASH_ITEMS.filter(
     ({ label, also }) =>
       (hasPictures || label !== 'Picture') &&
-      `${label} ${also}`
-        .toLowerCase()
+      plain(`${label} ${also} ${t(label)} ${t(also)}`)
         .split(' ')
         .some((word) => word.startsWith(wanted)),
-  )
+  ).map((item) => ({ ...item, label: t(item.label), group: t(item.group) }))
 }
 
 export type OpenMenu = SuggestionProps<MenuChoice, MenuChoice>
@@ -241,7 +251,7 @@ async function linksFor(query: string, listener: MenuListener): Promise<MenuChoi
   const { createTarget } = listener
   if (createTarget && wanted && !(found[0] && rank(found[0]) === 0)) {
     choices.push({
-      label: `New note: ${wanted}`,
+      label: t('New note: {title}', { title: wanted }),
       icon: FilePlus,
       run: (editor, range) => insertLink(editor, range, createTarget(wanted)),
     })

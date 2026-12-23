@@ -1,3 +1,4 @@
+import { t } from './language.js'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { TOO_NESTED } from '../shared/markdown-tree.js'
 import type { RichTextProps } from './editor/rich-text.js'
@@ -28,7 +29,7 @@ const RichText = lazy(() =>
 
 /** A box for writing formatted text, saved as Markdown. */
 export function RichTextInput({
-  whileLoading = <p className="pds-hint">Opening the editor…</p>,
+  whileLoading = <p className="pds-hint">{t('Opening the editor…')}</p>,
   ...props
 }: RichTextProps & {
   whileLoading?: ReactNode

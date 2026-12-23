@@ -1,3 +1,4 @@
+import { plural, t, type Message } from '../../app/language.js'
 import { Settings2 } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
@@ -15,15 +16,18 @@ import { ParentPicker } from './parent-picker.js'
 import { TagDialog } from './tag-dialog.js'
 import { TagBox, useOrganise } from './tags-input.js'
 
-const SORTS = { changed: 'Last changed', created: 'Newest', title: 'Title' }
+const SORTS = { changed: 'Last changed', created: 'Newest', title: 'Title' } satisfies Record<
+  string,
+  Message
+>
 /** As many as one request can read. Past that, words or a tag find the rest. */
 const MOST = 100
 const FEW = 30
-const TITLES: Record<string, string> = {
+const TITLES: Record<string, Message> = {
   favourites: 'Favourites',
   daily: 'Daily notes',
   templates: 'Templates',
-  archive: 'Archive',
+  archive: 'Archive|place',
 }
 
 /** Notes with their first lines: all of them, favourites, the archive, or those with a tag. */
@@ -53,11 +57,11 @@ export function NoteList({ view, tags }: { view: string; tags: Tag[] }) {
     return (
       <div className="deck-notes-start">
         <BackButton />
-        <p>This tag is no longer on the deck. It may be in the trash, under History.</p>
+        <p>{t('This tag is no longer on the deck. It may be in the trash, under History.')}</p>
       </div>
     )
   }
-  const title = tag ? tag.path : (TITLES[view] ?? 'All notes')
+  const title = tag ? tag.path : t(TITLES[view] ?? 'All notes')
   // A note that has gone, or does not fit any more, is not selected either.
   const chosen = selected.filter((id) => data?.notes.some((note) => note.id === id))
 
@@ -72,8 +76,8 @@ export function NoteList({ view, tags }: { view: string; tags: Tag[] }) {
           <button
             type="button"
             className="pds-button pds-button-sm pds-icon-button"
-            aria-label="Change this tag"
-            title="Change this tag"
+            aria-label={t('Change this tag')}
+            title={t('Change this tag')}
             onClick={() => setEditing(true)}
           >
             <Settings2 aria-hidden="true" />
@@ -82,8 +86,8 @@ export function NoteList({ view, tags }: { view: string; tags: Tag[] }) {
         <input
           type="search"
           className="pds-input"
-          aria-label={`Search ${title.toLowerCase()}`}
-          placeholder="Search"
+          aria-label={t('Search {title}', { title: tag ? title : title.toLowerCase() })}
+          placeholder={t('Search')}
           maxLength={200}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -92,13 +96,13 @@ export function NoteList({ view, tags }: { view: string; tags: Tag[] }) {
         <select
           hidden={view === 'daily'}
           className="pds-input"
-          aria-label="Sort by"
+          aria-label={t('Sort by')}
           value={sort}
           onChange={(event) => setSort(event.target.value as keyof typeof SORTS)}
         >
-          {Object.entries(SORTS).map(([value, label]) => (
+          {Object.entries<Message>(SORTS).map(([value, label]) => (
             <option key={value} value={value}>
-              {label}
+              {t(label)}
             </option>
           ))}
         </select>
@@ -111,7 +115,7 @@ export function NoteList({ view, tags }: { view: string; tags: Tag[] }) {
             setSelected([])
           }}
         >
-          Select
+          {t('Select')}
         </button>
       </header>
       <ErrorMessage error={error} />
@@ -127,12 +131,14 @@ export function NoteList({ view, tags }: { view: string; tags: Tag[] }) {
       {data?.found === 0 && (
         <p>
           {searched
-            ? 'Nothing found.'
+            ? t('Nothing found.')
             : data.noteCount === 0
-              ? 'Nothing here yet. Start a note, or bring some in from another app.'
-              : view === 'favourites'
-                ? 'No favourites yet. Open a note and choose “Add to favourites” from its menu.'
-                : 'No notes here.'}
+              ? t('Nothing here yet. Start a note, or bring some in from another app.')
+              : t(
+                  view === 'favourites'
+                    ? 'No favourites yet. Open a note and choose “Add to favourites” from its menu.'
+                    : 'No notes here.',
+                )}
         </p>
       )}
       <ul className="deck-note-cards">
@@ -158,11 +164,12 @@ export function NoteList({ view, tags }: { view: string; tags: Tag[] }) {
               className="pds-button pds-button-outline"
               onClick={() => setLimit(MOST)}
             >
-              Show more
+              {t('Show more')}
             </button>
           )}
           <p className="pds-hint">
-            {data.notes.length} of {data.found}. {limit === MOST && 'Search to find the rest.'}
+            {t('{shown} of {total}.', { shown: data.notes.length, total: data.found })}{' '}
+            {limit === MOST && t('Search to find the rest.')}
           </p>
         </div>
       )}
@@ -205,16 +212,16 @@ function SelectionBar({
     </button>
   )
   return (
-    <div className="deck-panel deck-selection" role="group" aria-label="Selected notes">
-      <span role="status">{chosen.length} selected</span>
+    <div className="deck-panel deck-selection" role="group" aria-label={t('Selected notes')}>
+      <span role="status">{plural(chosen.length, '{count} selected', '{count} selected')}</span>
       <button type="button" className="pds-button pds-button-sm" onClick={onAll}>
-        Select all
+        {t('Select all')}
       </button>
       <span className="deck-tag">
         <TagBox all={tags} disabled={none} onAdd={(path) => void act({ addTags: [path] })} />
       </span>
-      {button('Add to favourites', { favourite: true })}
-      {button(isArchive ? 'Take out of archive' : 'Archive', { archived: !isArchive })}
+      {button(t('Add to favourites'), { favourite: true })}
+      {button(t(isArchive ? 'Take out of archive' : 'Archive'), { archived: !isArchive })}
       <button
         type="button"
         className="pds-button pds-button-sm pds-button-outline"
@@ -222,13 +229,13 @@ function SelectionBar({
         aria-expanded={moving}
         onClick={() => setMoving(!moving)}
       >
-        Move
+        {t('Move')}
       </button>
       <button
         type="button"
         className="pds-button pds-button-sm"
         disabled={none}
-        title="Notes inside these are deleted too"
+        title={t('Notes inside these are deleted too')}
         onClick={() =>
           void deleting.run(async () => {
             await runCommand('notes_organise', { action: 'delete', notes: chosen })
@@ -237,11 +244,11 @@ function SelectionBar({
           })
         }
       >
-        Delete
+        {t('Delete')}
       </button>
       {moving && (
         <label className="grid w-full gap-2">
-          <span className="pds-label">Move them inside</span>
+          <span className="pds-label">{t('Move them inside')}</span>
           <ParentPicker
             children={chosen}
             value={null}
@@ -269,7 +276,7 @@ function NoteCard({
 }) {
   const words = withoutMarks(note.text).trim()
   const [first = '', ...rest] = words.split('\n')
-  const title = note.title || first || 'Untitled'
+  const title = note.title || first || t('Untitled')
   const start = (note.title ? words : rest.join('\n').trim()).slice(0, 300)
   // Words found in the title are already in view.
   const found = note.match && withoutMarks(note.match)

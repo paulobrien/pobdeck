@@ -88,13 +88,20 @@ export async function readFeeds(db: D1Database, withEvents = true) {
 /** Apple and others give webcal:// addresses, which are https:// ones by another name. */
 const toHttps = (url: string) => url.trim().replace(/^webcals?:\/\//i, 'https://')
 
+const PROBLEMS = {
+  refused:
+    'The site answered with status {count}. Check that the calendar is still shared at that address.',
+  failed: 'The calendar could not be downloaded from that address.',
+  tooLarge: `This calendar is too large. It can be up to ${MAX_BYTES / 1024 / 1024} MB.`,
+}
+
 async function download(url: string, now: string, known?: Source) {
   const fresh = known && Date.parse(now) - Date.parse(known.read_at) < READ_EVERY_MS
   const { bytes, headers } = await fetchPublic(url, {
-    what: 'calendar',
+    says: PROBLEMS,
     accept: 'text/calendar, */*;q=0.1',
     maxBytes: MAX_BYTES,
-    onRefused: 'Check that the calendar is still shared at that address.',
+
     headers: {
       ...(fresh && known.etag && { 'If-None-Match': known.etag }),
       ...(fresh && known.modified && { 'If-Modified-Since': known.modified }),

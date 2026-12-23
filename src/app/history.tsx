@@ -1,3 +1,4 @@
+import { plural, t, translate, translateSummary } from './language.js'
 import { useRef, useState } from 'react'
 import { ErrorMessage, useAction } from './action.js'
 import {
@@ -21,30 +22,32 @@ export function HistoryDialog({ onClose }: { onClose: () => void }) {
   const focusTrash = () => trashTitle.current?.focus()
 
   return (
-    <Dialog title="History" side onClose={onClose}>
+    <Dialog title={t('History')} side onClose={onClose}>
       {() => (
         <>
           <ErrorMessage error={log.error ?? trash.error} />
           <section className="grid gap-4" aria-labelledby="trash-title">
             <h3 id="trash-title" ref={trashTitle} tabIndex={-1} className="pds-card-title">
-              Trash
+              {t('Trash')}
             </h3>
-            {trash.data?.items.length === 0 && <p className="pds-hint">The trash is empty.</p>}
+            {trash.data?.items.length === 0 && (
+              <p className="pds-hint">{t('The trash is empty.')}</p>
+            )}
             <ul className="grid gap-4">
               {items.map((item) => (
                 <TrashEntry key={`${item.type} ${item.id}`} item={item} onGone={focusTrash} />
               ))}
             </ul>
             {items.length > 1 && (
-              <EraseButton items={items} label="Empty the trash" onErased={focusTrash} />
+              <EraseButton items={items} label={t('Empty the trash')} onErased={focusTrash} />
             )}
           </section>
           <section className="grid gap-4" aria-labelledby="activity-title">
             <h3 id="activity-title" className="pds-card-title">
-              Activity
+              {t('Activity')}
             </h3>
             {log.data?.activity.length === 0 && (
-              <p className="pds-hint">Nothing has changed yet.</p>
+              <p className="pds-hint">{t('Nothing has changed yet.')}</p>
             )}
             <ol className="grid gap-6">
               {log.data?.activity.map((entry) => (
@@ -64,6 +67,7 @@ function ActivityEntry({ entry }: { entry: Activity }) {
   const { busy, error, run } = useAction()
   const more = useRef<HTMLButtonElement>(null)
   const title = entry.changes.map((change) => change.title).join(', ')
+  const summary = translateSummary(entry.summary)
 
   const undo = () =>
     run(async () => {
@@ -85,7 +89,7 @@ function ActivityEntry({ entry }: { entry: Activity }) {
 
   return (
     <li className="grid gap-1">
-      <p className="pds-label">{entry.summary}</p>
+      <p className="pds-label">{summary}</p>
       <p className="break-words">{title}</p>
       <p className="pds-hint break-words">
         {describe(entry.by)} · {formatTime(entry.at)}
@@ -96,11 +100,11 @@ function ActivityEntry({ entry }: { entry: Activity }) {
           <button
             type="button"
             className="pds-button pds-button-sm pds-button-outline"
-            aria-label={`Undo: ${entry.summary}, ${title}`}
+            aria-label={t('Undo: {change}', { change: `${summary}, ${title}` })}
             disabled={busy}
             onClick={undo}
           >
-            Undo
+            {t('Undo')}
           </button>
         )}
         {entry.changes.length > 0 && (
@@ -109,10 +113,10 @@ function ActivityEntry({ entry }: { entry: Activity }) {
             type="button"
             className="pds-button pds-button-sm"
             aria-expanded={details !== null}
-            aria-label={`Details: ${entry.summary}, ${title}`}
+            aria-label={t('Details: {change}', { change: `${summary}, ${title}` })}
             onClick={toggleDetails}
           >
-            {details ? 'Hide details' : 'Details'}
+            {t(details ? 'Hide details' : 'Details')}
           </button>
         )}
       </div>
@@ -138,17 +142,23 @@ function ActivityEntry({ entry }: { entry: Activity }) {
   )
 }
 
+/** The commonest names of the parts of a record are translated. */
+const translateField = (name: string) => translate(`${name}|field`).replace(/\|field$/, '')
+
+const describeValue = (value: unknown) =>
+  typeof value === 'boolean' ? t(value ? 'yes' : 'no') : value === null ? '–' : String(value)
+
 /** Lists each value as text by its path, such as `position y`. */
 function flatten(value: unknown, path: string[] = []): [string, string][] {
-  if (typeof value !== 'object' || value === null) return [[path.join(' '), String(value)]]
+  if (typeof value !== 'object' || value === null) return [[path.join(' '), describeValue(value)]]
   return Object.entries(value).flatMap(([key, child]) =>
     // Count list items from one, as people do.
-    flatten(child, [...path, Array.isArray(value) ? String(Number(key) + 1) : key]),
+    flatten(child, [...path, Array.isArray(value) ? String(Number(key) + 1) : translateField(key)]),
   )
 }
 
 const values = (state: RecordState | null) =>
-  new Map(state ? flatten({ ...state.data, 'in the trash': state.inTrash ? 'yes' : 'no' }) : [])
+  new Map(state ? flatten({ ...state.data, 'in the trash': state.inTrash }) : [])
 
 /** What a change replaced. For something new, everything it started with. */
 function differences(change: ChangeDetail) {
@@ -193,20 +203,27 @@ function EraseButton({
         ref={trigger}
         type="button"
         className="pds-button pds-button-sm"
-        aria-label={current.length === 1 ? `${label}: ${current[0]!.title}` : label}
+        aria-label={
+          current.length === 1
+            ? t('{action}: {title}', { action: label, title: current[0]!.title })
+            : label
+        }
         aria-expanded={items !== null}
         onClick={() => setItems(items ? null : current)}
       >
         {label}
       </button>
       {items && (
-        <div className="deck-panel grid gap-3" role="group" aria-label="Delete for good?">
+        <div className="deck-panel grid gap-3" role="group" aria-label={t('Delete for good?')}>
           <p>
-            {items.length === 1 ? 'Delete this' : `Delete these ${items.length} items`} for good,
-            along with all saved history?
+            {plural(
+              items.length,
+              'Delete this for good, along with all saved history?',
+              'Delete these {count} items for good, along with all saved history?',
+            )}{' '}
             {items.some(({ type }) => type === 'dashboard') &&
-              ' A dashboard’s widgets are deleted too.'}{' '}
-            This cannot be undone.
+              `${t('A dashboard’s widgets are deleted too.')} `}{' '}
+            {t('This cannot be undone.')}
           </p>
           <ErrorMessage error={error} />
           <div className="flex flex-wrap gap-2">
@@ -216,7 +233,7 @@ function EraseButton({
               className="pds-button pds-button-sm pds-button-outline"
               onClick={keep}
             >
-              Keep
+              {t('Keep')}
             </button>
             <button
               type="button"
@@ -224,7 +241,7 @@ function EraseButton({
               disabled={busy}
               onClick={() => void erase()}
             >
-              Delete for good
+              {t('Delete for good')}
             </button>
           </div>
         </div>
@@ -247,19 +264,19 @@ function TrashEntry({ item, onGone }: { item: TrashItem; onGone: () => void }) {
     <li className="grid gap-1">
       <p className="break-words">{item.title}</p>
       <p className="pds-hint break-words">
-        Deleted by {describe(item.deletedBy)} · {formatTime(item.deletedAt)}
+        {t('Deleted by {name}', { name: describe(item.deletedBy) })} · {formatTime(item.deletedAt)}
       </p>
       <ErrorMessage error={error} />
       <button
         type="button"
         className="pds-button pds-button-sm pds-button-outline justify-self-start"
-        aria-label={`Restore: ${item.title}`}
+        aria-label={t('Restore: {title}', { title: item.title })}
         disabled={busy}
         onClick={restore}
       >
-        Restore
+        {t('Restore')}
       </button>
-      <EraseButton items={[item]} label="Delete for good" onErased={onGone} />
+      <EraseButton items={[item]} label={t('Delete for good')} onErased={onGone} />
     </li>
   )
 }

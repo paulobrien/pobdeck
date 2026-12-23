@@ -1,4 +1,4 @@
-import { locale } from '../../app/language.js'
+import { locale, t } from '../../app/language.js'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand, type Widget } from '../../app/api.js'
 import { useDeck, type ModuleUi } from '../../app/deck.js'
@@ -49,7 +49,7 @@ function ListWidget({ widget }: { widget: Widget<{ checklist: boolean; items: Li
       await refresh()
     })
 
-  if (items.length === 0) return <p className="pds-hint">This list is empty.</p>
+  if (items.length === 0) return <p className="pds-hint">{t('This list is empty.')}</p>
   return (
     <>
       <ErrorMessage error={error} />
@@ -101,7 +101,7 @@ function LinkTilesWidget({
   widget: Widget<{ links: { label: string; url: string; icon: string; colour: LabelColour }[] }>
 }) {
   const { links } = widget.settings
-  if (links.length === 0) return <p className="pds-hint">There are no links yet.</p>
+  if (links.length === 0) return <p className="pds-hint">{t('There are no links yet.')}</p>
   return (
     <ul className="deck-tiles">
       {links.map(({ label, url, icon, colour }, index) => (

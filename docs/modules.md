@@ -50,7 +50,7 @@ For text with formatting, show it with `Markdown` from `src/app/markdown.tsx` an
 
 ## Words on the page
 
-Tasks and Settings can be translated, and other screens will follow. In those, wrap the page's own words in `t` from `src/app/language.tsx`, as in `t('Add to {column}', { column: name })`. The English is the key, and it does not compile until `src/app/languages/fr.ts` has the French.
+The page can be translated. Wrap its own words in `t` from `src/app/language.tsx`, as in `t('Add to {column}', { column: name })`. The English is the key, and it does not compile until `src/app/languages/fr.ts` has the French.
 
 - Write whole sentences. Do not join pieces, because other languages order them differently.
 - For a count, use `plural(count, '{count} step', '{count} steps')`. The second is the key, and `fr.ts` lists the forms that French has. The first is only for exactly one in English.
@@ -58,6 +58,14 @@ Tasks and Settings can be translated, and other screens will follow. In those, w
 - To put a link or other element in a sentence, use `rich`.
 - Call these while drawing, not when the file loads, because the language can change. A list at the top of a file can hold the English, typed as `Message`.
 - Give `locale()` to `toLocaleString` and `Intl`.
+
+Some words come from the Worker, which always writes English. The page looks up their French when it shows them:
+
+- **Widgets:** the titles, descriptions and labels in `module.ts`. For a second meaning of a setting's title or label, use a key ending in `|setting`, as in `Open|setting`.
+- **Summaries in the activity log:** write each in full, with at most one number, as in `counted(count, 'Added a task', `Added ${count} tasks`)`. The key has `{count}` in place of the number.
+- **Field names in the history:** the key is the field's name and `|field`, as in `due|field`.
+
+The code compiles without these. A test finds missing words for widgets, but not for the other two, so look at them in French.
 
 In a command, give `CommandError` anything that varies as a value, as in `new CommandError('conflict', 'It holds up to {max}.', { max })`. Agents get it in English, and the page translates it if it can. Tool descriptions stay in English.
 

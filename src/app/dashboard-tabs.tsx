@@ -3,7 +3,7 @@ import { ErrorMessage, useAction } from './action.js'
 import { runCommand, type DashboardData, type DashboardInfo } from './api.js'
 import { useDeck } from './deck.js'
 import { Dialog } from './dialog.js'
-import { t } from './language.js'
+import { plural, t } from './language.js'
 import { screens } from './modules.js'
 
 export function DashboardTabs({
@@ -70,7 +70,7 @@ export function DashboardTabs({
               className="pds-button pds-button-sm pds-button-outline"
               onClick={() => setNaming('add')}
             >
-              Add dashboard
+              {t('Add dashboard')}
             </button>
             {current && (
               <button
@@ -78,17 +78,17 @@ export function DashboardTabs({
                 className="pds-button pds-button-sm"
                 onClick={() => setNaming('rename')}
               >
-                Rename
+                {t('Rename')}
               </button>
             )}
             {current && (
               <button
                 type="button"
                 className="pds-button pds-button-sm"
-                aria-label={`Delete the ${current.name} dashboard`}
+                aria-label={t('Delete the {name} dashboard', { name: current.name })}
                 onClick={() => setDeleting(current)}
               >
-                Delete
+                {t('Delete')}
               </button>
             )}
           </div>
@@ -124,7 +124,6 @@ function DeleteDialog({
   const [refused] = useState(isOnly)
   const { refresh } = useDeck()
   const { busy, error, run } = useAction()
-  const count = widgets.length === 1 ? 'its widget' : `its ${widgets.length} widgets`
 
   const remove = (close: () => void) =>
     run(async () => {
@@ -134,26 +133,32 @@ function DeleteDialog({
     })
 
   return (
-    <Dialog title={`Delete ${name}?`} onClose={onClose}>
+    <Dialog title={t('Delete {name}?', { name })} onClose={onClose}>
       {(close) =>
         refused ? (
           <p>
-            This is your only dashboard, and a deck needs at least one. Add another first, then you
-            can delete this.
+            {t(
+              'This is your only dashboard, and a deck needs at least one. Add another first, then you can delete this.',
+            )}
           </p>
         ) : (
           <div className="grid gap-4">
             <p>
-              The dashboard{widgets.length > 0 && ` and ${count}`} will move to the trash. You can
-              put it back from History.
+              {widgets.length === 0
+                ? t('The dashboard will move to the trash. You can put it back from History.')
+                : plural(
+                    widgets.length,
+                    'The dashboard and its widget will move to the trash. You can put it back from History.',
+                    'The dashboard and its {count} widgets will move to the trash. You can put it back from History.',
+                  )}
             </p>
             <p className="pds-hint">
-              Your notes, tasks, habits, events, pictures and tracked items are kept.
+              {t('Your notes, tasks, habits, events, pictures and tracked items are kept.')}
             </p>
             <ErrorMessage error={error} />
             <div className="flex flex-wrap gap-2">
               <button type="button" className="pds-button pds-button-outline" onClick={close}>
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 type="button"
@@ -161,7 +166,7 @@ function DeleteDialog({
                 disabled={busy}
                 onClick={() => void remove(close)}
               >
-                {busy ? 'Deleting…' : 'Delete dashboard'}
+                {t(busy ? 'Deleting…' : 'Delete dashboard')}
               </button>
             </div>
           </div>
@@ -205,12 +210,12 @@ function NameDialog({
   }
 
   return (
-    <Dialog title={dashboard ? 'Rename dashboard' : 'Add a dashboard'} onClose={onClose}>
+    <Dialog title={t(dashboard ? 'Rename dashboard' : 'Add a dashboard')} onClose={onClose}>
       {(close) => (
         <form onSubmit={(event) => submit(event, close)} className="grid gap-4">
           <div className="grid gap-2">
             <label htmlFor="dashboard-name" className="pds-label">
-              Name
+              {t('Name')}
             </label>
             <input
               id="dashboard-name"
@@ -227,7 +232,7 @@ function NameDialog({
             className="pds-button pds-button-primary justify-self-start"
             disabled={busy}
           >
-            {busy ? 'Saving…' : dashboard ? 'Rename' : 'Add dashboard'}
+            {busy ? t('Saving…') : t(dashboard ? 'Rename' : 'Add dashboard')}
           </button>
         </form>
       )}

@@ -1,3 +1,5 @@
+import { fillMessage } from '../../shared/language.js'
+
 const MAX_TITLE = 80
 
 /** Fits text on one line, for labels in lists. */
@@ -27,3 +29,10 @@ export function excerpt(data: object, words: string[]): string {
   }
   return ''
 }
+
+/**
+ * What the activity log says about one thing or several. Write both out in full, with {count} in
+ * the second, because the page finds their translations by these words.
+ */
+export const counted = (count: number, one: string, other: string) =>
+  count === 1 ? one : fillMessage(other, { count })

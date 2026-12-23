@@ -1,3 +1,4 @@
+import { plural, t } from '../../app/language.js'
 import { ErrorMessage } from '../../app/action.js'
 import type { Widget } from '../../app/api.js'
 import type { ModuleUi } from '../../app/deck.js'
@@ -16,10 +17,10 @@ function AttentionWidget({ widget: { dashboard } }: { widget: Widget }) {
   const filter = useFilter(dashboard)
   if (!data) return <ErrorMessage error={error} />
   const { items } = data
-  if (items.length === 0) return <p>Nothing needs your attention.</p>
+  if (items.length === 0) return <p>{t('Nothing needs your attention.')}</p>
   const names = items.slice(0, NAMED).map(({ title }) => title)
-  if (items.length > NAMED) names.push(`${items.length - NAMED} more`)
-  const label = `Review ${items.length}`
+  if (items.length > NAMED) names.push(plural(items.length - NAMED, '{count} more', '{count} more'))
+  const label = t('Review {count}', { count: items.length })
   return (
     <div className="pds-banner">
       <span className="pds-banner-icon">
@@ -27,9 +28,11 @@ function AttentionWidget({ widget: { dashboard } }: { widget: Widget }) {
       </span>
       <div className="pds-banner-text">
         <p className="pds-banner-title">
-          {items.length === 1
-            ? '1 thing needs your attention'
-            : `${items.length} things need your attention`}
+          {plural(
+            items.length,
+            '1 thing needs your attention',
+            '{count} things need your attention',
+          )}
         </p>
         <p>{names.join(' · ')}</p>
       </div>
@@ -73,10 +76,10 @@ function ItemsWidget({ widget }: { widget: Widget<{ status: string; group: strin
       <ErrorMessage error={error} />
       {items?.length === 0 &&
         (filter === 'all' ? (
-          <p className="pds-hint">Nothing here.</p>
+          <p className="pds-hint">{t('Nothing here.')}</p>
         ) : (
           <p className="pds-hint" data-hides-widget>
-            Nothing matches the filter.
+            {t('Nothing matches the filter.')}
           </p>
         ))}
       {items && group && <ItemList items={items} open={dialog.open} />}

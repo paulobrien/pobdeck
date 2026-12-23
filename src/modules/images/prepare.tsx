@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 // The largest that image_edit takes as data.
 const MAX_BYTES = 2 * 1024 * 1024
 /** The longest side to try, in pixels, until the picture is small enough. */
@@ -11,14 +12,14 @@ const QUALITY = 0.85
  */
 export async function prepareImage(file: File): Promise<string> {
   if (file.type === 'image/gif') {
-    if (file.size > MAX_BYTES) throw new Error('GIFs can be up to 2 MB.')
+    if (file.size > MAX_BYTES) throw new Error(t('GIFs can be up to 2 MB.'))
     return toBase64(file)
   }
   let picture: ImageBitmap
   try {
     picture = await createImageBitmap(file)
   } catch {
-    throw new Error('Your browser cannot read this picture. Try a JPEG, PNG or WebP.')
+    throw new Error(t('Your browser cannot read this picture. Try a JPEG, PNG or WebP.'))
   }
   try {
     for (const side of SIDES) {
@@ -28,7 +29,7 @@ export async function prepareImage(file: File): Promise<string> {
   } finally {
     picture.close()
   }
-  throw new Error('This picture is too large.')
+  throw new Error(t('This picture is too large.'))
 }
 
 async function draw(picture: ImageBitmap, side: number, original: string): Promise<Blob> {
@@ -40,7 +41,7 @@ async function draw(picture: ImageBitmap, side: number, original: string): Promi
   const save = (type: string) =>
     new Promise<Blob>((resolve, reject) =>
       canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error('This picture could not be read.'))),
+        (blob) => (blob ? resolve(blob) : reject(new Error(t('This picture could not be read.')))),
         type,
         QUALITY,
       ),
@@ -55,7 +56,7 @@ function toBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result).replace(/^[^,]*,/, ''))
-    reader.onerror = () => reject(new Error('This picture could not be read.'))
+    reader.onerror = () => reject(new Error(t('This picture could not be read.')))
     reader.readAsDataURL(blob)
   })
 }

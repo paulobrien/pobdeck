@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { useState } from 'react'
 import { ErrorMessage } from '../../app/action.js'
 import { ViewLinks } from '../../app/filter-group.js'
@@ -35,13 +36,13 @@ export function TrackerScreen({ path }: { path: string }) {
       {error}
       <div className="flex flex-wrap items-center gap-2">
         <ViewLinks
-          label="Statuses"
+          label={t('Statuses')}
           current={status ?? ''}
           views={[
-            { id: '', label: 'All', href: '#/tracker', count: items.length },
+            { id: '', label: t('All'), href: '#/tracker', count: items.length },
             ...OPEN_STATUSES.map((name) => ({
               id: name,
-              label: STATUS_NAMES[name],
+              label: t(STATUS_NAMES[name]),
               href: `#/tracker/${name}`,
               count: counts[name],
             })),
@@ -50,8 +51,8 @@ export function TrackerScreen({ path }: { path: string }) {
         <input
           type="search"
           className="pds-input deck-filter"
-          aria-label="Search tracked items"
-          placeholder="Search"
+          aria-label={t('Search tracked items')}
+          placeholder={t('Search')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -60,12 +61,12 @@ export function TrackerScreen({ path }: { path: string }) {
           className="pds-button pds-button-primary"
           onClick={() => dialog.open('new')}
         >
-          Track something
+          {t('Track something')}
         </button>
       </div>
       {shown.length === 0 && (
-        <Empty title={items.length === 0 ? 'Nothing is being tracked' : 'Nothing matches'}>
-          {items.length === 0 && 'Ask an agent to keep an eye on something for you.'}
+        <Empty title={t(items.length === 0 ? 'Nothing is being tracked' : 'Nothing matches')}>
+          {items.length === 0 && t('Ask an agent to keep an eye on something for you.')}
         </Empty>
       )}
       <div className="deck-groups">
@@ -80,7 +81,7 @@ export function TrackerScreen({ path }: { path: string }) {
       </div>
       {!status && words.length === 0 && done.data.items.length > 0 && (
         <details className="pds-card pds-card-lg">
-          <summary className="deck-summary">Recently done</summary>
+          <summary className="deck-summary">{t('Recently done')}</summary>
           <div className="pt-3">
             <ItemList items={done.data.items} open={dialog.open} />
           </div>

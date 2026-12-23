@@ -71,7 +71,8 @@ export const recordRead = defineRead({
   }),
   async run({ type, id }, { db }) {
     const { deletedAt, data, ...record } = await findRecord(db, recordType(type), id)
-    if (deletedAt !== null) throw new CommandError('not_found', `This ${type} is in the trash.`)
+    if (deletedAt !== null)
+      throw new CommandError('not_found', 'This {type} is in the trash.', { type })
     return {
       ...record,
       createdBy: actorSchema.parse(record.createdBy),

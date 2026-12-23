@@ -1,3 +1,4 @@
+import { t, translate } from './language.js'
 import type { Definition, Nodes, Root, RootContent } from 'mdast'
 import { Fragment, memo, useMemo, type ReactNode } from 'react'
 import { calloutLook, readCallout, type Callout } from '../shared/callouts.js'
@@ -52,7 +53,9 @@ function draw(root: Root): ReactNode {
   }
 
   const drawCallout = ({ kind, fold, title, body }: Callout, depth: number) => {
-    const { label, colour } = calloutLook(kind)
+    const look = calloutLook(kind)
+    const { colour } = look
+    const label = translate(look.label)
     const heading = title.length > 0 ? all(title, depth) : label
     // The colour says what kind it is, so say it in words too, unless it is a plain section.
     const named = (
@@ -130,7 +133,7 @@ function draw(root: Root): ReactNode {
               checked={node.checked}
               disabled
               readOnly
-              aria-label={node.checked ? 'Done' : 'Not done'}
+              aria-label={t(node.checked ? 'Done' : 'Not done')}
             />
             <div>{children}</div>
           </li>
@@ -157,7 +160,7 @@ function draw(root: Root): ReactNode {
             </Cell>
           ))
         return (
-          <div className="deck-prose-table" tabIndex={0} role="region" aria-label="Table">
+          <div className="deck-prose-table" tabIndex={0} role="region" aria-label={t('Table')}>
             <table>
               <thead>
                 <tr>{cells(head, 'th')}</tr>

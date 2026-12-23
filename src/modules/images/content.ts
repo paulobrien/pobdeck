@@ -39,10 +39,14 @@ export function decodeImage(data: string): Uint8Array {
 /** Copies an image from the web. */
 export async function fetchImage(address: string): Promise<Uint8Array> {
   const { bytes } = await fetchPublic(address, {
-    what: 'image',
+    says: {
+      refused:
+        'The site answered with status {count}. It may need a sign-in, so send the image as data instead.',
+      failed: 'The image could not be downloaded from that address.',
+      tooLarge: `This image is too large. It can be up to ${megabytes(MAX_FETCHED)}.`,
+    },
     accept: 'image/*',
     maxBytes: MAX_FETCHED,
-    onRefused: 'It may need a sign-in, so send the image as data instead.',
   })
   return bytes!
 }

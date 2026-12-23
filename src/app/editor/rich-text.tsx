@@ -1,4 +1,4 @@
-import { locale } from '../language.js'
+import { plural, t } from '../language.js'
 import { Extension } from '@tiptap/core'
 import { Slice } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
@@ -365,7 +365,7 @@ export default function RichText({
       {box && (
         <Floating
           at={() => selectionBox(editor)}
-          label={box === 'link' ? 'Link' : 'Picture'}
+          label={t(box === 'link' ? 'Link' : 'Picture')}
           onLeave={() => setBox(null)}
         >
           {box === 'link' ? (
@@ -383,12 +383,16 @@ export default function RichText({
         <TypingMenu key={menu.query} menu={menu} listener={listener.current} editor={editor} />
       )}
       <p className="pds-hint" role="status" hidden={adding === 0}>
-        {adding > 0 && (adding === 1 ? 'Adding a picture…' : `Adding ${adding} pictures…`)}
+        {adding > 0 && plural(adding, 'Adding a picture…', 'Adding {count} pictures…')}
       </p>
       <ErrorMessage error={problem} />
       {length > maxLength && (
         <p className="pds-alert pds-tone-destructive" role="alert">
-          This is {(length - maxLength).toLocaleString(locale())} characters too long to save.
+          {plural(
+            length - maxLength,
+            'This is one character too long to save.',
+            'This is {count} characters too long to save.',
+          )}
         </p>
       )}
     </div>

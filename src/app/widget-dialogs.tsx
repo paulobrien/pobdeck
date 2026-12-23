@@ -1,3 +1,4 @@
+import { t, translate, translateSetting, type Message } from './language.js'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { type LabelColour } from '../shared/colours.js'
 import { ICON_NAMES, type IconName } from '../shared/icons.js'
@@ -7,8 +8,12 @@ import { runCommand, type DashboardInfo, type Widget, type WidgetType } from './
 import { useCommand, useDeck } from './deck.js'
 import { Dialog } from './dialog.js'
 import { ColourSelect, Field } from './fields.js'
+import { nameOfIcon } from './page-icon.js'
 import { initialValue, SettingsFields } from './settings-form.js'
 
+const titleOf = ({ title }: WidgetType) => translateSetting(title)
+/** Agents are also told how to write Markdown, which the editor makes needless here. */
+const describe = ({ description }: WidgetType) => translate(description.split(' In Markdown:')[0]!)
 const useWidgetTypes = () => useCommand<{ types: WidgetType[] }>('widget_types')
 
 export function AddWidgetDialog({
@@ -22,7 +27,12 @@ export function AddWidgetDialog({
   const [chosen, setChosen] = useState<WidgetType | null>(null)
 
   return (
-    <Dialog title={chosen ? `Add ${chosen.title.toLowerCase()}` : 'Add a widget'} onClose={onClose}>
+    <Dialog
+      title={
+        chosen ? t('Add {widget}', { widget: titleOf(chosen).toLowerCase() }) : t('Add a widget')
+      }
+      onClose={onClose}
+    >
       {(close) =>
         chosen ? (
           <WidgetForm
@@ -35,7 +45,7 @@ export function AddWidgetDialog({
               colour: 'blue',
             }}
             settings={initialValue(chosen.settings) as Record<string, unknown>}
-            action="Add widget"
+            action={t('Add widget')}
             save={(values) =>
               runCommand('widgets_add', { dashboard, widgets: [{ type: chosen.type, ...values }] })
             }
@@ -48,8 +58,8 @@ export function AddWidgetDialog({
               {data?.types.map((type) => (
                 <li key={type.type}>
                   <button type="button" className="deck-choice" onClick={() => setChosen(type)}>
-                    <span className="pds-label">{type.title}</span>
-                    <span className="pds-hint">{type.description}</span>
+                    <span className="pds-label">{titleOf(type)}</span>
+                    <span className="pds-hint">{describe(type)}</span>
                   </button>
                 </li>
               ))}
@@ -77,11 +87,11 @@ export function EditWidgetDialog({
   const type = data?.types.find((candidate) => candidate.type === name)
 
   return (
-    <Dialog title="Edit widget" onClose={onClose}>
+    <Dialog title={t('Edit widget')} onClose={onClose}>
       {(close) => (
         <>
           <ErrorMessage error={error} />
-          {data && !type && <p>This widget’s module is no longer part of the deck.</p>}
+          {data && !type && <p>{t('This widget’s module is no longer part of the deck.')}</p>}
           {type && (
             <WidgetForm
               type={type}
@@ -93,14 +103,14 @@ export function EditWidgetDialog({
                 colour: look.colour ?? 'blue',
               }}
               settings={settings}
-              action="Save"
+              action={t('Save')}
               save={(values) => runCommand('widget_update', { id, version, dashboard, ...values })}
               close={close}
             >
               {dashboards.length > 1 && (
                 <div className="grid gap-2">
                   <label htmlFor="widget-dashboard" className="pds-label">
-                    Dashboard
+                    {t('Dashboard')}
                   </label>
                   <select
                     id="widget-dashboard"
@@ -131,12 +141,12 @@ interface Look {
   colour: LabelColour
 }
 
-const STYLE_NAMES: Record<Style, string> = {
+const STYLE_NAMES: Record<Style, Message> = {
   card: 'Box',
   highlight: 'Coloured box',
   plain: 'No box',
 }
-const HEIGHT_NAMES: Record<Height, string> = {
+const HEIGHT_NAMES: Record<Height, Message> = {
   fit: 'Fit the content',
   fixed: 'Set by dragging its corner',
 }
@@ -152,9 +162,9 @@ function LookFields({
 }) {
   return (
     <details>
-      <summary className="deck-summary">Look</summary>
+      <summary className="deck-summary">{t('Look')}</summary>
       <div className="grid gap-4 pt-3">
-        <Field label="Icon">
+        <Field label={t('Icon')}>
           {(id) => (
             <select
               id={id}
@@ -164,17 +174,17 @@ function LookFields({
                 onChange({ ...look, icon: (event.target.value || null) as IconName | null })
               }
             >
-              <option value="">None</option>
+              <option value="">{t('None')}</option>
               {ICON_NAMES.map((name) => (
                 <option key={name} value={name}>
-                  {name[0]!.toUpperCase() + name.slice(1)}
+                  {nameOfIcon(name)}
                 </option>
               ))}
             </select>
           )}
         </Field>
         {look.icon && (
-          <Field label="Icon colour">
+          <Field label={t('Icon colour')}>
             {(id) => (
               <ColourSelect
                 id={id}
@@ -185,14 +195,14 @@ function LookFields({
           </Field>
         )}
         <Choice
-          label="Style"
+          label={t('Style')}
           names={STYLE_NAMES}
           value={look.style}
           onChange={(style) => onChange({ ...look, style })}
         />
         {canFit && (
           <Choice
-            label="Height"
+            label={t('Height')}
             names={HEIGHT_NAMES}
             value={look.height}
             onChange={(height) => onChange({ ...look, height })}
@@ -210,7 +220,7 @@ function Choice<Value extends string>({
   onChange,
 }: {
   label: string
-  names: Record<Value, string>
+  names: Record<Value, Message>
   value: Value
   onChange: (value: Value) => void
 }) {
@@ -223,9 +233,9 @@ function Choice<Value extends string>({
           value={value}
           onChange={(event) => onChange(event.target.value as Value)}
         >
-          {Object.entries<string>(names).map(([option, name]) => (
+          {Object.entries<Message>(names).map(([option, name]) => (
             <option key={option} value={option}>
-              {name}
+              {t(name)}
             </option>
           ))}
         </select>
@@ -264,7 +274,7 @@ function WidgetForm(props: {
     <form onSubmit={submit} className="grid gap-4">
       <div className="grid gap-2">
         <label htmlFor="widget-title" className="pds-label">
-          Title
+          {t('Title')}
         </label>
         <input
           id="widget-title"
@@ -275,7 +285,7 @@ function WidgetForm(props: {
           onChange={(event) => setTitle(event.target.value)}
         />
         <p id="widget-title-hint" className="pds-hint">
-          Shown above the widget. Leave empty for none.
+          {t('Shown above the widget. Leave empty for none.')}
         </p>
       </div>
       <SettingsFields schema={props.type.settings} values={settings} onChange={setSettings} />

@@ -15,7 +15,7 @@ import {
   formatDate,
   isScheduled,
   levelOf,
-  plural,
+  describeLength,
   useHabits,
   type Habit,
 } from './habits.js'
@@ -55,19 +55,19 @@ export function HabitsScreen() {
         className="pds-button pds-button-primary justify-self-start"
         onClick={() => setEditing('new')}
       >
-        Add habit
+        {t('Add habit')}
       </button>
       {data.habits.length === 0 && (
-        <Empty title="No habits yet">Add one here, or ask an agent to.</Empty>
+        <Empty title={t('No habits yet')}>{t('Add one here, or ask an agent to.')}</Empty>
       )}
       {list(following, 'h2')}
       {established.length > 0 && (
         <section className="grid gap-4" aria-labelledby="habits-established">
           <div className="grid gap-1">
             <h2 id="habits-established" className="pds-card-title">
-              Established
+              {t('Established|habits')}
             </h2>
-            <p className="pds-hint">Each is checked every two weeks.</p>
+            <p className="pds-hint">{t('Each is checked every two weeks.')}</p>
           </div>
           {list(established, 'h3')}
         </section>
@@ -116,7 +116,7 @@ function HabitCard({
           <button
             type="button"
             className="pds-button pds-button-sm pds-icon-button"
-            aria-label={`Move ${habit.name} up`}
+            aria-label={t('Move {name} up', { name: habit.name })}
             disabled={busy || above === undefined}
             onClick={() => move(above!)}
           >
@@ -125,7 +125,7 @@ function HabitCard({
           <button
             type="button"
             className="pds-button pds-button-sm pds-icon-button"
-            aria-label={`Move ${habit.name} down`}
+            aria-label={t('Move {name} down', { name: habit.name })}
             disabled={busy || below === undefined}
             onClick={() => move(below!)}
           >
@@ -134,18 +134,22 @@ function HabitCard({
           <button
             type="button"
             className="pds-button pds-button-sm pds-button-outline"
-            aria-label={`Edit ${habit.name}`}
+            aria-label={t('Edit {name}', { name: habit.name })}
             onClick={edit}
           >
-            Edit
+            {t('Edit')}
           </button>
         </div>
       </div>
       <ErrorMessage error={error} />
       <p className="pds-hint">
         {describeSchedule(habit)}
-        {habit.established && ` · Established ${formatDate(habit.established.since)}`} · Best in the
-        last year: {plural(habit.bestStreak, habit.every)}
+        {habit.established &&
+          ` · ${t('Established {date}', { date: formatDate(habit.established.since) })}`}{' '}
+        ·{' '}
+        {t('Best in the last year: {length}', {
+          length: describeLength(habit.bestStreak, habit.every),
+        })}
       </p>
       <RecentDays habit={habit} today={today} />
       <Heatmap habit={habit} today={today} weeks={WEEKS} />
@@ -166,7 +170,7 @@ function RecentDays({ habit, today }: { habit: Habit; today: string }) {
         className="deck-days"
         data-colour={habit.colour}
         role="group"
-        aria-label={`${habit.name}, last ${RECENT_DAYS} days`}
+        aria-label={t('{name}, last {count} days', { name: habit.name, count: RECENT_DAYS })}
       >
         {days.map((date) => {
           const count = counts.get(date) ?? 0
@@ -176,12 +180,14 @@ function RecentDays({ habit, today }: { habit: Habit; today: string }) {
               key={date}
               type="button"
               className="deck-day"
-              aria-label={date === today ? `Today, ${formatDate(date)}` : formatDate(date)}
+              aria-label={
+                date === today ? t('Today, {date}', { date: formatDate(date) }) : formatDate(date)
+              }
               aria-pressed={level === 2 ? true : level === 1 ? 'mixed' : false}
               disabled={busy}
               onClick={() => set(date, level === 2 ? 0 : dailyGoal(habit))}
             >
-              {date === today ? 'Today' : t(DAY_NAMES[weekdayOf(date)])}
+              {date === today ? t('Today|short') : t(DAY_NAMES[weekdayOf(date)])}
               <span
                 className="deck-day-mark"
                 data-level={level}

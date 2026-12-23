@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   chooseLanguage,
   chooseLocale,
@@ -7,6 +7,8 @@ import {
   pickForm,
   withoutNote,
 } from '../src/shared/language.js'
+import { setWords, translate, translateSummary } from '../src/app/language.js'
+import fr from '../src/app/languages/fr.js'
 import { ok, refused, command } from './helpers.js'
 
 it('uses the language that was chosen, whatever the browser prefers', () => {
@@ -14,8 +16,9 @@ it('uses the language that was chosen, whatever the browser prefers', () => {
   expect(chooseLanguage('en', ['fr-FR'])).toBe('en')
 })
 
-it('follows the browser only to languages that are finished', () => {
-  expect(chooseLanguage('system', ['fr-FR', 'en-GB'])).toBe('en')
+it('follows the browser to the first language it has', () => {
+  expect(chooseLanguage('system', ['fr-CA', 'en-GB'])).toBe('fr')
+  expect(chooseLanguage('system', ['de', 'en-GB', 'fr-FR'])).toBe('en')
   expect(chooseLanguage('system', ['de'])).toBe('en')
   expect(chooseLanguage('system', [])).toBe('en')
 })
@@ -72,4 +75,60 @@ it('sends the parts of a refusal, so that the page can translate it', async () =
   expect(error.message).toContain('at version 2.')
   expect(error.template).toContain('at version {version}.')
   expect(error.values).toEqual({ version: 2 })
+})
+
+interface Setting {
+  title?: string
+  description?: string
+  editor?: string
+  labels?: Record<string, string>
+  properties?: Record<string, Setting>
+  items?: Setting
+}
+
+/** What the page shows of a widget or a setting. */
+function wordsOf(setting: Setting): string[] {
+  const { title, description, editor, labels, properties, items } = setting
+  return [
+    title,
+    // The page leaves out how to write Markdown, and the list of icons.
+    editor === 'icon' ? undefined : description?.split(' In Markdown:')[0],
+    ...Object.values(labels ?? {}),
+    ...Object.values(properties ?? {}).flatMap(wordsOf),
+    ...(items ? wordsOf(items) : []),
+  ].filter((text) => text !== undefined)
+}
+
+describe('in French', () => {
+  beforeEach(() => setWords('fr', 'fr-FR', fr))
+  afterEach(() => setWords('en', 'en-GB', {}))
+
+  it('translates sentences that the Worker wrote', () => {
+    expect(translate('Moved a widget')).toBe('Widget déplacé')
+    expect(translate('Added 3 tasks')).toBe('3 tâches ajoutées')
+    expect(translate('Something else')).toBe('Something else')
+    expect(translate('A deck holds up to {count} notes.', { count: 5000 })).toContain('notes')
+  })
+
+  it('translates what History shows, leaving names as they are', () => {
+    expect(translateSummary('Undid: Redid: Edited a note')).toBe(
+      'Annulation\u00a0: Rétablissement\u00a0: Note modifiée',
+    )
+    expect(translateSummary('Emailed Muse about Edited a note')).toBe(
+      'E-mail envoyé à Muse au sujet de Edited a note',
+    )
+    expect(translateSummary('Restored a habit')).toBe('Élément restauré')
+    expect(translateSummary('Permanently deleted 3 items')).toBe(
+      '3 éléments supprimés définitivement',
+    )
+  })
+
+  it('has words for every widget and its settings', async () => {
+    const { types } = await ok<{ types: { title: string; settings: Setting }[] }>(
+      'widget_types',
+      {},
+    )
+    const missing = types.flatMap((type) => [...wordsOf(type), ...wordsOf(type.settings)])
+    expect(missing.filter((text) => !(text in fr) && !(`${text}|setting` in fr))).toEqual([])
+  })
 })

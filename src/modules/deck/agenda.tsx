@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { Agenda } from '../../app/agenda.js'
 import type { Widget } from '../../app/api.js'
 import { useDeck } from '../../app/deck.js'
@@ -28,7 +29,9 @@ export function AgendaWidget({
       ({ date }) => (date === today && show !== 'later') || (date > today && show !== 'today'),
     )
   if (shown.length === 0) {
-    return <p className="pds-hint">{show === 'today' ? 'Nothing today.' : 'Nothing coming up.'}</p>
+    return (
+      <p className="pds-hint">{t(show === 'today' ? 'Nothing today.' : 'Nothing coming up.')}</p>
+    )
   }
   return <Agenda items={shown.map((event, index) => ({ key: String(index), ...event }))} />
 }

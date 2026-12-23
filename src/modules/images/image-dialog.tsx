@@ -1,4 +1,4 @@
-import { locale } from '../../app/language.js'
+import { t } from '../../app/language.js'
 import { useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
@@ -36,13 +36,13 @@ export function ImageDialog({
   }
 
   return (
-    <Dialog title="Picture" onClose={onClose}>
+    <Dialog title={t('Picture')} onClose={onClose}>
       {(close) => (
         <form onSubmit={(event) => submit(event, close)} className="grid gap-4">
-          <a href={addressOf(id)} target="_blank" rel="noopener" title="Open full size">
+          <a href={addressOf(id)} target="_blank" rel="noopener" title={t('Open full size')}>
             <img className="deck-image-preview" src={addressOf(id)} alt={image.alt || image.name} />
           </a>
-          <Field label="Name">
+          <Field label={t('Name')}>
             {(fieldId) => (
               <input
                 id={fieldId}
@@ -54,7 +54,7 @@ export function ImageDialog({
               />
             )}
           </Field>
-          <Field label="Description, for people who cannot see it">
+          <Field label={t('Description, for people who cannot see it')}>
             {(fieldId) => (
               <textarea
                 id={fieldId}
@@ -67,13 +67,16 @@ export function ImageDialog({
             )}
           </Field>
           <p className="pds-hint break-words">
-            {Math.max(1, Math.round(image.bytes / 1024)).toLocaleString(locale())} KB ·{' '}
-            {formatTime(image.updatedAt)} by {describe(image.updatedBy)}
+            {t('{size} KB · {time} by {name}', {
+              size: Math.max(1, Math.round(image.bytes / 1024)),
+              time: formatTime(image.updatedAt),
+              name: describe(image.updatedBy),
+            })}
           </p>
           <ErrorMessage error={error} />
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="pds-button pds-button-primary" disabled={busy}>
-              Save
+              {t('Save')}
             </button>
             <button
               type="button"
@@ -81,7 +84,7 @@ export function ImageDialog({
               disabled={busy}
               onClick={() => finish({ action: 'delete' }, close)}
             >
-              Delete
+              {t('Delete')}
             </button>
           </div>
         </form>

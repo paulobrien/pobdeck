@@ -19,6 +19,7 @@ export const recordTypes: readonly RecordType[] = [
 
 export function recordType(name: string): RecordType {
   const type = recordTypes.find((candidate) => candidate.name === name)
-  if (!type) throw new CommandError('not_found', `This deck no longer has a module for ${name}.`)
+  if (!type)
+    throw new CommandError('not_found', 'This deck no longer has a module for {name}.', { name })
   return type
 }

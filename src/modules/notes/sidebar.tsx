@@ -1,3 +1,4 @@
+import { t, type Message } from '../../app/language.js'
 import {
   Archive,
   CalendarDays,
@@ -89,15 +90,15 @@ export function NewNote({ tags, current }: { tags: Tag[]; current: string }) {
     <button
       type="button"
       className="pds-button pds-button-primary deck-new-note"
-      aria-label="New note"
-      title="New note"
+      aria-label={t('New note')}
+      title={t('New note')}
       onClick={() => {
         const tag = tags.find(({ id }) => current === `tag:${id}`)
         openNew(tag && { tags: [tag.path] })
       }}
     >
       <SquarePen aria-hidden="true" className="deck-button-icon" />
-      <span>New note</span>
+      <span>{t('New note')}</span>
     </button>
   )
 }
@@ -112,27 +113,27 @@ export function Sidebar({ pages, tags, current }: { pages: Page[]; tags: Tag[]; 
   const favourites = live.filter(({ favourite }) => favourite)
   const isOpen = (name: string) =>
     name === UNFOLDED || name === UNFOLDED_TAGS ? sections.isFolded(name) : !sections.isFolded(name)
-  const section = (name: string, link: ReactNode, content: ReactNode, id = name) => (
+  const section = (name: Message, link: ReactNode, content: ReactNode, id: string = name) => (
     <section>
       <div className="deck-notes-section-bar">
-        <Fold open={isOpen(id)} label={name} onClick={() => sections.toggle(id)} />
+        <Fold open={isOpen(id)} label={t(name)} onClick={() => sections.toggle(id)} />
         <h2 className="deck-notes-section">{link}</h2>
       </div>
       {isOpen(id) && content}
     </section>
   )
-  const list = (view: 'daily' | 'templates' | 'archive', label: string, Icon: LucideIcon) => (
+  const list = (view: 'daily' | 'templates' | 'archive', label: Message, Icon: LucideIcon) => (
     <a
       href={viewOf(view)}
       className="deck-page-link"
       aria-current={current === view ? 'page' : undefined}
     >
       <Icon aria-hidden="true" className="deck-button-icon" />
-      <span>{label}</span>
+      <span>{t(label)}</span>
     </a>
   )
   return (
-    <nav className="deck-notes-sidebar" aria-label="Notes">
+    <nav className="deck-notes-sidebar" aria-label={t('Notes')}>
       <a
         href={addressOf(dailyId(today))}
         className="deck-page-link"
@@ -144,12 +145,12 @@ export function Sidebar({ pages, tags, current }: { pages: Page[]; tags: Tag[]; 
         }}
       >
         <Sun aria-hidden="true" className="deck-button-icon" />
-        <span>Today</span>
+        <span>{t('Today')}</span>
       </a>
       <ErrorMessage error={error} />
       {unsaved.length > 0 && (
         <section>
-          <h2 className="deck-notes-section">Not saved yet</h2>
+          <h2 className="deck-notes-section">{t('Not saved yet')}</h2>
           <ul>
             {unsaved.map(({ id, title }) => (
               <li key={id}>
@@ -165,7 +166,7 @@ export function Sidebar({ pages, tags, current }: { pages: Page[]; tags: Tag[]; 
       {favourites.length > 0 &&
         section(
           'Favourites',
-          <a href={viewOf('favourites')}>Favourites</a>,
+          <a href={viewOf('favourites')}>{t('Favourites')}</a>,
           <ul>
             {favourites.map((page) => (
               <li key={page.id}>
@@ -177,17 +178,17 @@ export function Sidebar({ pages, tags, current }: { pages: Page[]; tags: Tag[]; 
       {tags.length > 0 &&
         section(
           'Tags',
-          'Tags',
+          t('Tags'),
           <TagTree tags={tags} current={current} />,
           phone ? UNFOLDED_TAGS : undefined,
         )}
       {section(
         'All notes',
         <a href="#/notes" aria-current={current === '' ? 'page' : undefined}>
-          All notes
+          {t('All notes')}
         </a>,
         live.length === 0 ? (
-          <p className="pds-hint">No notes yet.</p>
+          <p className="pds-hint">{t('No notes yet.')}</p>
         ) : (
           <NoteTree
             // These have lists of their own, and there is a daily note for every day.
@@ -203,7 +204,7 @@ export function Sidebar({ pages, tags, current }: { pages: Page[]; tags: Tag[]; 
         {live.some(({ day }) => day) && list('daily', 'Daily notes', CalendarDays)}
         {live.some(({ template }) => template !== 'none') &&
           list('templates', 'Templates', LayoutTemplate)}
-        {live.length < pages.length && list('archive', 'Archive', Archive)}
+        {live.length < pages.length && list('archive', 'Archive|place', Archive)}
       </div>
     </nav>
   )
@@ -225,7 +226,7 @@ function TagTree({ tags, current }: { tags: Tag[]; current: string }) {
             {tags.some(({ parent }) => parent === tag.id) ? (
               <Fold
                 open={!isFolded(tag.id)}
-                label={`Tags inside ${tag.name}`}
+                label={t('Tags inside {name}', { name: tag.name })}
                 onClick={() => toggle(tag.id)}
               />
             ) : (
@@ -316,7 +317,7 @@ function NoteTree({ pages, current }: { pages: Page[]; current: string }) {
               {holders.has(page.id) ? (
                 <Fold
                   open={!isShut(page.id)}
-                  label={`Notes inside ${page.title}`}
+                  label={t('Notes inside {name}', { name: page.title })}
                   onClick={() => toggle(page.id)}
                 />
               ) : (
@@ -324,7 +325,11 @@ function NoteTree({ pages, current }: { pages: Page[]; current: string }) {
               )}
               <PageLink page={page} current={page.id === current} />
               {page.favourite && (
-                <Star aria-label="Favourite" role="img" className="deck-button-icon deck-star" />
+                <Star
+                  aria-label={t('Favourite')}
+                  role="img"
+                  className="deck-button-icon deck-star"
+                />
               )}
             </li>
           ))}

@@ -16,7 +16,13 @@ const code = readdirSync(src, { recursive: true, withFileTypes: true })
   .join('\n')
   .replaceAll('\r\n', '\n')
 
+// A sentence the Worker writes with one number in it is found with {count} in that place.
+const written = code + code.replaceAll(/\$\{[^{}]*\}/g, '{count}')
+const isQuoted = (text) => ["'", '`', '"'].some((quote) => written.includes(quote + text + quote))
+
 const names = (text) => new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name))
+/** What the owner has no use for: the kind of record, which would need its gender, and its id. */
+const MAY_LEAVE_OUT = ['type', 'id', 'version']
 const formsOf = (translated) =>
   typeof translated === 'string' ? { other: translated } : translated
 
@@ -32,7 +38,10 @@ for (const file of files) {
   test(`${language}: every message keeps its values`, () => {
     for (const [english, translated] of Object.entries(messages)) {
       const { other, ...forms } = formsOf(translated)
-      assert.deepEqual(names(other), names(english), english)
+      assert.ok(names(other).isSubsetOf(names(english)), other)
+      for (const name of names(english).difference(names(other))) {
+        assert.ok(MAY_LEAVE_OUT.includes(name), `{${name}}: ${english}`)
+      }
       for (const form of Object.values(forms)) {
         // The form for one can say it in words, but no form can use a value that is not there.
         assert.ok(names(form).isSubsetOf(names(english)), form)
@@ -51,9 +60,11 @@ for (const file of files) {
   })
 
   test(`${language}: every message is used`, () => {
-    const unused = Object.keys(messages).filter(
-      (english) => !["'", '`', '"'].some((quote) => code.includes(quote + english + quote)),
-    )
+    const unused = Object.keys(messages).filter((english) => {
+      const [, words, note] = /^(.*?)(?:\|(setting|field))?$/s.exec(english)
+      if (note === 'field') return !isQuoted(words) && !new RegExp(`\\b${words}\\??:`).test(code)
+      return !isQuoted(words)
+    })
     assert.deepEqual(unused, [])
   })
 }

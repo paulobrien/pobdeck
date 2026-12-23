@@ -216,10 +216,10 @@ function checkSettings(type: string, value: Record<string, unknown>): Record<str
   const problems = result.error.issues.map((issue) =>
     issue.path.length ? `${issue.path.join('.')}: ${issue.message}` : issue.message,
   )
-  throw new CommandError(
-    'invalid_input',
-    `The ${type} settings are not valid. ${problems.join(' ')}`,
-  )
+  throw new CommandError('invalid_input', 'The {type} settings are not valid. {problems}', {
+    type,
+    problems: problems.join(' '),
+  })
 }
 
 // Agents cannot see the page, so this tells them what works on it.

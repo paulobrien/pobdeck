@@ -1,4 +1,4 @@
-import { locale, t } from '../../app/language.js'
+import { plural, t } from '../../app/language.js'
 import { runCommand } from '../../app/api.js'
 import { useCommand } from '../../app/deck.js'
 import { DAY_NAMES } from '../../app/fields.js'
@@ -49,16 +49,24 @@ export { isScheduled } from './streaks.js'
 export const levelOf = (habit: HabitFields, count: number) =>
   count === 0 ? 0 : count < dailyGoal(habit) ? 1 : 2
 
-export const plural = (count: number, word: string) =>
-  `${count.toLocaleString(locale())} ${word}${count === 1 ? '' : 's'}`
+/** How long a streak is, in days or weeks. */
+export const describeLength = (count: number, every: HabitFields['every']) =>
+  every === 'week'
+    ? plural(count, '{count} week', '{count} weeks')
+    : plural(count, '{count} day', '{count} days')
 
 export function describeSchedule({ every, weekdays, target }: HabitFields): string {
-  if (every === 'week') return `${target === 1 ? 'Once' : plural(target, 'time')} a week`
-  const days = weekdays.length ? weekdays.map((day) => t(DAY_NAMES[day])).join(', ') : 'Every day'
-  return target === 1 ? days : `${days}, ${plural(target, 'time')}`
+  if (every === 'week') return plural(target, 'Once a week', '{count} times a week')
+  const days = weekdays.length
+    ? weekdays.map((day) => t(DAY_NAMES[day])).join(', ')
+    : t('Every day')
+  return target === 1 ? days : `${days}, ${plural(target, '{count} time', '{count} times')}`
 }
 
-export const describeStreak = ({ every, streak }: Habit) => `${plural(streak, every)} in a row`
+export const describeStreak = ({ every, streak }: Habit) =>
+  every === 'week'
+    ? plural(streak, '{count} week in a row', '{count} weeks in a row')
+    : plural(streak, '{count} day in a row', '{count} days in a row')
 
 export const formatDate = (date: string) =>
   datePart(date, {

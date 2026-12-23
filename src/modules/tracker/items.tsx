@@ -1,3 +1,4 @@
+import { t, type Message } from '../../app/language.js'
 import { runCommand, type Actor } from '../../app/api.js'
 import { useCommand } from '../../app/deck.js'
 import { Pill } from '../../app/icons.js'
@@ -35,7 +36,7 @@ export const useTracker = (input: object) => useCommand<TrackerData>('tracker_li
 export const saveItem = (values: Partial<ItemFields> & { id?: string; version?: number }) =>
   runCommand('tracker_save', { items: [values] })
 
-export const STATUS_NAMES: Record<Status, string> = {
+export const STATUS_NAMES: Record<Status, Message> = {
   needs_you: 'Needs you',
   watching: 'Watching',
   waiting: 'Waiting',
@@ -82,7 +83,7 @@ export const groupLook = (group: string) =>
 export function StatusLabel({ status }: { status: Status }) {
   return (
     <Pill colour={STATUS_COLOURS[status]} icon={STATUS_ICONS[status]}>
-      {STATUS_NAMES[status]}
+      {t(STATUS_NAMES[status])}
     </Pill>
   )
 }

@@ -1,3 +1,4 @@
+import { plural, t, translate, type Message } from './language.js'
 import { FilterGroup } from './filter-group.js'
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import {
@@ -14,13 +15,13 @@ import { tokensFor } from './appearance.js'
 import { Dialog } from './dialog.js'
 import { Field } from './fields.js'
 
-const NAMES: Record<ColourName, string> = {
+const NAMES: Record<ColourName, Message> = {
   background: 'Background',
   surface: 'Surface',
   panel: 'Panel',
-  text: 'Text',
+  text: 'Text|colour',
   secondaryText: 'Secondary text',
-  primary: 'Primary',
+  primary: 'Primary|colour',
   primaryText: 'Primary text',
   border: 'Border',
 }
@@ -38,7 +39,7 @@ export const themeFile = (theme: CustomTheme) =>
 
 /** Takes only the parts of a theme from a file, as anyone could have written it. */
 export function readThemeFile(text: string): CustomTheme {
-  const refuse = () => new Error('This is not a theme file from a POBdeck.')
+  const refuse = () => new Error(t('This is not a theme file from a POBdeck.'))
   let file: Record<string, unknown>
   try {
     file = JSON.parse(text)
@@ -51,7 +52,15 @@ export function readThemeFile(text: string): CustomTheme {
     return Object.fromEntries(
       COLOUR_NAMES.map((name) => {
         const value = values?.[name]
-        if (!isColour(value)) throw new Error(`The theme file has no ${mode} colour for ${name}.`)
+        if (!isColour(value))
+          throw new Error(
+            t(
+              mode === 'light'
+                ? 'The theme file has no light colour for {name}.'
+                : 'The theme file has no dark colour for {name}.',
+              { name: t(NAMES[name]) },
+            ),
+          )
         return [name, value]
       }),
     ) as Colours
@@ -89,10 +98,17 @@ export function ThemeEditor({
   const problemsIn = (checked: Mode) => {
     const values = theme[checked]
     const wrong = COLOUR_NAMES.filter((name) => !isColour(values[name]))
-    if (wrong.length > 0) return wrong.map((name) => `${NAMES[name]} should look like #1a2b3c.`)
-    return contrastProblems(values).map(
-      ({ front, back, ratio, needed }) =>
-        `${NAMES[front]} is hard to see on ${NAMES[back].toLowerCase()}. The contrast is ${ratio}, and needs to be ${needed}.`,
+    if (wrong.length > 0)
+      return wrong.map((name) =>
+        t('{colour} should look like #1a2b3c.', { colour: t(NAMES[name]) }),
+      )
+    return contrastProblems(values).map(({ front, back, ratio, needed }) =>
+      t('{front} is hard to see on {back}. The contrast is {ratio}, and needs to be {needed}.', {
+        front: t(NAMES[front]),
+        back: t(NAMES[back]).toLowerCase(),
+        ratio,
+        needed,
+      }),
     )
   }
   const problems = { light: problemsIn('light'), dark: problemsIn('dark') }
@@ -113,11 +129,11 @@ export function ThemeEditor({
   }
 
   return (
-    <Dialog title={target ? 'Edit theme' : 'New theme'} onClose={onClose}>
+    <Dialog title={t(target ? 'Edit theme' : 'New theme')} onClose={onClose}>
       {(close) => (
         <form onSubmit={(event) => submit(event, close)} className="grid gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Name">
+            <Field label={t('Name')}>
               {(id) => (
                 <input
                   id={id}
@@ -129,7 +145,7 @@ export function ThemeEditor({
                 />
               )}
             </Field>
-            <Field label="Corners">
+            <Field label={t('Corners')}>
               {(id) => (
                 <select
                   id={id}
@@ -139,36 +155,41 @@ export function ThemeEditor({
                     setTheme({ ...theme, corners: target.value as Corners })
                   }
                 >
-                  <option value="round">Round</option>
-                  <option value="square">Square</option>
+                  <option value="round">{t('Round')}</option>
+                  <option value="square">{t('Square')}</option>
                 </select>
               )}
             </Field>
           </div>
           <FilterGroup
-            label="Colours for"
+            label={t('Colours for')}
             value={mode}
             onValueChange={setMode}
             options={(Object.keys(MODES) as Mode[]).map((name) => ({
               value: name,
               label:
                 problems[name].length > 0
-                  ? `${MODES[name]} (${problems[name].length} to fix)`
-                  : MODES[name],
+                  ? plural(
+                      problems[name].length,
+                      '{name} ({count} to fix)',
+                      '{name} ({count} to fix)',
+                      { name: t(MODES[name]) },
+                    )
+                  : t(MODES[name]),
             }))}
           />
           <Sample colours={colours} corners={theme.corners} mode={mode} />
           <ul className="grid gap-4 sm:grid-cols-2">
             {COLOUR_NAMES.map((name) => (
               <li key={name}>
-                <Field label={NAMES[name]}>
+                <Field label={t(NAMES[name])}>
                   {(id) => (
                     <>
                       <span className="flex items-center gap-2">
                         <input
                           type="color"
                           className="deck-colour-input"
-                          aria-label={`Pick ${NAMES[name].toLowerCase()}`}
+                          aria-label={t('Pick {colour}', { colour: t(NAMES[name]).toLowerCase() })}
                           value={isColour(colours[name]) ? colours[name] : start[mode][name]}
                           onChange={({ target }) => setColour(name, target.value)}
                         />
@@ -184,7 +205,7 @@ export function ThemeEditor({
                         />
                       </span>
                       <span id={`${id}-hint`} className="pds-hint">
-                        {THEME_COLOURS[name]}
+                        {translate(THEME_COLOURS[name])}
                       </span>
                     </>
                   )}
@@ -198,7 +219,7 @@ export function ThemeEditor({
                 {(Object.keys(MODES) as Mode[]).flatMap((name) =>
                   problems[name].map((problem) => (
                     <li key={name + problem}>
-                      <strong>{MODES[name]}:</strong> {problem}
+                      <strong>{t(MODES[name])}</strong> · {problem}
                     </li>
                   )),
                 )}
@@ -211,7 +232,7 @@ export function ThemeEditor({
             className="pds-button pds-button-primary justify-self-start"
             disabled={busy || !readable}
           >
-            {busy ? 'Saving…' : target ? 'Save' : 'Save and use'}
+            {busy ? t('Saving…') : t(target ? 'Save' : 'Save and use')}
           </button>
         </form>
       )}
@@ -231,13 +252,13 @@ function Sample({ colours, corners, mode }: { colours: Colours; corners: Corners
       aria-hidden="true"
     >
       <div className="pds-card grid gap-3">
-        <p className="pds-card-title">A widget</p>
+        <p className="pds-card-title">{t('A widget')}</p>
         <p>
-          Main text. <span className="pds-hint">Secondary text.</span>
+          {t('Main text.')} <span className="pds-hint">{t('Secondary text.')}</span>
         </p>
-        <p className="deck-panel">A panel</p>
+        <p className="deck-panel">{t('A panel')}</p>
         <p>
-          <span className="pds-button pds-button-primary">Main button</span>
+          <span className="pds-button pds-button-primary">{t('Main button')}</span>
         </p>
       </div>
     </div>

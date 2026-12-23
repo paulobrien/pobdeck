@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { Minus, Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
@@ -42,7 +43,7 @@ function HabitCheck({ habit, name }: { habit: Habit; name: ReactNode }) {
     <div className="grid gap-2" role="group" aria-label={habit.name}>
       <div className="grid gap-1">
         {name}
-        <p className="pds-hint">Still on track?</p>
+        <p className="pds-hint">{t('Still on track?')}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <button
@@ -51,7 +52,7 @@ function HabitCheck({ habit, name }: { habit: Habit; name: ReactNode }) {
           disabled={busy}
           onClick={() => answer(true)}
         >
-          On track
+          {t('On track')}
         </button>
         <button
           type="button"
@@ -59,7 +60,7 @@ function HabitCheck({ habit, name }: { habit: Habit; name: ReactNode }) {
           disabled={busy}
           onClick={() => answer(false)}
         >
-          {habit.every === 'week' ? 'Go back to weekly' : 'Go back to daily'}
+          {t(habit.every === 'week' ? 'Go back to weekly' : 'Go back to daily')}
         </button>
       </div>
       <ErrorMessage error={error} />
@@ -102,9 +103,12 @@ function HabitTick({ habit, today, name }: { habit: Habit; today: string; name: 
   // Nothing to tick, except to take back a tick from today.
   const ticks = !established || habit.today > 0
   const status = [
-    established && `Established · next check ${formatDate(established.nextCheck)}`,
-    ticks && counted && `${habit.today} of ${habit.target}`,
-    !established && habit.every === 'week' && `${habit.progress} of ${habit.target} this week`,
+    established &&
+      t('Established · next check {date}', { date: formatDate(established.nextCheck) }),
+    ticks && counted && t('{done} of {target}', { done: habit.today, target: habit.target }),
+    !established &&
+      habit.every === 'week' &&
+      t('{done} of {target} this week', { done: habit.progress, target: habit.target }),
     !established && habit.streak > 0 && describeStreak(habit),
   ].filter(Boolean)
 
@@ -115,7 +119,7 @@ function HabitTick({ habit, today, name }: { habit: Habit; today: string; name: 
           <input
             type="checkbox"
             className="deck-checkbox"
-            aria-label={`Done today: ${habit.name}`}
+            aria-label={t('Done today: {name}', { name: habit.name })}
             checked={habit.today > 0}
             disabled={busy}
             onChange={(event) => set(today, event.target.checked ? 1 : 0)}
@@ -130,7 +134,7 @@ function HabitTick({ habit, today, name }: { habit: Habit; today: string; name: 
             <button
               type="button"
               className="pds-button pds-button-sm pds-button-outline pds-icon-button"
-              aria-label={`One fewer: ${habit.name}`}
+              aria-label={t('One fewer: {name}', { name: habit.name })}
               disabled={busy || habit.today === 0}
               onClick={() => set(today, habit.today - 1)}
             >
@@ -139,7 +143,7 @@ function HabitTick({ habit, today, name }: { habit: Habit; today: string; name: 
             <button
               type="button"
               className="pds-button pds-button-sm pds-button-outline pds-icon-button"
-              aria-label={`One more: ${habit.name}`}
+              aria-label={t('One more: {name}', { name: habit.name })}
               disabled={busy}
               onClick={() => set(today, habit.today + 1)}
             >

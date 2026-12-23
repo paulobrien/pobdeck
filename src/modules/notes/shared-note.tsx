@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { useDeck } from '../../app/deck.js'
@@ -26,8 +27,8 @@ export function SharedNote({ path }: { path: string }) {
   }
   return (
     <form onSubmit={submit} className="deck-note">
-      <h2 className="pds-dialog-title">Save to your notes?</h2>
-      <Field label="Title">
+      <h2 className="pds-dialog-title">{t('Save to your notes?')}</h2>
+      <Field label={t('Title')}>
         {(field) => (
           <input
             id={field}
@@ -38,7 +39,7 @@ export function SharedNote({ path }: { path: string }) {
           />
         )}
       </Field>
-      <Field label="Text">
+      <Field label={t('Text')}>
         {(field) => (
           <textarea
             id={field}
@@ -56,14 +57,14 @@ export function SharedNote({ path }: { path: string }) {
           className="pds-button pds-button-primary"
           disabled={busy || !(shared.title.trim() || shared.text.trim())}
         >
-          {busy ? 'Saving…' : 'Save note'}
+          {t(busy ? 'Saving…' : 'Save note')}
         </button>
         <button
           type="button"
           className="pds-button"
           onClick={() => window.location.replace('#/notes')}
         >
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </form>

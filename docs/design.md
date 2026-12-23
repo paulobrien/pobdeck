@@ -123,7 +123,7 @@ With our conversion, the differences were in form only and no words were lost. `
 
 The deck has a language setting. `LANGUAGES` in `src/shared/language.ts` lists them, and each has a file of words. The page loads the file before it draws, so people who use English download nothing extra. Whatever is missing shows in English. Dates and numbers follow the browser, unless the deck is set to a different language.
 
-French covers Settings, Tasks and the top of the page. Until the rest is done it is marked `unfinished`, so a browser set to French does not switch to it by itself. Still in English are the other screens, widget settings, most errors, the setup guide and the history, which is saved as English sentences. No French speaker has checked the wording yet.
+French covers the whole page, including the setup guide. A language can be marked `unfinished`, so that a browser set to it does not switch by itself. The Worker does not know the language: errors, history and widget descriptions reach the page in English, the history is saved that way, and the page looks up the translation. Agents always get English. Names that a new deck starts with, dates in note templates and the email to an agent also stay in English. No French speaker has checked the wording yet.
 
 ## Installed on a phone
 
@@ -173,6 +173,6 @@ All browser tests were in Chromium.
 - Try Safari, Firefox, a screen reader, and typing on a real phone keyboard.
 - Check one work and one home calendar against their sources for a month, including repeats and a clock change.
 - Update a live deck to a release that changes the database.
-- Finish the French translation, and have a French speaker check it.
+- Have a French speaker check the translation.
 - Import a deck's own export, which would make it a backup that can be restored.
 - A compact layout, module settings, and switching a module off.

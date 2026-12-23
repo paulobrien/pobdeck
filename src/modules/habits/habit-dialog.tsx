@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
@@ -45,10 +46,10 @@ export function HabitDialog({
   }
 
   return (
-    <Dialog title={habit ? 'Edit habit' : 'Add a habit'} onClose={onClose}>
+    <Dialog title={t(habit ? 'Edit habit' : 'Add a habit')} onClose={onClose}>
       {(close) => (
         <form onSubmit={(event) => submit(event, close)} className="grid gap-4">
-          <Field label="Name">
+          <Field label={t('Name')}>
             {(id) => (
               <input
                 id={id}
@@ -61,7 +62,7 @@ export function HabitDialog({
             )}
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="How many times">
+            <Field label={t('How many times')}>
               {(id) => (
                 <input
                   id={id}
@@ -75,7 +76,7 @@ export function HabitDialog({
                 />
               )}
             </Field>
-            <Field label="Every">
+            <Field label={t('Every')}>
               {(id) => (
                 <select
                   id={id}
@@ -83,20 +84,20 @@ export function HabitDialog({
                   value={form.every}
                   onChange={(event) => set({ every: event.target.value as HabitFields['every'] })}
                 >
-                  <option value="day">Day</option>
-                  <option value="week">Week</option>
+                  <option value="day">{t('Day')}</option>
+                  <option value="week">{t('Week')}</option>
                 </select>
               )}
             </Field>
           </div>
           {form.every === 'day' && (
             <fieldset>
-              <legend className="pds-label mb-2">On these days</legend>
+              <legend className="pds-label mb-2">{t('On these days')}</legend>
               <WeekdayPicker chosen={form.weekdays} onChange={(weekdays) => set({ weekdays })} />
-              <p className="pds-hint mt-2">Choose none for every day.</p>
+              <p className="pds-hint mt-2">{t('Choose none for every day.')}</p>
             </fieldset>
           )}
-          <Field label="Colour">
+          <Field label={t('Colour')}>
             {(id) => (
               <ColourSelect id={id} value={form.colour} onChange={(colour) => set({ colour })} />
             )}
@@ -109,22 +110,23 @@ export function HabitDialog({
                 checked={established}
                 onChange={(event) => setEstablished(event.target.checked)}
               />
-              Established
+              {t('Established')}
             </label>
             <p className="pds-hint">
-              Checked every two weeks instead. This happens by itself after 30 days without breaking
-              a streak.
+              {t(
+                'Checked every two weeks instead. This happens by itself after 30 days without breaking a streak.',
+              )}
             </p>
           </div>
           {habit && (
             <p className="pds-hint">
-              Streaks follow the current schedule, so changing it can change past ones.
+              {t('Streaks follow the current schedule, so changing it can change past ones.')}
             </p>
           )}
           <ErrorMessage error={error} />
           <div className="flex gap-2">
             <button type="submit" className="pds-button pds-button-primary" disabled={busy}>
-              {busy ? 'Saving…' : habit ? 'Save' : 'Add habit'}
+              {busy ? t('Saving…') : t(habit ? 'Save' : 'Add habit')}
             </button>
             {habit && (
               <button
@@ -135,7 +137,7 @@ export function HabitDialog({
                   finish('habits_delete', { id: habit.id, version: habit.version }, close)
                 }
               >
-                Delete
+                {t('Delete')}
               </button>
             )}
           </div>

@@ -1,3 +1,5 @@
+import { datePart } from '../../app/times.js'
+import { currentLanguage, rich, t } from '../../app/language.js'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { CommandFailure, runCommand } from '../../app/api.js'
 import { useDeck } from '../../app/deck.js'
@@ -5,12 +7,22 @@ import { addDays } from '../../shared/dates.js'
 import { dailyId, longDate } from './daily.js'
 import { addressOf, type Note, type Page } from './notes.js'
 
+/** Such as Tuesday 22 December 2026, in the language of the page. */
+function nameOf(day: string) {
+  if (currentLanguage() === 'en') return longDate(day, true)
+  const name = datePart(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  return name.charAt(0).toLocaleUpperCase() + name.slice(1)
+}
+
 /** Opens the note for a day, and starts it if there is none. */
 export async function openDay(day: string, pages: Page[], refresh: () => Promise<void>) {
   const id = dailyId(day)
   if (!pages.some((page) => page.id === id)) {
     try {
-      await runCommand('notes_add', { daily: day })
+      await runCommand('notes_add', {
+        daily: day, // The deck does not know the language of a browser.
+        ...(currentLanguage() !== 'en' && { title: nameOf(day) }),
+      })
     } catch (error) {
       // An agent, or another tab, may have started it a moment ago.
       if (!(error instanceof CommandFailure && error.code === 'conflict')) throw error
@@ -28,10 +40,10 @@ export function DayBar({ day }: { day: string }) {
     </a>
   )
   return (
-    <nav aria-label="Days" className="flex flex-wrap gap-2">
-      {link(addDays(day, -1), 'Day before')}
-      {day !== today && link(today, 'Today')}
-      {link(addDays(day, 1), 'Day after')}
+    <nav aria-label={t('Days')} className="flex flex-wrap gap-2">
+      {link(addDays(day, -1), t('Day before'))}
+      {day !== today && link(today, t('Today'))}
+      {link(addDays(day, 1), t('Day after'))}
     </nav>
   )
 }
@@ -43,15 +55,15 @@ export function NoDay({ day, pages }: { day: string; pages: Page[] }) {
   return (
     <>
       <DayBar day={day} />
-      <h2 className="pds-dialog-title">{longDate(day, true)}</h2>
-      <p>There is no note for this day.</p>
+      <h2 className="pds-dialog-title">{nameOf(day)}</h2>
+      <p>{t('There is no note for this day.')}</p>
       <button
         type="button"
         className="pds-button pds-button-primary justify-self-start"
         disabled={busy}
         onClick={() => void run(() => openDay(day, pages, refresh))}
       >
-        {busy ? 'Starting…' : 'Start one'}
+        {t(busy ? 'Starting…' : 'Start one')}
       </button>
       <ErrorMessage error={error} />
     </>
@@ -64,8 +76,13 @@ export function TemplateHint({ note }: { note: Note }) {
   return (
     <div className="deck-panel grid gap-2">
       <p className="pds-hint">
-        {note.template === 'daily' ? 'Every daily note starts with this.' : 'This is a template.'}{' '}
-        <code>{'{{date}}'}</code> and <code>{'{{title}}'}</code> are filled in.
+        {t(
+          note.template === 'daily' ? 'Every daily note starts with this.' : 'This is a template.',
+        )}{' '}
+        {rich('{date} and {title} are filled in.', {
+          date: <code>{'{{date}}'}</code>,
+          title: <code>{'{{title}}'}</code>,
+        })}
       </p>
       {note.template === 'template' && (
         <button
@@ -81,7 +98,7 @@ export function TemplateHint({ note }: { note: Note }) {
             })
           }
         >
-          Start a note from it
+          {t('Start a note from it')}
         </button>
       )}
       <ErrorMessage error={error} />

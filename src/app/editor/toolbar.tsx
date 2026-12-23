@@ -1,3 +1,4 @@
+import { t, translate, type Message } from '../language.js'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { useEditorState, type Editor } from '@tiptap/react'
 import {
@@ -24,7 +25,7 @@ import { LANGUAGES, languageOf } from './code-colours.js'
 import { Floating } from './floating.js'
 
 interface ToolButton {
-  label: string
+  label: Message
   icon: LucideIcon
   isOn: (editor: Editor) => boolean
   run: (editor: Editor) => void
@@ -78,7 +79,7 @@ const BUTTONS: ToolButton[] = [
     run: (editor) => editor.chain().focus().toggleTaskList().run(),
   },
 ]
-const TABLE_BUTTONS: [string, (editor: Editor) => void][] = [
+const TABLE_BUTTONS: [Message, (editor: Editor) => void][] = [
   ['Add row', (editor) => editor.chain().focus().addRowAfter().run()],
   ['Add column', (editor) => editor.chain().focus().addColumnAfter().run()],
   ['Delete row', (editor) => editor.chain().focus().deleteRow().run()],
@@ -125,15 +126,22 @@ export function Toolbar({
   })
 
   return (
-    <div className="deck-toolbar" role="group" aria-label="Formatting" {...keepFocus}>
+    <div className="deck-toolbar" role="group" aria-label={t('Formatting')} {...keepFocus}>
       <FormatButtons editor={editor} buttons={BUTTONS} on={active.on} />
-      <BoxButton label="Link" icon={Link} box="link" open={box} setBox={setBox} on={active.link} />
+      <BoxButton
+        label={t('Link')}
+        icon={Link}
+        box="link"
+        open={box}
+        setBox={setBox}
+        on={active.link}
+      />
       {addPicture && (
-        <BoxButton label="Picture" icon={Image} box="picture" open={box} setBox={setBox} />
+        <BoxButton label={t('Picture')} icon={Image} box="picture" open={box} setBox={setBox} />
       )}
       {active.block !== null && (
         <Menu
-          label="This block"
+          label={t('This block')}
           className="pds-button pds-button-sm pds-icon-button"
           items={blockItems(editor, active.block, toTask)}
         >
@@ -148,14 +156,14 @@ export function Toolbar({
             className="pds-button pds-button-sm"
             onClick={() => run(editor)}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       {active.code !== null && (
         <Choice
-          label="Language of the code"
+          label={t('Language of the code')}
           value={active.code}
-          choices={{ '': 'Plain', ...LANGUAGES }}
+          choices={{ '': t('Plain'), ...LANGUAGES }}
           onChange={(language) =>
             editor
               .chain()
@@ -167,10 +175,10 @@ export function Toolbar({
       )}
       {active.callout !== null && (
         <Choice
-          label="Kind of callout"
+          label={t('Kind of callout')}
           value={active.callout}
           choices={Object.fromEntries(
-            Object.entries(CALLOUTS).map(([kind, { label }]) => [kind, label]),
+            Object.entries(CALLOUTS).map(([kind, { label }]) => [kind, translate(label)]),
           )}
           onChange={(kind) =>
             editor
@@ -184,8 +192,8 @@ export function Toolbar({
       {active.picture !== null && (
         <input
           className="pds-input deck-address"
-          aria-label="Description of the picture, for people who cannot see it"
-          placeholder="Describe this picture"
+          aria-label={t('Description of the picture, for people who cannot see it')}
+          placeholder={t('Describe this picture')}
           maxLength={300}
           value={active.picture}
           onPointerDown={(event) => event.stopPropagation()}
@@ -219,8 +227,8 @@ function FormatButtons({
       key={label}
       type="button"
       className="pds-button pds-button-sm pds-icon-button deck-toggle"
-      aria-label={label}
-      title={label}
+      aria-label={t(label)}
+      title={t(label)}
       aria-pressed={on[index]}
       onClick={() => run(editor)}
     >
@@ -339,14 +347,14 @@ export function SelectionButtons({
   }, [editor])
   if (!shown) return null
   return (
-    <Floating at={() => selectionBox(editor)} above label="Formatting for the selected words">
+    <Floating at={() => selectionBox(editor)} above label={t('Formatting for the selected words')}>
       <div className="flex gap-1" {...keepFocus}>
         <FormatButtons editor={editor} buttons={BUTTONS.slice(0, MARKS)} on={on} />
         <button
           type="button"
           className="pds-button pds-button-sm pds-icon-button"
-          aria-label="Link"
-          title="Link"
+          aria-label={t('Link')}
+          title={t('Link')}
           onClick={() => {
             setShown(false)
             setBox('link')
@@ -383,7 +391,7 @@ export function PictureBox({
       }}
     >
       <label htmlFor={id} className="pds-label">
-        Picture
+        {t('Picture')}
       </label>
       <Picker
         id={id}
@@ -429,7 +437,7 @@ export function LinkBox({ editor, onDone }: { editor: Editor; onDone: () => void
   return (
     <div className="grid gap-2">
       <label htmlFor={id} className="pds-label">
-        Address
+        {t('Address')}
       </label>
       <input
         id={id}
@@ -457,19 +465,19 @@ export function LinkBox({ editor, onDone }: { editor: Editor; onDone: () => void
         disabled={!address.trim()}
         onClick={() => apply()}
       >
-        {existing ? 'Change link' : 'Add link'}
+        {t(existing ? 'Change link' : 'Add link')}
       </button>
       {targets.length > 0 && (
         <select
           className="pds-input deck-address"
-          aria-label={linkTargets.map(({ label }) => label).join(' ')}
+          aria-label={linkTargets.map(({ label }) => t(label)).join(' ')}
           value=""
           onChange={({ target }) => {
             const chosen = targets.find(({ address }) => address === target.value)
             if (chosen) apply(chosen.address, chosen.title)
           }}
         >
-          <option value="">{linkTargets[0]!.label}…</option>
+          <option value="">{t(linkTargets[0]!.label)}…</option>
           {targets.map(({ title, address }) => (
             <option key={address} value={address}>
               {title}
@@ -486,7 +494,7 @@ export function LinkBox({ editor, onDone }: { editor: Editor; onDone: () => void
             onDone()
           }}
         >
-          Remove link
+          {t('Remove link')}
         </button>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { t } from './language.js'
 import { useDeck } from './deck.js'
 import type { LabelColour } from '../shared/colours.js'
 import { datePart, describeTimes } from './times.js'
@@ -26,7 +27,7 @@ export function Agenda({ items }: { items: AgendaItem[] }) {
             className="pds-date-tile"
             data-today={date === today ? true : undefined}
           >
-            <span>{date === today ? 'Today' : datePart(date, { weekday: 'short' })}</span>
+            <span>{date === today ? t('Today') : datePart(date, { weekday: 'short' })}</span>
             <strong>{datePart(date, { day: 'numeric' })}</strong>
             <span>{datePart(date, { month: 'short' })}</span>
           </time>

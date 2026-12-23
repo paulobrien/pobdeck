@@ -1,3 +1,4 @@
+import { counted } from '../../worker/commands/text.js'
 import { z } from 'zod'
 import { MARKDOWN } from '../../shared/markdown.js'
 import { OPEN_STATUSES, STATUSES } from '../../shared/tracker.js'
@@ -220,8 +221,9 @@ export const trackerSave = defineWrite({
           throw new CommandError(
             'conflict',
             twin.id
-              ? `“${title}” is already tracked, so nothing was saved. To update it, pass id ${twin.id} and version ${twin.version}.`
-              : `“${title}” is in this change twice, so nothing was saved.`,
+              ? '“{title}” is already tracked, so nothing was saved. To update it, pass id {id} and version {version}.'
+              : '“{title}” is in this change twice, so nothing was saved.',
+            { title, id: twin.id, version: twin.version },
           )
         }
         titles.push({ id: '', version: 0, title })
@@ -245,9 +247,12 @@ export const trackerSave = defineWrite({
     if (open.length + added + opened > MAX_OPEN) {
       throw new CommandError('conflict', FULL)
     }
-    const verb = added === items.length ? 'Added' : 'Updated'
+    const count = items.length
     return {
-      summary: `${verb} ${items.length === 1 ? 'a tracked item' : `${items.length} tracked items`}`,
+      summary:
+        added === count
+          ? counted(count, 'Added a tracked item', 'Added {count} tracked items')
+          : counted(count, 'Updated a tracked item', 'Updated {count} tracked items'),
       result: { items: saved.map(toItem) },
     }
   },

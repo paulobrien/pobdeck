@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { useId, useRef, useState, type ChangeEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand, type Actor } from '../../app/api.js'
@@ -32,7 +33,7 @@ export async function addImage(file: File): Promise<string> {
     file.name
       .replace(/\.[^.]*$/, '')
       .slice(0, MAX_NAME)
-      .trim() || 'Picture'
+      .trim() || t('Picture')
   const data = await prepareImage(file)
   const input = { action: 'add', name, data }
   const { image } = await runCommand<{ image: Image }>('image_edit', input)
@@ -77,10 +78,10 @@ export function UploadButton({
         disabled={busy}
         onClick={() => input.current?.click()}
       >
-        {busy ? 'Uploading…' : label}
+        {busy ? t('Uploading…') : label}
       </button>
       <span className="sr-only" role="status">
-        {done && 'Uploaded.'}
+        {done && t('Uploaded.')}
       </span>
       <ErrorMessage error={error} />
     </div>
@@ -115,12 +116,12 @@ export function ImagePicker({
         onChange={(event) => onChange(event.target.value)}
       >
         {required ? (
-          value === '' && <option value="">Choose…</option>
+          value === '' && <option value="">{t('Choose…')}</option>
         ) : (
-          <option value="">None</option>
+          <option value="">{t('None')}</option>
         )}
         {value !== '' && !chosen && (
-          <option value={value}>{data ? 'Not listed' : 'Loading…'}</option>
+          <option value={value}>{t(data ? 'Not listed' : 'Loading…')}</option>
         )}
         {images.map((image) => (
           <option key={image.id} value={image.id}>
@@ -129,9 +130,9 @@ export function ImagePicker({
         ))}
       </select>
       {chosen && <img className="deck-image-preview" src={chosen.address} alt={chosen.alt} />}
-      <UploadButton label="Upload a picture" onAdded={onChange} />
+      <UploadButton label={t('Upload a picture')} onAdded={onChange} />
       <p id={hintId} className="pds-hint">
-        On the Images page, you can describe a picture for people who cannot see it.
+        {t('On the Images page, you can describe a picture for people who cannot see it.')}
       </p>
     </div>
   )

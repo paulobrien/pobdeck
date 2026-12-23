@@ -29,7 +29,9 @@ export const trashErase = definePageOnly({
       groups.map(async ({ type, ids }) => {
         const records = await findRecords(db, type, ids)
         if (records.some(({ deletedAt }) => deletedAt === null)) {
-          throw new CommandError('conflict', `This ${type.name} is not in the trash.`)
+          throw new CommandError('conflict', 'This {type} is not in the trash.', {
+            type: type.name,
+          })
         }
       }),
     )

@@ -1,4 +1,4 @@
-import { locale } from '../../app/language.js'
+import { plural, t } from '../../app/language.js'
 import { readExported } from '../../app/exported.js'
 import { useRef, useSyncExternalStore, type ChangeEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
@@ -93,7 +93,10 @@ const readOutline = () =>
 function checkSpace(adding: number, there: number) {
   if (adding + there > MAX_NOTES) {
     throw new Error(
-      `This would add ${adding} notes to the ${there} here, and a deck holds up to ${MAX_NOTES}. Nothing was added.`,
+      t(
+        'This would add {adding} notes to the {there} here, and a deck holds up to {max}. Nothing was added.',
+        { adding, there, max: MAX_NOTES },
+      ),
     )
   }
 }
@@ -147,10 +150,10 @@ const setSaid = (said: string) => report({ said })
 async function readSources(all: Source[], fallback: string, say: Say): Promise<Waiting> {
   const { name, sources } = withoutRoot(all.filter(({ path }) => !isHidden(path)))
   const texts = apart(sources.filter(({ path }) => isNote(path)))
-  if (texts.length === 0) throw new Error('There are no Markdown files in this.')
+  if (texts.length === 0) throw new Error(t('There are no Markdown files in this.'))
   const { pages, tags } = await readOutline()
   checkSpace(texts.length, pages.length)
-  say(`Reading ${texts.length} notes…`)
+  say(plural(texts.length, 'Reading a note…', 'Reading {count} notes…'))
   const files = []
   for (const { path, read } of texts) files.push({ path, text: await readText(await read()) })
   const pictures = new Map(
@@ -165,7 +168,7 @@ async function readSources(all: Source[], fallback: string, say: Say): Promise<W
   const failed: string[] = []
   const used = addPicture ? planned.pictures : []
   for (const [index, path] of used.entries()) {
-    say(`Adding picture ${index + 1} of ${used.length}…`)
+    say(t('Adding picture {number} of {total}…', { number: index + 1, total: used.length }))
     try {
       const picture = await pictures.get(path)!.read()
       const type = picture.type || TYPES[path.split('.').at(-1)!.toLowerCase()] || ''
@@ -184,10 +187,17 @@ async function readSources(all: Source[], fallback: string, say: Say): Promise<W
     notes,
     total: notes.length,
     said: [
-      failed.length > 0 && `These pictures could not be added: ${list(failed)}.`,
-      tooLong.length > 0 && `These notes are too long, so only their names were: ${list(tooLong)}.`,
+      failed.length > 0 &&
+        t('These pictures could not be added: {names}.', { names: list(failed) }),
+      tooLong.length > 0 &&
+        t('These notes are too long, so only their names were added: {names}.', {
+          names: list(tooLong),
+        }),
       leftOut.length > 0 &&
-        `A deck holds up to ${MAX_TAGS} tags, so these were left out: ${list(leftOut)}.`,
+        t('A deck holds up to {max} tags, so these were left out: {names}.', {
+          max: MAX_TAGS,
+          names: list(leftOut),
+        }),
     ]
       .filter(Boolean)
       .join(' '),
@@ -205,12 +215,15 @@ const TYPES: Record<string, string> = {
 const LISTED = 10
 const list = (paths: string[]) =>
   paths.length > LISTED
-    ? `${paths.slice(0, LISTED).join(', ')} and ${paths.length - LISTED} more`
+    ? plural(paths.length - LISTED, '{names} and {count} more', '{names} and {count} more', {
+        names: paths.slice(0, LISTED).join(', '),
+      })
     : paths.join(', ')
 
 /** Every note as a Markdown file, with its pictures, for Obsidian and other apps. */
 async function collect(say: Say): Promise<ZipFile[]> {
-  const read = (type: string) => readExported(type, (count) => say(`Read ${count}…`))
+  const read = (type: string) =>
+    readExported(type, (count) => say(plural(count, 'Read {count}…', 'Read {count}…')))
   const notes = exportedNotes({ note: await read('note'), 'note tag': await read('note tag') })
   const ids = new Set(
     notes.flatMap(({ text }) =>
@@ -220,12 +233,12 @@ async function collect(say: Say): Promise<ZipFile[]> {
   const files: ZipFile[] = []
   const pictures = new Map<string, string>()
   for (const [index, id] of [...ids].entries()) {
-    say(`Copying picture ${index + 1} of ${ids.size}…`)
+    say(t('Copying picture {number} of {total}…', { number: index + 1, total: ids.size }))
     const response = await fetch(`/files/images/${id}`)
     // One that was deleted leaves its link as it is.
     if (response.status === 404) continue
     if (!response.ok)
-      throw new Error('A picture could not be read, so nothing was saved. Try again.')
+      throw new Error(t('A picture could not be read, so nothing was saved. Try again.'))
     const name = `pictures/${id}.${response.headers.get('Content-Type')?.split('/')[1] ?? 'bin'}`
     pictures.set(id, name)
     files.push({ name, bytes: new Uint8Array(await response.arrayBuffer()) })
@@ -251,19 +264,29 @@ export function Files() {
     report({ adding: true, waiting: null })
     try {
       while (notes.length > 0) {
-        setSaid(`Adding note ${all.total - notes.length + 1} of ${all.total}…`)
+        setSaid(
+          t('Adding note {number} of {total}…', {
+            number: all.total - notes.length + 1,
+            total: all.total,
+          }),
+        )
         await addOnce({ ...notes[0]! })
         notes = notes.slice(1)
       }
     } catch (failure) {
-      setSaid(`Added ${all.total - notes.length} of ${all.total} notes.`)
+      setSaid(
+        t('Added {number} of {total} notes.', {
+          number: all.total - notes.length,
+          total: all.total,
+        }),
+      )
       throw failure
     } finally {
       report({ adding: false, waiting: notes.length > 0 ? { ...all, notes } : null })
       if (notes.length < all.notes.length) await refresh()
     }
-    const count = all.total === 1 ? '1 note' : `${all.total} notes`
-    setSaid(`Added ${count}. ${all.said}`.trim())
+    const added = plural(all.total, 'Added a note.', 'Added {count} notes.')
+    setSaid(`${added} ${all.said}`.trim())
   }
 
   const choose =
@@ -288,7 +311,10 @@ export function Files() {
     const long = notes.findIndex(({ text }) => text.length > MAX_TEXT)
     if (long >= 0) {
       throw new Error(
-        `${files[long]!.name} is too long. A note can be up to ${MAX_TEXT.toLocaleString(locale())} characters, so nothing was added.`,
+        t('{name} is too long. A note can be up to {max} characters, so nothing was added.', {
+          name: files[long]!.name,
+          max: MAX_TEXT,
+        }),
       )
     }
     return { notes, total: notes.length, said: '' }
@@ -302,7 +328,7 @@ export function Files() {
         `notes-${now.toISOString().slice(0, 10)}.zip`,
         new Blob(parts, { type: 'application/zip' }),
       )
-      setSaid('Saved to your downloads.')
+      setSaid(t('Saved to your downloads.'))
     })
 
   return (
@@ -320,7 +346,7 @@ export function Files() {
         type="file"
         webkitdirectory=""
         hidden
-        onChange={choose((files) => readSources(fromFolder(files), 'Imported notes', setSaid))}
+        onChange={choose((files) => readSources(fromFolder(files), t('Imported notes'), setSaid))}
       />
       <input
         ref={packed}
@@ -334,23 +360,23 @@ export function Files() {
       <div className="flex flex-wrap gap-2">
         {busy || adding ? (
           <button type="button" className="pds-button" disabled>
-            Working…
+            {t('Working…')}
           </button>
         ) : (
           <>
             <Menu
-              label="Import notes"
+              label={t('Import notes')}
               className="pds-button"
               items={[
-                { label: 'Markdown files', run: () => single.current?.click() },
-                { label: 'A folder, such as from Obsidian', run: () => folder.current?.click() },
-                { label: 'A ZIP, such as from Notion', run: () => packed.current?.click() },
+                { label: t('Markdown files'), run: () => single.current?.click() },
+                { label: t('A folder, such as from Obsidian'), run: () => folder.current?.click() },
+                { label: t('A ZIP, such as from Notion'), run: () => packed.current?.click() },
               ]}
             >
-              Import notes
+              {t('Import notes')}
             </Menu>
             <button type="button" className="pds-button" onClick={() => void save()}>
-              Save all as Markdown
+              {t('Save all as Markdown')}
             </button>
           </>
         )}
@@ -360,7 +386,7 @@ export function Files() {
             className="pds-button pds-button-primary"
             onClick={() => void run(() => add(waiting))}
           >
-            Carry on
+            {t('Carry on')}
           </button>
         )}
       </div>

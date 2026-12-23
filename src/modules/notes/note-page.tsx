@@ -1,3 +1,4 @@
+import { t, type Message } from '../../app/language.js'
 import { ChevronLeft, Ellipsis, PanelRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
@@ -48,7 +49,7 @@ export function NotePage({ id, pages, tags }: { id: string; pages: Page[]; tags:
     return (
       <div className="deck-note">
         <BackButton />
-        <p>This note is not on the deck. It may be in the trash, under History.</p>
+        <p>{t('This note is not on the deck. It may be in the trash, under History.')}</p>
       </div>
     )
   }
@@ -59,7 +60,7 @@ export function NotePage({ id, pages, tags }: { id: string; pages: Page[]; tags:
   )
 }
 
-const TEMPLATE_CHOICES: [Template, string][] = [
+const TEMPLATE_CHOICES: [Template, Message][] = [
   ['template', 'Use as a template'],
   ['daily', 'Use for daily notes'],
   ['none', 'Stop using as a template'],
@@ -68,7 +69,7 @@ const TEMPLATE_CHOICES: [Template, string][] = [
 export const BackButton = () => (
   <a href="#/notes" className="pds-button pds-button-sm deck-back">
     <ChevronLeft aria-hidden="true" />
-    Notes
+    {t('Notes')}
   </a>
 )
 
@@ -125,7 +126,7 @@ function OpenNote({
       <article className="deck-note">
         <header className="deck-note-bar">
           <BackButton />
-          <nav aria-label="Where this note is" className="deck-note-place">
+          <nav aria-label={t('Where this note is')} className="deck-note-place">
             <ol className="deck-trail">
               {around.map((page) => (
                 <li key={page.id}>
@@ -139,34 +140,34 @@ function OpenNote({
           <SaveStatus session={session} />
           {saved && (
             <Menu
-              label="More for this note"
+              label={t('More for this note')}
               className="pds-button pds-button-sm pds-icon-button"
               items={[
-                { label: 'Add a note inside', run: () => openNew({ parent: id }) },
+                { label: t('Add a note inside'), run: () => openNew({ parent: id }) },
                 {
-                  label: note?.favourite ? 'Take out of favourites' : 'Add to favourites',
+                  label: t(note?.favourite ? 'Take out of favourites' : 'Add to favourites'),
                   run: () => void organise([id], { favourite: !note?.favourite }),
                 },
-                ...(place > 0 ? [{ label: 'Move up', run: () => move(-1) }] : []),
+                ...(place > 0 ? [{ label: t('Move up'), run: () => move(-1) }] : []),
                 ...(place >= 0 && place < beside.length - 1
-                  ? [{ label: 'Move down', run: () => move(1) }]
+                  ? [{ label: t('Move down'), run: () => move(1) }]
                   : []),
                 {
-                  label: note?.archived ? 'Take out of archive' : 'Archive',
+                  label: t(note?.archived ? 'Take out of archive' : 'Archive'),
                   run: () => void organise([id], { archived: !note?.archived }),
                 },
                 ...(day
                   ? []
                   : TEMPLATE_CHOICES.filter(([kind]) => kind !== (note?.template ?? 'none')).map(
                       ([template, label]) => ({
-                        label,
+                        label: t(label),
                         run: () => void organise([id], { template }),
                       }),
                     )),
-                { label: 'History', run: () => setHistory(true) },
-                { label: 'Save as a file', run: download },
+                { label: t('History'), run: () => setHistory(true) },
+                { label: t('Save as a file'), run: download },
                 {
-                  label: inside.length > 0 ? 'Delete with the notes inside' : 'Delete',
+                  label: t(inside.length > 0 ? 'Delete with the notes inside' : 'Delete'),
                   destructive: true,
                   run: () => void remove(),
                 },
@@ -178,8 +179,8 @@ function OpenNote({
           <button
             type="button"
             className="pds-button pds-button-sm pds-icon-button deck-toggle"
-            aria-label="Details"
-            title="Details"
+            aria-label={t('Details')}
+            title={t('Details')}
             aria-pressed={details}
             onClick={() => setDetails(!details)}
           >
@@ -191,13 +192,13 @@ function OpenNote({
         {note && note.template !== 'none' && <TemplateHint note={note} />}
         {note?.archived && (
           <p className="pds-hint">
-            In the archive.{' '}
+            {t('In the archive.')}{' '}
             <button
               type="button"
               className="deck-link"
               onClick={() => void organise([id], { archived: false })}
             >
-              Take it out
+              {t('Take it out')}
             </button>
           </p>
         )}
@@ -206,7 +207,7 @@ function OpenNote({
         </NoteEditor>
         {inside.length > 0 && (
           <section className="grid gap-1">
-            <h2 className="deck-notes-section">Inside this note</h2>
+            <h2 className="deck-notes-section">{t('Inside this note')}</h2>
             <ul className="grid gap-1">
               {inside.map((page) => (
                 <li key={page.id}>
@@ -221,8 +222,10 @@ function OpenNote({
         <Details session={session} note={note} pages={pages} text={text} onError={run}>
           {note && (
             <p className="pds-hint break-words">
-              {note.version > 1 && 'Changed by '}
-              {describe(note.updatedBy)} · {formatTime(note.updatedAt)}
+              {note.version > 1
+                ? t('Changed by {name}', { name: describe(note.updatedBy) })
+                : describe(note.updatedBy)}{' '}
+              · {formatTime(note.updatedAt)}
             </p>
           )}
           {saved && (
@@ -231,7 +234,7 @@ function OpenNote({
               className="pds-button pds-button-sm pds-button-outline justify-self-start"
               onClick={() => setHistory(true)}
             >
-              History of this note
+              {t('History of this note')}
             </button>
           )}
         </Details>
@@ -272,10 +275,10 @@ function Details({
   const headings = headingsOf(mine.text)
 
   return (
-    <aside className="deck-note-details" aria-label="Details">
+    <aside className="deck-note-details" aria-label={t('Details')}>
       {headings.length > 0 && (
         <section className="grid gap-1">
-          <h2 className="deck-notes-section">Headings</h2>
+          <h2 className="deck-notes-section">{t('Headings')}</h2>
           <ol className="grid">
             {headings.map(({ words, level }, index) => (
               <li key={index} data-depth={Math.max(0, level - 2)}>
@@ -293,8 +296,8 @@ function Details({
       )}
       {saved && <LinksHere id={id} pages={pages} />}
       <section className="grid gap-3">
-        <h2 className="deck-notes-section">About</h2>
-        <Field label="Icon">
+        <h2 className="deck-notes-section">{t('About')}</h2>
+        <Field label={t('Icon')}>
           {(field) => (
             <PageIconInput
               id={field}
@@ -304,7 +307,7 @@ function Details({
           )}
         </Field>
         {note && (
-          <Field label="Inside">
+          <Field label={t('Inside')}>
             {(field) => (
               <ParentPicker
                 id={field}
@@ -323,7 +326,7 @@ function Details({
           </Field>
         )}
         {Cover && (
-          <Field label="Cover">
+          <Field label={t('Cover')}>
             {(field) => (
               <Cover
                 id={field}
@@ -369,7 +372,7 @@ function LinksHere({ id, pages }: { id: string; pages: Page[] }) {
   if (mentions.length === 0) return null
   return (
     <section className="grid gap-1">
-      <h2 className="deck-notes-section">Notes that link here</h2>
+      <h2 className="deck-notes-section">{t('Notes that link here')}</h2>
       <ul className="grid gap-1">
         {mentions.map((page) => (
           <li key={page.id}>

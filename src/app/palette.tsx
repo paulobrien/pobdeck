@@ -1,3 +1,4 @@
+import { plural, t, type Message } from './language.js'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { ErrorMessage, useAction } from './action.js'
 import { runCommand } from './api.js'
@@ -34,7 +35,7 @@ interface Option {
   choose: () => void
 }
 
-const CORE_TYPES: Record<string, string> = {
+const CORE_TYPES: Record<string, Message> = {
   dashboard: 'Dashboard',
   widget: 'Widget',
   theme: 'Theme',
@@ -58,7 +59,7 @@ export function Palette({
   const [next] = useState<{ run?: () => void }>({})
   return (
     <Dialog
-      title="Search"
+      title={t('Search')}
       onClose={() => {
         onClose()
         next.run?.()
@@ -146,7 +147,7 @@ function Search({
       .map(({ id, label, kind, go }) => ({
         key: `${kind} ${id}`,
         label,
-        hint: kind,
+        hint: t(kind),
         choose: () => leave(go),
       })),
     ...(typed ? results : [])
@@ -155,7 +156,7 @@ function Search({
       .map((result) => ({
         key: `${result.type} ${result.id}`,
         label: result.title,
-        hint: typeLabel(result.type)!,
+        hint: t(typeLabel(result.type)!),
         ...(!hasWords(result.title, words) && { detail: result.excerpt }),
         choose: () => leave(() => openResult(result)),
       })),
@@ -163,12 +164,14 @@ function Search({
       .filter(({ maxLength }) => typed.length <= maxLength)
       .map(({ label, add }) => ({
         key: label,
-        label: `${label}: “${typed}”`,
-        hint: 'New',
+        label: t('{action}: “{text}”', { action: t(label), text: typed }),
+        hint: t('New'),
         choose: () =>
           void run(async () => {
             const said = await add(typed)
-            setAdded(typeof said === 'string' && said ? said : `Added “${typed}”.`)
+            setAdded(
+              typeof said === 'string' && said ? said : t('Added “{text}”.', { text: typed }),
+            )
             // Something else may have been typed meanwhile.
             if (box.current?.value.trim() === typed) change('')
             await refresh()
@@ -224,12 +227,12 @@ function Search({
         type="text"
         role="combobox"
         className="pds-input"
-        aria-label="Search, go to a page or add something"
+        aria-label={t('Search, go to a page or add something')}
         aria-expanded={options.length > 0}
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={current && optionId(index)}
-        placeholder="Search, or type something to add"
+        placeholder={t('Search, or type something to add')}
         autoComplete="off"
         maxLength={MAX_LENGTH}
         value={text}
@@ -241,9 +244,12 @@ function Search({
       />
       <ErrorMessage error={error ?? searchError} />
       <p className={added ? 'pds-hint break-words' : 'sr-only'} role="status">
-        {added || (typed && ready ? `${options.length} to choose from` : '')}
+        {added ||
+          (typed && ready
+            ? plural(options.length, '{count} to choose from', '{count} to choose from')
+            : '')}
       </p>
-      <ul id={listId} role="listbox" aria-label="Results" className="deck-options">
+      <ul id={listId} role="listbox" aria-label={t('Results')} className="deck-options">
         {options.map(({ key, label, hint, detail, choose }, at) => (
           <li
             key={key}

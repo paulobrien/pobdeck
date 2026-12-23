@@ -1,3 +1,4 @@
+import { t } from './language.js'
 import { useEffect, useState } from 'react'
 import { findNewVersion } from './version.js'
 
@@ -38,8 +39,8 @@ export function NewVersion() {
       {found && found !== putOff && (
         <div className="pds-card">
           <p>
-            <strong>A new version of POBdeck is ready.</strong> Save what you are doing, then
-            refresh.
+            <strong>{t('A new version of POBdeck is ready.')}</strong>{' '}
+            {t('Save what you are doing, then refresh.')}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -47,10 +48,10 @@ export function NewVersion() {
               className="pds-button pds-button-primary"
               onClick={() => window.location.reload()}
             >
-              Refresh
+              {t('Refresh')}
             </button>
             <button type="button" className="pds-button" onClick={() => setPutOff(found)}>
-              Later
+              {t('Later')}
             </button>
           </div>
         </div>

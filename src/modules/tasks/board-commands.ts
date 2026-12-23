@@ -29,7 +29,16 @@ function needName(name: string | undefined): string {
   return name
 }
 
-const PAST = { add: 'Added', update: 'Changed', delete: 'Deleted' }
+const COLUMN_SUMMARIES = {
+  add: 'Added a task column',
+  update: 'Changed a task column',
+  delete: 'Deleted a task column',
+}
+const CATEGORY_SUMMARIES = {
+  add: 'Added a task category',
+  update: 'Changed a task category',
+  delete: 'Deleted a task category',
+}
 
 export const columnEdit = defineWrite({
   name: 'task_column_edit',
@@ -51,7 +60,7 @@ export const columnEdit = defineWrite({
   async prepare({ action, name, position, ...rest }, { db }, draft) {
     const columns = await readColumns(db)
     const finish = (after: typeof columns) => ({
-      summary: `${PAST[action]} a task column`,
+      summary: COLUMN_SUMMARIES[action],
       result: { columns: after.map(toColumn) },
     })
     if (action === 'add') {
@@ -89,7 +98,7 @@ export const categoryEdit = defineWrite({
   destructive: true,
   async prepare({ action, name, colour, ...rest }, { db }, draft) {
     const finish = (category: StoredRecord<CategoryData>) => ({
-      summary: `${PAST[action]} a task category`,
+      summary: CATEGORY_SUMMARIES[action],
       result: { category: toCategory(category) },
     })
     if (action === 'add') {

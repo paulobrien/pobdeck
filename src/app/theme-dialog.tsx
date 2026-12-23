@@ -1,3 +1,4 @@
+import { t, translate } from './language.js'
 import { useRef, useState } from 'react'
 import type { ColourName, CustomTheme } from '../shared/theme.js'
 import { ErrorMessage, useAction } from './action.js'
@@ -7,6 +8,9 @@ import { coloursOf } from './appearance.js'
 import { Dialog } from './dialog.js'
 import { fileName, saveFile } from './save-file.js'
 import { readThemeFile, ThemeEditor, themeFile } from './theme-editor.js'
+
+/** The deck's own themes have English names. */
+const nameOf = ({ name, builtIn }: Theme) => (builtIn ? translate(name) : name)
 
 const SWATCHES: ColourName[] = ['background', 'surface', 'panel', 'text', 'primary']
 
@@ -49,7 +53,7 @@ export function ThemeDialog({ settings, onClose }: { settings: Settings; onClose
   }
 
   return (
-    <Dialog title="Theme" onClose={onClose}>
+    <Dialog title={t('Theme')} onClose={onClose}>
       {() => (
         <>
           <ErrorMessage error={loadError ?? error} />
@@ -68,8 +72,7 @@ export function ThemeDialog({ settings, onClose }: { settings: Settings; onClose
                     }}
                   >
                     <span className="pds-label">
-                      {theme.name}
-                      {inUse && ' (in use)'}
+                      {inUse ? t('{name} (in use)', { name: nameOf(theme) }) : nameOf(theme)}
                     </span>
                     {theme.light && theme.dark && (
                       <span className="flex flex-wrap gap-3" aria-hidden="true">
@@ -92,15 +95,15 @@ export function ThemeDialog({ settings, onClose }: { settings: Settings; onClose
                       <button
                         type="button"
                         className="pds-button pds-button-sm"
-                        aria-label={`Edit ${theme.name}`}
+                        aria-label={t('Edit {name}', { name: theme.name })}
                         onClick={() => setEditing({ start: custom(theme), target: theme })}
                       >
-                        Edit
+                        {t('Edit')}
                       </button>
                       <button
                         type="button"
                         className="pds-button pds-button-sm"
-                        aria-label={`Export ${theme.name}`}
+                        aria-label={t('Export {name}', { name: theme.name })}
                         onClick={() =>
                           saveFile(
                             `${fileName(theme.name) || 'theme'}.json`,
@@ -108,7 +111,7 @@ export function ThemeDialog({ settings, onClose }: { settings: Settings; onClose
                           )
                         }
                       >
-                        Export
+                        {t('Export')}
                       </button>
                     </>
                   )}
@@ -116,7 +119,7 @@ export function ThemeDialog({ settings, onClose }: { settings: Settings; onClose
                     <button
                       type="button"
                       className="pds-button pds-button-sm"
-                      aria-label={`Delete ${theme.name}`}
+                      aria-label={t('Delete {name}', { name: theme.name })}
                       disabled={busy}
                       onClick={() =>
                         void act('theme_edit', {
@@ -126,7 +129,7 @@ export function ThemeDialog({ settings, onClose }: { settings: Settings; onClose
                         })
                       }
                     >
-                      Delete
+                      {t('Delete')}
                     </button>
                   )}
                 </li>
@@ -140,7 +143,7 @@ export function ThemeDialog({ settings, onClose }: { settings: Settings; onClose
               disabled={!inUse}
               onClick={() => inUse && setEditing({ start: { ...custom(inUse), name: '' } })}
             >
-              New theme
+              {t('New theme')}
             </button>
             <input
               ref={file}
@@ -157,12 +160,13 @@ export function ThemeDialog({ settings, onClose }: { settings: Settings; onClose
               className="pds-button pds-button-outline"
               onClick={() => file.current?.click()}
             >
-              Import a theme
+              {t('Import a theme')}
             </button>
           </div>
           <p className="pds-hint">
-            A new theme starts from the one in use. You can also ask an agent for one, such as “Make
-            my deck a forest green theme.”
+            {t(
+              'A new theme starts from the one in use. You can also ask an agent for one, such as “Make my deck a forest green theme.”',
+            )}
           </p>
         </>
       )}

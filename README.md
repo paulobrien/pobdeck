@@ -1,5 +1,7 @@
 # POBdeck
 
+**English** · [Français](README.fr.md)
+
 An open-source, self-hosted life dashboard. You edit it in the browser, and AI agents edit it over MCP. Each deployment has one owner and runs in their own Cloudflare account, behind Cloudflare Access.
 
 <picture>
@@ -43,6 +45,7 @@ Everything in these pictures is made up.
 - **Habits:** check-ins, streaks and a year of history.
 - **Tracker:** what agents are following for you, and what needs you. You can email a request to an agent that has its own address.
 - **Search:** finds anything on the deck, and adds things, from the keyboard.
+- **Languages:** the page is in English or French.
 - **Agents:** Claude, Microsoft 365 Copilot and Muse have all been tested reading and writing. An OpenAI dot has connected, but has not been seen making a change yet. Every change is logged and can be undone.
 
 **Status:** working and in everyday use, but not yet version 1, so expect changes between releases. The deploy button has been tried on a new Cloudflare account. See [what has been tested and what is still open](docs/design.md#what-was-tested).
@@ -287,7 +290,7 @@ The tracked items filter is a row of buttons that narrows every box of tracked i
 
 The deck is called My Deck until you change its name under **Settings**. The name is at the top of every page and in the browser tab, and is used when you install the deck as an app. An app that is already installed may keep its old name.
 
-The page is in English. A French translation has started: choose **Français** under **Settings > Language** to use it for Settings, Tasks and the buttons at the top. The rest stays in English for now, and so do the names that a new deck starts with, such as the To do column, which you can rename. [Contributing](CONTRIBUTING.md#translations) says how to help.
+The page is in English or French, and follows your browser unless you choose one under **Settings > Language**. A few things stay in English: the names that a new deck starts with, such as the To do column, which you can rename; dates filled in by a note template; the email around a request to your agent; and what agents read. No French speaker has checked the wording yet, so corrections are welcome. [Contributing](CONTRIBUTING.md#translations) says how to help or add a language.
 
 Two themes come with the deck, Fun and Corporate. To make your own, press Ctrl+K and choose **Theme**, then **New theme**. It starts from the one in use, with colours for light and dark, and shows a sample as you change them. It cannot be saved while any text or button would be too hard to see, going by the WCAG AA contrast ratios. Agents can make themes too, with the same check.
 

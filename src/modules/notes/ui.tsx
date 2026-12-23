@@ -1,3 +1,4 @@
+import { plural, t } from '../../app/language.js'
 import { useId, useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand, type Widget } from '../../app/api.js'
@@ -27,7 +28,7 @@ function NotesWidget({ widget }: { widget: Widget<{ count: number }> }) {
     <div className="grid gap-4">
       <WriteHere />
       <ErrorMessage error={error} />
-      {data?.noteCount === 0 && <p className="pds-hint">No notes yet.</p>}
+      {data?.noteCount === 0 && <p className="pds-hint">{t('No notes yet.')}</p>}
       <ul className="grid gap-3">
         {data?.notes.map((note) => (
           <WidgetNote key={note.id} note={note} />
@@ -35,7 +36,7 @@ function NotesWidget({ widget }: { widget: Widget<{ count: number }> }) {
       </ul>
       {data && data.noteCount > data.notes.length && (
         <a className="deck-link" href="#/notes">
-          All {data.noteCount} notes
+          {plural(data.noteCount, 'All {count} notes', 'All {count} notes')}
         </a>
       )}
     </div>
@@ -67,34 +68,36 @@ function WidgetNote({ note }: { note: Note }) {
         <NoteBody note={{ ...note, cover: null }} />
       </div>
       <p className="pds-hint break-words">
-        {note.version > 1 && 'Changed by '}
-        {describe(note.updatedBy)} · {formatTime(note.updatedAt)}
+        {note.version > 1
+          ? t('Changed by {name}', { name: describe(note.updatedBy) })
+          : describe(note.updatedBy)}{' '}
+        · {formatTime(note.updatedAt)}
       </p>
       <ErrorMessage error={error} />
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           className="pds-button pds-button-sm pds-button-outline"
-          aria-label={`Edit note: ${name}`}
+          aria-label={t('Edit note: {name}', { name })}
           onClick={() => setEditing(true)}
         >
-          Edit
+          {t('Edit')}
         </button>
         <a
           className="pds-button pds-button-sm"
           href={addressOf(note.id)}
-          aria-label={`Open note: ${name}`}
+          aria-label={t('Open note: {name}', { name })}
         >
-          Open
+          {t('Open')}
         </a>
         <button
           type="button"
           className="pds-button pds-button-sm"
-          aria-label={`Delete note: ${name}`}
+          aria-label={t('Delete note: {name}', { name })}
           disabled={busy}
           onClick={() => void remove()}
         >
-          Delete
+          {t('Delete')}
         </button>
       </div>
     </li>
@@ -119,7 +122,7 @@ function EditInPlace({ id, onDone }: { id: string; onDone: () => void }) {
             setTimeout(askToRefresh, 500)
           }}
         >
-          Done
+          {t('Done')}
         </button>
         <SaveStatus session={session} />
       </div>
@@ -136,7 +139,7 @@ function WriteHere() {
       className="pds-button pds-button-outline justify-self-start"
       onClick={() => setId(startNote())}
     >
-      Write a note
+      {t('Write a note')}
     </button>
   )
 }
@@ -144,14 +147,15 @@ function WriteHere() {
 function PinnedWidget({ widget }: { widget: Widget<{ note: string }> }) {
   const id = widget.settings.note
   const { data, error, code } = useCommand<{ notes: Note[] }>('notes_list', { id })
-  if (code === 'not_found') return <p className="pds-hint">This note is no longer on the deck.</p>
+  if (code === 'not_found')
+    return <p className="pds-hint">{t('This note is no longer on the deck.')}</p>
   const note = data?.notes[0]
   if (note?.id !== id) return <ErrorMessage error={error} />
   return (
     <div className="grid gap-3">
       <NoteBody note={note} />
       <a className="deck-link" href={addressOf(id)}>
-        Open note
+        {t('Open note')}
       </a>
     </div>
   )
@@ -162,7 +166,7 @@ function RecentWidget({ widget }: { widget: Widget<{ count: number; tag: string 
   if (!data) return <ErrorMessage error={error} />
   const tag = data.tags.find(({ id }) => id === widget.settings.tag)
   if (widget.settings.tag && !tag) {
-    return <p className="pds-hint">This tag is no longer on the deck.</p>
+    return <p className="pds-hint">{t('This tag is no longer on the deck.')}</p>
   }
   const recent = data.pages
     .filter(
@@ -173,7 +177,7 @@ function RecentWidget({ widget }: { widget: Widget<{ count: number; tag: string 
     )
     .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, widget.settings.count)
-  if (recent.length === 0) return <p className="pds-hint">No notes yet.</p>
+  if (recent.length === 0) return <p className="pds-hint">{t('No notes yet.')}</p>
   return (
     <ul className="grid gap-1">
       {recent.map((page) => (
@@ -197,14 +201,14 @@ function CaptureWidget() {
     event.preventDefault()
     void run(async () => {
       setText('')
-      setSaid((await captureNote(text)) || 'Added.')
+      setSaid((await captureNote(text)) || t('Added.'))
       await refresh()
     })
   }
   return (
     <form onSubmit={submit} className="grid gap-3">
       <label htmlFor={id} className="pds-label">
-        New note
+        {t('New note')}
       </label>
       <textarea
         id={id}
@@ -223,7 +227,7 @@ function CaptureWidget() {
           className="pds-button pds-button-primary"
           disabled={busy || !text.trim()}
         >
-          {busy ? 'Adding…' : 'Add note'}
+          {t(busy ? 'Adding…' : 'Add note')}
         </button>
         <span className="pds-hint" role="status">
           {said}
@@ -252,9 +256,9 @@ function TagPicker({
       value={value}
       onChange={(event) => onChange(event.target.value)}
     >
-      <option value="">All notes</option>
+      <option value="">{t('All notes')}</option>
       {value !== '' && !tags.some((tag) => tag.id === value) && (
-        <option value={value}>{data ? 'Deleted' : 'Loading…'}</option>
+        <option value={value}>{t(data ? 'Deleted' : 'Loading…')}</option>
       )}
       {tags.map(({ id, path }) => (
         <option key={id} value={id}>
@@ -287,9 +291,9 @@ function NotePicker({
       value={value}
       onChange={(event) => onChange(event.target.value)}
     >
-      {value === '' && <option value="">Choose…</option>}
+      {value === '' && <option value="">{t('Choose…')}</option>}
       {value !== '' && !pages.some((page) => page.id === value) && (
-        <option value={value}>{data ? 'Deleted' : 'Loading…'}</option>
+        <option value={value}>{t(data ? 'Deleted' : 'Loading…')}</option>
       )}
       {pages.map(({ id, title, depth }) => (
         <option key={id} value={id}>

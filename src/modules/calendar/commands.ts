@@ -1,3 +1,4 @@
+import { counted } from '../../worker/commands/text.js'
 import { z } from 'zod'
 import { LABEL_COLOURS } from '../../shared/colours.js'
 import { addDays, daysBetween, todayIn, WEEKDAYS } from '../../shared/dates.js'
@@ -195,11 +196,13 @@ const change = z.object({
 /** Checks what single fields cannot, and tidies what no longer applies. */
 function complete(event: OwnEvent): OwnEvent {
   const refuse = (message: string) =>
-    new CommandError('invalid_input', `${event.title}: ${message}`)
-  if (event.endDate < event.date) throw refuse('it cannot end before it starts.')
-  if (event.time === '' && event.endTime !== '') throw refuse('give a start time too.')
+    new CommandError('invalid_input', message, { title: event.title })
+  if (event.endDate < event.date) throw refuse('{title}: it cannot end before it starts.')
+  if (event.time === '' && event.endTime !== '') throw refuse('{title}: give a start time too.')
   if (event.date === event.endDate && event.endTime !== '' && event.endTime < event.time) {
-    throw refuse('it cannot end before it starts. If it ends the next day, give the end date.')
+    throw refuse(
+      '{title}: it cannot end before it starts. If it ends the next day, give the end date.',
+    )
   }
   const { repeat } = event
   if (!repeat) return { ...event, skip: [] }
@@ -268,11 +271,15 @@ export const eventsEdit = defineWrite({
       }
       return draft.update(EVENT, before, version!, complete(data))
     })
-    const [first] = changes
-    const verb = { add: 'Added', update: 'Changed', delete: 'Deleted' }
-    const same = changes.every(({ action }) => action === first!.action)
+    const count = changes.length
+    const areAll = (wanted: string) => changes.every(({ action }) => action === wanted)
+    const summary = areAll('add')
+      ? counted(count, 'Added an event', 'Added {count} events')
+      : areAll('delete')
+        ? counted(count, 'Deleted an event', 'Deleted {count} events')
+        : counted(count, 'Changed an event', 'Changed {count} events')
     return {
-      summary: `${same ? verb[first!.action] : 'Changed'} ${changes.length === 1 ? 'an event' : `${changes.length} events`}`,
+      summary,
       result: { events: records.map(({ id, version, data }) => ({ id, version, ...data })) },
     }
   },

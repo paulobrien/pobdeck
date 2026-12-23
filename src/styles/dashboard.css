@@ -487,7 +487,9 @@
     height: var(--pds-space-3);
   }
   .deck-tag-input {
-    width: 8rem;
+    /* The input's size is that of its hint, which is longer in some languages. */
+    max-width: 100%;
+    min-width: 8rem;
     min-height: var(--pds-space-6);
     padding-inline: var(--pds-space-1);
     background: transparent;

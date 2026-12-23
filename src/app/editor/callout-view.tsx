@@ -1,3 +1,4 @@
+import { t, translate } from '../language.js'
 import type { AnyExtension } from '@tiptap/core'
 import type { Node as Block } from '@tiptap/pm/model'
 import type { NodeViewRendererProps } from '@tiptap/react'
@@ -17,15 +18,19 @@ function calloutView({ node, editor }: NodeViewRendererProps) {
   let folded = node.attrs.fold === '-' && !editor.isFocused
 
   function draw({ attrs, firstChild }: Block) {
-    const { label, colour } = calloutLook(String(attrs.kind))
-    dom.dataset.colour = colour
+    const look = calloutLook(String(attrs.kind))
+    const label = translate(look.label)
+    dom.dataset.colour = look.colour
     dom.toggleAttribute('data-untitled', firstChild?.content.size === 0)
     dom.style.setProperty('--deck-callout-label', JSON.stringify(label))
     toggle.hidden = !attrs.fold
     const isShut = folded && Boolean(attrs.fold)
     dom.toggleAttribute('data-folded', isShut)
     toggle.setAttribute('aria-expanded', String(!isShut))
-    toggle.setAttribute('aria-label', `${firstChild?.textContent || label}: show or hide`)
+    toggle.setAttribute(
+      'aria-label',
+      t('{title}: show or hide', { title: firstChild?.textContent || label }),
+    )
   }
   let current = node
   toggle.addEventListener('click', () => {

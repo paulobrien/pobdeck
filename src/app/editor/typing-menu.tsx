@@ -1,3 +1,4 @@
+import { t } from '../language.js'
 import type { Editor } from '@tiptap/react'
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { placeBeside } from '../menu.js'
@@ -53,7 +54,14 @@ export function TypingMenu({
   }, [editor, id, index])
 
   return (
-    <ul ref={list} id={id} popover="manual" role="listbox" aria-label="Add" className="deck-slash">
+    <ul
+      ref={list}
+      id={id}
+      popover="manual"
+      role="listbox"
+      aria-label={t('Add')}
+      className="deck-slash"
+    >
       {items.map((item, at) => (
         <Fragment key={`${item.group}:${item.label}:${at}`}>
           {item.group && item.group !== items[at - 1]?.group && (

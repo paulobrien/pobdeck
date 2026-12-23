@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
@@ -76,10 +77,10 @@ export function EventDialog({
   }
 
   return (
-    <Dialog title={event ? 'Edit event' : 'Add an event'} onClose={onClose}>
+    <Dialog title={t(event ? 'Edit event' : 'Add an event')} onClose={onClose}>
       {(close) => (
         <form onSubmit={(submitted) => submit(submitted, close)} className="grid gap-4">
-          <Field label="Title">
+          <Field label={t('Title')}>
             {(id) => (
               <input
                 id={id}
@@ -98,10 +99,10 @@ export function EventDialog({
               checked={!timed}
               onChange={({ target }) => setTimed(!target.checked)}
             />
-            All day
+            {t('All day')}
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={form.repeat ? 'First date' : 'Date'}>
+            <Field label={t(form.repeat ? 'First date' : 'Date')}>
               {(id) => (
                 <input
                   id={id}
@@ -119,7 +120,7 @@ export function EventDialog({
               )}
             </Field>
             {timed && (
-              <Field label="Starts">
+              <Field label={t('Starts')}>
                 {(id) => (
                   <input
                     id={id}
@@ -132,7 +133,7 @@ export function EventDialog({
                 )}
               </Field>
             )}
-            <Field label="Last date">
+            <Field label={t('Last date')}>
               {(id) => (
                 <input
                   id={id}
@@ -146,7 +147,7 @@ export function EventDialog({
               )}
             </Field>
             {timed && (
-              <Field label="Ends">
+              <Field label={t('Ends')}>
                 {(id) => (
                   <input
                     id={id}
@@ -166,7 +167,7 @@ export function EventDialog({
             }
           />
           {form.repeat && (
-            <Field label="Stop repeating after">
+            <Field label={t('Stop repeating after')}>
               {(id) => (
                 <input
                   id={id}
@@ -181,7 +182,7 @@ export function EventDialog({
               )}
             </Field>
           )}
-          <Field label="Place">
+          <Field label={t('Place')}>
             {(id) => (
               <input
                 id={id}
@@ -192,12 +193,12 @@ export function EventDialog({
               />
             )}
           </Field>
-          <Field label="Colour">
+          <Field label={t('Colour')}>
             {(id) => (
               <ColourSelect id={id} value={form.colour} onChange={(colour) => set({ colour })} />
             )}
           </Field>
-          <Field label="Note">
+          <Field label={t('Note')}>
             {(id) => (
               <MarkdownInput
                 id={id}
@@ -212,7 +213,7 @@ export function EventDialog({
           <ErrorMessage error={error} />
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="pds-button pds-button-primary" disabled={busy}>
-              {busy ? 'Saving…' : 'Save'}
+              {t(busy ? 'Saving…' : 'Save')}
             </button>
             {event && occurrence && start.repeat && (
               <button
@@ -223,7 +224,9 @@ export function EventDialog({
                   void save({ action: 'update', skip: [...start.skip, occurrence] }, close)
                 }
               >
-                Skip {datePart(occurrence, { day: 'numeric', month: 'short' })} only
+                {t('Skip {date} only', {
+                  date: datePart(occurrence, { day: 'numeric', month: 'short' }),
+                })}
               </button>
             )}
             {event && (
@@ -233,7 +236,7 @@ export function EventDialog({
                 disabled={busy}
                 onClick={() => void save({ action: 'delete' }, close)}
               >
-                {start.repeat ? 'Delete every one' : 'Delete'}
+                {t(start.repeat ? 'Delete every one' : 'Delete')}
               </button>
             )}
           </div>
@@ -259,8 +262,9 @@ export function FeedEventDialog({
       {() => (
         <div className="grid gap-4">
           <p>
-            {fullDate(date)}
-            {endDate > date && ` to ${fullDate(endDate)}`}
+            {endDate > date
+              ? t('{start} to {end}|dates', { start: fullDate(date), end: fullDate(endDate) })
+              : fullDate(date)}
             <br />
             {describeTimes(time, endTime)}
           </p>
@@ -268,7 +272,9 @@ export function FeedEventDialog({
           {/* Plain text, because other people write it. */}
           {note && <p className="whitespace-pre-line break-words">{note}</p>}
           <p className="pds-hint">
-            From {feed?.name ?? 'another calendar'}. To change it, use that calendar.
+            {feed
+              ? t('From {name}. To change it, use that calendar.', { name: feed.name })
+              : t('From another calendar. To change it, use that calendar.')}
           </p>
         </div>
       )}

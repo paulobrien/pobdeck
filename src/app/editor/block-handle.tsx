@@ -1,3 +1,4 @@
+import { t, type Message } from '../language.js'
 import { NodeSelection } from '@tiptap/pm/state'
 import type { Editor } from '@tiptap/react'
 import { GripVertical } from 'lucide-react'
@@ -29,20 +30,20 @@ export function blockItems(editor: Editor, from: number, toTask?: ToTask): MenuI
   }
   return [
     ...(canMove(doc, from, -1)
-      ? [{ label: 'Move up', hint: 'Alt+Shift+↑', run: act(() => moveBlock(editor, from, -1)) }]
+      ? [{ label: t('Move up'), hint: 'Alt+Shift+↑', run: act(() => moveBlock(editor, from, -1)) }]
       : []),
     ...(canMove(doc, from, 1)
-      ? [{ label: 'Move down', hint: 'Alt+Shift+↓', run: act(() => moveBlock(editor, from, 1)) }]
+      ? [{ label: t('Move down'), hint: 'Alt+Shift+↓', run: act(() => moveBlock(editor, from, 1)) }]
       : []),
     ...(toTask && canBeTask(doc, from)
-      ? [{ label: 'Make a task of this', run: () => toTask(from) }]
+      ? [{ label: t('Make a task of this'), run: () => toTask(from) }]
       : []),
-    { label: 'Duplicate', run: act(() => duplicateBlock(editor, from)) },
-    { label: 'Delete', destructive: true, run: act(() => deleteBlock(editor, from)) },
+    { label: t('Duplicate'), run: act(() => duplicateBlock(editor, from)) },
+    { label: t('Delete'), destructive: true, run: act(() => deleteBlock(editor, from)) },
     ...(canTurn(doc, from)
-      ? Object.entries(KINDS).map(([kind, label]) => ({
-          group: 'Turn into',
-          label,
+      ? Object.entries<Message>(KINDS).map(([kind, label]) => ({
+          group: t('Turn into'),
+          label: t(label),
           run: act(() => turnInto(editor, from, kind as Kind)),
         }))
       : []),
@@ -121,7 +122,7 @@ export function BlockHandle({ editor, toTask }: { editor: Editor; toTask?: ToTas
       }}
     >
       <Menu
-        label="Move or change this block"
+        label={t('Move or change this block')}
         className="deck-grip"
         items={blockItems(editor, at.from, toTask)}
         onToggle={(isOpen) => {

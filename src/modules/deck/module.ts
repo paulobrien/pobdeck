@@ -30,7 +30,7 @@ export default defineModule({
     {
       type: 'text',
       title: 'Text',
-      description: `Text, such as a reminder, a quote or a summary. ${MARKDOWN}`,
+      description: ['Text, such as a reminder, a quote or a summary.', MARKDOWN].join(' '),
       size: { w: 4, h: 3 },
       settings: z.strictObject({
         text: z.string().trim().min(1).max(4000).meta({ title: 'Text', editor: 'markdown' }),
@@ -97,7 +97,10 @@ export default defineModule({
       size: { w: 6, h: 4 },
       fills: true,
       settings: z.strictObject({
-        kind: z.enum(['bar', 'line']).default('bar').meta({ title: 'Kind' }),
+        kind: z
+          .enum(['bar', 'line'])
+          .default('bar')
+          .meta({ title: 'Kind', labels: { bar: 'Bars', line: 'Line' } }),
         unit: text('Unit', 20).default('').describe('Shown after each number.'),
         points: z
           .array(

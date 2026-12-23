@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { useEffect, useState } from 'react'
 import { ErrorMessage } from '../../app/action.js'
 import type { Widget } from '../../app/api.js'
@@ -28,7 +29,7 @@ function ImageWidget({ widget }: { widget: Widget<ImageSettings> }) {
     id,
   })
   if (code === 'not_found') {
-    return <p className="pds-hint">This picture is no longer on the deck.</p>
+    return <p className="pds-hint">{t('This picture is no longer on the deck.')}</p>
   }
   // The last picture's description must not be used for a new one.
   if (data?.id !== id) return <ErrorMessage error={error} />
@@ -65,7 +66,7 @@ function RotationWidget({
     chosen.length === 0
       ? data.images
       : chosen.flatMap(({ image }) => data.images.find(({ id }) => id === image) ?? [])
-  if (images.length === 0) return <p className="pds-hint">There are no pictures to show.</p>
+  if (images.length === 0) return <p className="pds-hint">{t('There are no pictures to show.')}</p>
   // The deck's own day, so that it does not change at midnight for someone still up.
   const turn = Math.floor((every === 'day' ? Date.parse(today) : now) / LENGTHS[every])
   const image = images[turn % images.length]!
@@ -84,10 +85,10 @@ function ImagesScreen() {
   return (
     <>
       <ErrorMessage error={error} />
-      <UploadButton label="Upload a picture" primary />
+      <UploadButton label={t('Upload a picture')} primary />
       {total === 0 && (
-        <Empty title="No pictures yet">
-          Upload one here, or ask an agent to add one. Then show it with a picture widget.
+        <Empty title={t('No pictures yet')}>
+          {t('Upload one here, or ask an agent to add one. Then show it with a picture widget.')}
         </Empty>
       )}
       <ul className="deck-gallery">
@@ -102,7 +103,10 @@ function ImagesScreen() {
       </ul>
       {total > images.length && (
         <p className="pds-hint">
-          Showing the newest {images.length} of {total}. Search finds the others.
+          {t('Showing the newest {shown} of {total}. Search finds the others.', {
+            shown: images.length,
+            total,
+          })}
         </p>
       )}
       {opened && <ImageDialog image={opened} onClose={() => setOpened(null)} />}

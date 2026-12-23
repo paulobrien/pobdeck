@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { PanelLeft } from 'lucide-react'
 import { ErrorMessage } from '../../app/action.js'
 import { SHARE_PATH } from '../../shared/share.js'
@@ -26,8 +27,8 @@ export function NotesScreen({ path }: { path: string }) {
             <button
               type="button"
               className="pds-button pds-button-sm pds-icon-button deck-toggle deck-sidebar-toggle"
-              aria-label="List of notes"
-              title="List of notes"
+              aria-label={t('List of notes')}
+              title={t('List of notes')}
               aria-pressed={!hidden}
               onClick={() => setHidden(!hidden)}
             >

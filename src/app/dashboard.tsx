@@ -1,3 +1,4 @@
+import { t } from './language.js'
 import { Move, Pencil, Trash2 } from 'lucide-react'
 import {
   useEffect,
@@ -241,7 +242,10 @@ export function Dashboard({
       <ErrorMessage error={error} />
       <p className="sr-only" role="status">
         {dragged &&
-          `Column ${dragged.x + 1}, row ${dragged.y + 1}, ${dragged.w} wide, ${dragged.h} high. Press Enter to save or Escape to cancel.`}
+          t(
+            'Column {column}, row {row}, {width} wide, {height} high. Press Enter to save or Escape to cancel.',
+            { column: dragged.x + 1, row: dragged.y + 1, width: dragged.w, height: dragged.h },
+          )}
       </p>
       <ul ref={grid} className="deck-grid" data-editing={editing || undefined}>
         {widgets.map((widget, index) => {
@@ -284,8 +288,8 @@ export function Dashboard({
                 <button
                   {...handleProps(widget, 'resize')}
                   className="deck-handle deck-resize"
-                  aria-label={`Resize ${name}. Use the arrow keys.`}
-                  title="Resize"
+                  aria-label={t('Resize {name}. Use the arrow keys.', { name })}
+                  title={t('Resize')}
                 >
                   <svg viewBox="0 0 16 16" aria-hidden="true" className="deck-icon">
                     <path d="M12 5 5 12M12 9.5 9.5 12" />
@@ -313,7 +317,7 @@ function WidgetBody({ widget }: { widget: Widget }) {
             <Component widget={widget} />
           </Boundary>
         ) : (
-          <p className="pds-hint">This widget’s module is no longer part of the deck.</p>
+          <p className="pds-hint">{t('This widget’s module is no longer part of the deck.')}</p>
         )}
       </div>
     </div>
@@ -341,20 +345,20 @@ function WidgetTools({
 
   return (
     <>
-      <div className="flex gap-1" role="group" aria-label={`Change ${name}`}>
+      <div className="flex gap-1" role="group" aria-label={t('Change {name}', { name })}>
         <button
           {...moveProps}
           className="deck-handle deck-move"
-          aria-label={`Move ${name}. Use the arrow keys.`}
-          title="Move"
+          aria-label={t('Move {name}. Use the arrow keys.', { name })}
+          title={t('Move')}
         >
           <Move aria-hidden="true" className="deck-button-icon" />
         </button>
         <button
           type="button"
           className="deck-handle"
-          aria-label={`Edit ${name}`}
-          title="Edit"
+          aria-label={t('Edit {name}', { name })}
+          title={t('Edit')}
           onClick={onEdit}
         >
           <Pencil aria-hidden="true" className="deck-button-icon" />
@@ -362,8 +366,8 @@ function WidgetTools({
         <button
           type="button"
           className="deck-handle"
-          aria-label={`Delete ${name}`}
-          title="Delete"
+          aria-label={t('Delete {name}', { name })}
+          title={t('Delete')}
           disabled={busy}
           onClick={remove}
         >

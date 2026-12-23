@@ -1,5 +1,6 @@
+import { plural, t } from '../../app/language.js'
 import { addDays, daysBetween, startOfWeek } from '../../shared/dates.js'
-import { formatDate, isScheduled, levelOf, plural, type Habit } from './habits.js'
+import { formatDate, isScheduled, levelOf, type Habit } from './habits.js'
 
 const CELL = 12
 const STEP = 15
@@ -10,7 +11,12 @@ export function Heatmap({ habit, today, weeks }: { habit: Habit; today: string; 
   const counts = new Map(habit.checkIns.map(({ date, count }) => [date, count]))
   const days = Array.from({ length: daysBetween(from, today) + 1 }, (_, day) => addDays(from, day))
   const done = days.filter((date) => levelOf(habit, counts.get(date) ?? 0) === 2).length
-  const summary = `Done on ${plural(done, 'day')} in the last ${plural(weeks, 'week')}.`
+  const summary = plural(
+    done,
+    'Done on {count} day in the last {weeks} weeks.',
+    'Done on {count} days in the last {weeks} weeks.',
+    { weeks },
+  )
 
   return (
     <div className="grid gap-2" data-colour={habit.colour}>
@@ -35,7 +41,11 @@ export function Heatmap({ habit, today, weeks }: { habit: Habit; today: string; 
                 data-off={!isScheduled(habit, date) || undefined}
               >
                 <title>
-                  {formatDate(date)}: {count === 0 ? 'not done' : plural(count, 'time')}
+                  {count === 0
+                    ? t('{date}: not done', { date: formatDate(date) })
+                    : plural(count, '{date}: {count} time', '{date}: {count} times', {
+                        date: formatDate(date),
+                      })}
                 </title>
               </rect>
             )

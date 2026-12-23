@@ -1,3 +1,4 @@
+import { t } from './language.js'
 import type { ReactNode } from 'react'
 
 /** A figure with its name above it, and a link to where it comes from. */
@@ -12,7 +13,7 @@ export function Stat({
 }) {
   const figure = (
     <dl className="deck-stat">
-      <dt className={label ? undefined : 'sr-only'}>{label || 'Value'}</dt>
+      <dt className={label ? undefined : 'sr-only'}>{label || t('Value')}</dt>
       <dd className="deck-metric">{children}</dd>
     </dl>
   )

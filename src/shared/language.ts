@@ -4,7 +4,7 @@
  */
 export const LANGUAGES = {
   en: { name: 'English', locale: 'en-GB' },
-  fr: { name: 'Français', locale: 'fr-FR', unfinished: true },
+  fr: { name: 'Français', locale: 'fr-FR' },
 } satisfies Record<string, LanguageInfo>
 
 interface LanguageInfo {

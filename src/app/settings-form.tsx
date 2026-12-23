@@ -1,3 +1,4 @@
+import { t, translate, translateSetting } from './language.js'
 import { useId } from 'react'
 import type { FieldSchema } from './api.js'
 import { MarkdownInput } from './markdown-input.js'
@@ -36,7 +37,7 @@ export function SettingsFields({
     <Field
       key={name}
       schema={field}
-      label={field.title ?? name}
+      label={translateSetting(field.title ?? name)}
       required={field.default === undefined}
       value={values[name] ?? initialValue(field)}
       onChange={(value) => onChange({ ...values, [name]: value })}
@@ -70,11 +71,13 @@ function Field(props: FieldProps) {
     )
   }
 
+  // The picker shows the icons, so a list of their names is only for agents.
+  const hint = schema.editor === 'icon' ? undefined : schema.description
   const common = {
     id,
     required,
     className: 'pds-input',
-    'aria-describedby': schema.description ? `${id}-hint` : undefined,
+    'aria-describedby': hint ? `${id}-hint` : undefined,
   }
   const Editor = schema.editor === undefined ? undefined : settingEditors[schema.editor]
   const text = { ...common, value: String(value), minLength: schema.minLength }
@@ -110,7 +113,7 @@ function Field(props: FieldProps) {
         >
           {schema.enum.map((option) => (
             <option key={option} value={option}>
-              {schema.labels?.[option] ?? option}
+              {translateSetting(schema.labels?.[option] ?? option)}
             </option>
           ))}
         </select>
@@ -143,9 +146,9 @@ function Field(props: FieldProps) {
           onChange={(event) => onChange(event.target.value)}
         />
       )}
-      {schema.description && (
+      {hint && (
         <p id={`${id}-hint`} className="pds-hint">
-          {schema.description}
+          {translate(hint)}
         </p>
       )}
     </div>
@@ -173,14 +176,14 @@ function OptionsField({
   return (
     <select {...select} value={value} onChange={(event) => onChange(event.target.value)}>
       {allowNone ? (
-        <option value="">All</option>
+        <option value="">{t('All')}</option>
       ) : (
-        value === '' && <option value="">Choose…</option>
+        value === '' && <option value="">{t('Choose…')}</option>
       )}
       {value !== '' && !options.some(({ id }) => id === value) && (
         // Some are known by their name, and that says more than an id.
         <option value={value}>
-          {!data ? (error ?? 'Loading…') : /^[\da-f-]{36}$/.test(value) ? 'Deleted' : value}
+          {!data ? (error ?? t('Loading…')) : /^[\da-f-]{36}$/.test(value) ? t('Deleted') : value}
         </option>
       )}
       {options.map(({ id, name }) => (
@@ -208,10 +211,10 @@ function ArrayField({ schema, label, value, onChange }: FieldProps) {
           <button
             type="button"
             className="pds-button pds-button-sm justify-self-start"
-            aria-label={`Remove item ${index + 1}`}
+            aria-label={t('Remove item {number}', { number: index + 1 })}
             onClick={() => onChange(items.toSpliced(index, 1))}
           >
-            Remove
+            {t('Remove')}
           </button>
         </div>
       ))}
@@ -221,7 +224,7 @@ function ArrayField({ schema, label, value, onChange }: FieldProps) {
         disabled={items.length >= (schema.maxItems ?? Infinity)}
         onClick={() => onChange([...items, initialValue(itemSchema)])}
       >
-        Add item
+        {t('Add item')}
       </button>
     </fieldset>
   )

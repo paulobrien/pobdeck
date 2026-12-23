@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
@@ -28,7 +29,7 @@ export function TagDialog({ tag, onClose }: { tag: Tag; onClose: () => void }) {
         }
         return (
           <form onSubmit={submit} className="grid gap-4">
-            <Field label="Name">
+            <Field label={t('Name')}>
               {(id) => (
                 <>
                   <input
@@ -41,12 +42,12 @@ export function TagDialog({ tag, onClose }: { tag: Tag; onClose: () => void }) {
                     onChange={(event) => setPath(event.target.value)}
                   />
                   <p id={`${id}-hint`} className="pds-hint">
-                    Put it inside another with a slash, such as work/clients.
+                    {t('Put it inside another with a slash, such as work/clients.')}
                   </p>
                 </>
               )}
             </Field>
-            <Field label="Colour">
+            <Field label={t('Colour')}>
               {(id) => (
                 <ColourSelect id={id} value={colour} onChange={(colour) => setColour(colour)} />
               )}
@@ -54,7 +55,7 @@ export function TagDialog({ tag, onClose }: { tag: Tag; onClose: () => void }) {
             <ErrorMessage error={error} />
             <div className="flex flex-wrap gap-2">
               <button type="submit" className="pds-button pds-button-primary" disabled={busy}>
-                {busy ? 'Saving…' : 'Save'}
+                {t(busy ? 'Saving…' : 'Save')}
               </button>
               <button
                 type="button"
@@ -66,10 +67,12 @@ export function TagDialog({ tag, onClose }: { tag: Tag; onClose: () => void }) {
                   })
                 }
               >
-                Delete tag
+                {t('Delete tag')}
               </button>
             </div>
-            <p className="pds-hint">Deleting a tag keeps its notes. It can be undone in History.</p>
+            <p className="pds-hint">
+              {t('Deleting a tag keeps its notes. It can be undone in History.')}
+            </p>
           </form>
         )
       }}

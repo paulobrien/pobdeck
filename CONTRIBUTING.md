@@ -47,7 +47,7 @@ The page is written in English. Each other language has a file in `src/app/langu
 To add a language:
 
 1. Add a line for it to `LANGUAGES` in `src/shared/language.ts`, with `unfinished: true` until all of it is done.
-2. Copy `fr.ts` to a file named with the language's code, such as `es.ts`. End it with `satisfies Translation`, which comes from `src/app/language.tsx`, so that it can leave things out. Those show in English.
+2. Copy `fr.ts` to a file named with the language's code, such as `es.ts`. End it with `satisfies Translation`, which comes from `src/app/language.tsx`, so that it can leave things out. Those show in English. Remove `unfinished` once all of it is there.
 3. Translate the text on the right. Where there is a list of forms, such as `one` and `other`, use the ones [your language has](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html).
 
 A word after a bar, as in `None|priority`, says what the English is about. Leave it out of the translation. Languages written from right to left need changes to the layout first, so open an issue.

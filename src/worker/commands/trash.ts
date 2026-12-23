@@ -58,7 +58,7 @@ export const trashRestore = defineWrite({
     const type = recordType(name)
     const before = await findRecord(db, type, id)
     if (before.deletedAt === null) {
-      throw new CommandError('conflict', `This ${name} is not in the trash.`)
+      throw new CommandError('conflict', 'This {type} is not in the trash.', { type: name })
     }
     const after = draft.set(type, before, { data: before.data, deletedAt: null })
     await type.checkRestore?.(db, [after])

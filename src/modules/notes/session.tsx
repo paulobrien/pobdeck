@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { CommandFailure, runCommand } from '../../app/api.js'
 import { askToRefresh, savedQuietly } from '../../app/changes.js'
@@ -130,7 +131,7 @@ export async function captureNote(text: string): Promise<string> {
   await session.save()
   if (!session.isDirty) return ''
   tellListeners()
-  return 'Not saved yet. It is kept on this device, and listed under Notes.'
+  return t('Not saved yet. It is kept on this device, and listed under Notes.')
 }
 
 /** Notes with words that the deck does not have, unless they are just being saved. */
@@ -148,7 +149,8 @@ export function useUnsaved(): { id: string; title: string }[] {
             const { title, text } = getState().mine
             return {
               id,
-              title: title || withoutMarks(text.slice(0, 300)).trim().split('\n')[0] || 'Untitled',
+              title:
+                title || withoutMarks(text.slice(0, 300)).trim().split('\n')[0] || t('Untitled'),
             }
           }),
       ),

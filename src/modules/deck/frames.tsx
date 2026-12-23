@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { useSyncExternalStore } from 'react'
 import type { Widget } from '../../app/api.js'
 import { embedAddress } from '../../shared/embed.js'
@@ -6,7 +7,7 @@ export function EmbedWidget({ widget }: { widget: Widget<{ url: string }> }) {
   const { url } = widget.settings
   const address = new URL(embedAddress(url))
   if (address.origin === window.location.origin) {
-    return <p className="pds-hint">A deck cannot show itself.</p>
+    return <p className="pds-hint">{t('A deck cannot show itself.')}</p>
   }
   // YouTube refuses to play without knowing the site it is on. Other sites are not told.
   const needsReferrer = address.hostname === 'www.youtube-nocookie.com'
@@ -23,7 +24,7 @@ export function EmbedWidget({ widget }: { widget: Widget<{ url: string }> }) {
         loading="lazy"
       />
       <a className="pds-hint underline" href={url} target="_blank" rel="noopener noreferrer">
-        Open {new URL(url).host}
+        {t('Open {name}', { name: new URL(url).host })}
       </a>
     </div>
   )
@@ -65,7 +66,7 @@ export function HtmlWidget({ widget }: { widget: Widget<{ html: string }> }) {
   return (
     <iframe
       className="deck-frame"
-      title={widget.title || 'Custom HTML'}
+      title={widget.title || t('Custom HTML')}
       src={`/frames/${widget.id}?v=${widget.version}&${theme}`}
       sandbox="allow-scripts"
     />

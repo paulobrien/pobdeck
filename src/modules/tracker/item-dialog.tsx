@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { useId, useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
@@ -22,7 +23,7 @@ export function ItemDialog({
   onClose: () => void
 }) {
   const [editing, setEditing] = useState(item === undefined)
-  const title = item === undefined ? 'Track something' : editing ? 'Edit item' : item.title
+  const title = item && !editing ? item.title : t(item ? 'Edit item' : 'Track something')
   return (
     <Dialog title={title} onClose={onClose}>
       {(close) =>
@@ -58,13 +59,13 @@ function ItemView({ item, edit, close }: { item: Item; edit: () => void; close: 
       </p>
       {item.details && (
         <section className="grid gap-1">
-          <h3 className="pds-label">Details</h3>
+          <h3 className="pds-label">{t('Details')}</h3>
           <Markdown text={item.details} />
         </section>
       )}
       {(item.source || item.url) && (
         <section className="grid gap-1">
-          <h3 className="pds-label">Source</h3>
+          <h3 className="pds-label">{t('Source')}</h3>
           {item.source && <p className="break-words">{item.source}</p>}
           {item.url && (
             <a
@@ -82,7 +83,10 @@ function ItemView({ item, edit, close }: { item: Item; edit: () => void; close: 
         <AskAgent key={item.request} request={item.request} about={{ type: 'tracked item', id }} />
       )}
       <p className="pds-hint break-words">
-        Updated {formatTime(item.updatedAt)} by {describe(item.updatedBy)}
+        {t('Updated {time} by {name}', {
+          time: formatTime(item.updatedAt),
+          name: describe(item.updatedBy),
+        })}
       </p>
       <ErrorMessage error={error} />
       <div className="flex flex-wrap gap-2">
@@ -96,10 +100,10 @@ function ItemView({ item, edit, close }: { item: Item; edit: () => void; close: 
             )
           }
         >
-          {item.status === 'done' ? 'Track again' : 'Mark as done'}
+          {t(item.status === 'done' ? 'Track again' : 'Mark as done')}
         </button>
         <button type="button" className="pds-button pds-button-outline" onClick={edit}>
-          Edit
+          {t('Edit')}
         </button>
         <button
           type="button"
@@ -107,7 +111,7 @@ function ItemView({ item, edit, close }: { item: Item; edit: () => void; close: 
           disabled={busy}
           onClick={() => finish(() => runCommand('tracker_delete', { id, version }))}
         >
-          Delete
+          {t('Delete')}
         </button>
       </div>
     </div>
@@ -174,16 +178,16 @@ function ItemForm({
   )
   return (
     <form onSubmit={submit} className="grid gap-4">
-      {text('title', 'Title', 100)}
-      {text('headline', 'Where it stands', 200)}
+      {text('title', t('Title'), 100)}
+      {text('headline', t('Where it stands'), 200)}
       <div className="grid gap-4 sm:grid-cols-2">
-        {text('group', 'Group', 50)}
+        {text('group', t('Group'), 50)}
         <datalist id={groupList}>
           {groups.map((group) => (
             <option key={group} value={group} />
           ))}
         </datalist>
-        <Field label="Status">
+        <Field label={t('Status')}>
           {(id) => (
             <select
               id={id}
@@ -193,13 +197,13 @@ function ItemForm({
             >
               {Object.entries(STATUS_NAMES).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {t(label)}
                 </option>
               ))}
             </select>
           )}
         </Field>
-        <Field label="Next date">
+        <Field label={t('Next date')}>
           {(id) => (
             <input
               id={id}
@@ -210,9 +214,9 @@ function ItemForm({
             />
           )}
         </Field>
-        {text('source', 'Source', 200)}
+        {text('source', t('Source'), 200)}
       </div>
-      <Field label="Details">
+      <Field label={t('Details')}>
         {(id) => (
           <MarkdownInput
             id={id}
@@ -223,7 +227,7 @@ function ItemForm({
           />
         )}
       </Field>
-      <Field label="Link">
+      <Field label={t('Link')}>
         {(id) => (
           <input
             id={id}
@@ -235,7 +239,7 @@ function ItemForm({
           />
         )}
       </Field>
-      <Field label="Request for your agent">
+      <Field label={t('Request for your agent')}>
         {(id) => (
           <textarea
             id={id}
@@ -253,7 +257,7 @@ function ItemForm({
         className="pds-button pds-button-primary justify-self-start"
         disabled={busy}
       >
-        {busy ? 'Saving…' : item ? 'Save' : 'Track it'}
+        {busy ? t('Saving…') : t(item ? 'Save' : 'Track it')}
       </button>
     </form>
   )

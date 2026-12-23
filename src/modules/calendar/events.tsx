@@ -1,3 +1,4 @@
+import { t } from '../../app/language.js'
 import { useEffect, useState } from 'react'
 import { useCommand } from '../../app/deck.js'
 import type { AgendaItem } from '../../app/agenda.js'
@@ -64,7 +65,9 @@ export function toItem(
   onOpen?: (event: Shown) => void,
 ): AgendaItem {
   const { title, date, endDate, place, colour, calendar } = event
-  const until = endDate > date && `until ${datePart(endDate, { day: 'numeric', month: 'short' })}`
+  const until =
+    endDate > date &&
+    t('until {date}', { date: datePart(endDate, { day: 'numeric', month: 'short' }) })
   const from = calendars.find(({ id }) => id === calendar)?.name
   const day = date < first ? first : date
   return {

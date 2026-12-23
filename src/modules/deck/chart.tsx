@@ -1,4 +1,4 @@
-import { locale } from '../../app/language.js'
+import { locale, plural, t } from '../../app/language.js'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Widget } from '../../app/api.js'
 
@@ -21,7 +21,7 @@ const formatTick = (value: number) =>
 
 export function ChartWidget({ widget }: { widget: Widget<ChartSettings> }) {
   const { kind, unit, points } = widget.settings
-  if (points.length === 0) return <p className="pds-hint">This chart has no points yet.</p>
+  if (points.length === 0) return <p className="pds-hint">{t('This chart has no points yet.')}</p>
   return kind === 'line' ? (
     <LineChart points={points} unit={unit} />
   ) : (
@@ -119,7 +119,11 @@ function LineChart({ points, unit }: { points: Point[]; unit: string }) {
       className="deck-chart"
       tabIndex={0}
       role="group"
-      aria-label={`Line chart of ${points.length} points. Use the arrow keys to read them.`}
+      aria-label={plural(
+        points.length,
+        'Line chart of one point.',
+        'Line chart of {count} points. Use the arrow keys to read them.',
+      )}
       onPointerMove={point}
       onPointerDown={point}
       onPointerLeave={() => setActive(null)}
