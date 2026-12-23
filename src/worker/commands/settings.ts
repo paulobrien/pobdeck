@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { LANGUAGES } from '../../shared/language.js'
+import { LANGUAGE_CODES, LANGUAGES } from '../../shared/language.js'
 import { isTimeZone, todayIn } from '../../shared/dates.js'
 import { defineWrite } from './define.js'
 import { CommandError } from './errors.js'
@@ -19,7 +19,7 @@ const settingsData = z.object({
   timeZone: z.string().default('Europe/London'),
   dayStart: z.number().int().default(0),
   // Settings saved before there was a choice of language have none.
-  language: z.enum(['system', ...LANGUAGES]).default('system'),
+  language: z.enum(['system', ...LANGUAGE_CODES]).default('system'),
 })
 type SettingsData = z.infer<typeof settingsData>
 
@@ -93,7 +93,7 @@ export const settingsUpdate = defineWrite({
       .unwrap()
       .optional()
       .describe(
-        'The language of the page’s own words: fr for French, or system to follow the browser.',
+        `The language of the page’s own words, or system to follow the browser. ${LANGUAGE_CODES.map((code) => `${code} is ${LANGUAGES[code].name}`).join(', ')}.`,
       ),
   }),
   output: z.object({ settings: settingsSchema }),

@@ -121,9 +121,9 @@ With our conversion, the differences were in form only and no words were lost. `
 
 ## Languages
 
-The deck has a language setting. The page loads the words for it before it draws, so people who use English download nothing extra. Whatever is missing shows in English. Dates and numbers follow the browser, unless the deck is set to a different language.
+The deck has a language setting. `LANGUAGES` in `src/shared/language.ts` lists them, and each has a file of words. The page loads the file before it draws, so people who use English download nothing extra. Whatever is missing shows in English. Dates and numbers follow the browser, unless the deck is set to a different language.
 
-French covers Settings, Tasks and the top of the page. Until the rest is done it is listed in `UNFINISHED`, so a browser set to French does not switch to it by itself. Still in English are the other screens, widget settings, most errors, the setup guide and the history, which is saved as English sentences. No French speaker has checked the wording yet.
+French covers Settings, Tasks and the top of the page. Until the rest is done it is marked `unfinished`, so a browser set to French does not switch to it by itself. Still in English are the other screens, widget settings, most errors, the setup guide and the history, which is saved as English sentences. No French speaker has checked the wording yet.
 
 ## Installed on a phone
 

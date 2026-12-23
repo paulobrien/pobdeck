@@ -53,7 +53,8 @@ For text with formatting, show it with `Markdown` from `src/app/markdown.tsx` an
 Tasks and Settings can be translated, and other screens will follow. In those, wrap the page's own words in `t` from `src/app/language.tsx`, as in `t('Add to {column}', { column: name })`. The English is the key, and it does not compile until `src/app/languages/fr.ts` has the French.
 
 - Write whole sentences. Do not join pieces, because other languages order them differently.
-- For a count, use `plural(count, '{count} step', '{count} steps')`.
+- For a count, use `plural(count, '{count} step', '{count} steps')`. The second is the key, and `fr.ts` lists the forms that French has. The first is only for exactly one in English.
+- If the same English needs two translations, add a note after a bar, as in `t('None|priority')`. It is not shown.
 - To put a link or other element in a sentence, use `rich`.
 - Call these while drawing, not when the file loads, because the language can change. A list at the top of a file can hold the English, typed as `Message`.
 - Give `locale()` to `toLocaleString` and `Intl`.

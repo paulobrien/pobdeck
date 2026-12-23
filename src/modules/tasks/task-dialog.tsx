@@ -142,7 +142,7 @@ export function TaskDialog({
                   value={form.category ?? ''}
                   onChange={(event) => set({ category: event.target.value || null })}
                 >
-                  <option value="">{t('None')}</option>
+                  <option value="">{t('None|category')}</option>
                   {categories.map(({ id: value, name }) => (
                     <option key={value} value={value}>
                       {name}

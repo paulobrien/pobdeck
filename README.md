@@ -127,7 +127,7 @@ When it finishes, open the deck's address, which ends in `workers.dev`. It shows
 <details>
 <summary>Deploy from your own computer instead</summary>
 
-You need Node 22 or later. In a copy of this repo:
+You need Node 22.18 or later. In a copy of this repo:
 
 ```sh
 npm install
@@ -432,7 +432,7 @@ The local sign-in lives in `src/worker/dev.ts`, which only the local server load
 
 ## Work on the code
 
-You need Node 22 or later.
+You need Node 22.18 or later.
 
 ```sh
 npm install

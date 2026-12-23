@@ -6,7 +6,7 @@
   "description": "Open-source, self-hosted life dashboard that people edit in the browser and agents edit over MCP.",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "npm run db:gather && npm run db:migrate:local && vite",

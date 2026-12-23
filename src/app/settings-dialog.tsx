@@ -9,11 +9,14 @@ import { Connect } from './connect.js'
 import { useDeck } from './deck.js'
 import { Dialog } from './dialog.js'
 import { ExportData } from './export-data.js'
-import { LANGUAGES, UNFINISHED, type Language, type LanguageSetting } from '../shared/language.js'
+import {
+  isUnfinished,
+  LANGUAGE_CODES,
+  LANGUAGES,
+  type LanguageSetting,
+} from '../shared/language.js'
 import { t } from './language.js'
 
-/** In its own words, for people who cannot read the language the page is in. */
-const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', fr: 'Français' }
 const LATEST_START = 12
 const MAX_NAME = 40
 const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -102,14 +105,14 @@ export function SettingsDialog({
                 onChange={(event) => setLanguage(event.target.value as LanguageSetting)}
               >
                 <option value="system">{t('Same as the browser')}</option>
-                {LANGUAGES.map((value) => (
+                {LANGUAGE_CODES.map((value) => (
                   <option key={value} value={value} lang={value}>
-                    {LANGUAGE_NAMES[value]}
+                    {LANGUAGES[value].name}
                   </option>
                 ))}
               </select>
               <p id="settings-language-hint" className="pds-hint">
-                {UNFINISHED.includes(language as Language) &&
+                {isUnfinished(language) &&
                   t('Only Settings and Tasks are in this language so far. The rest is in English.')}
               </p>
             </div>

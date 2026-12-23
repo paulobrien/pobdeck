@@ -1,12 +1,12 @@
 import { runCommand } from '../../app/api.js'
-import { t, type Message } from '../../app/language.js'
+import { plural, t, type Message, type PluralMessage } from '../../app/language.js'
 import { useCommand } from '../../app/deck.js'
 import type { LabelColour } from '../../shared/colours.js'
 import type { Unit, Weekday } from '../../shared/dates.js'
 
 export type Priority = 'none' | 'low' | 'medium' | 'high'
 export const PRIORITIES: Record<Priority, Message> = {
-  none: 'None',
+  none: 'None|priority',
   low: 'Low',
   medium: 'Medium',
   high: 'High',
@@ -69,12 +69,14 @@ export const useTasks = (input: object) => useCommand<TaskList>('tasks_list', in
 export const updateTask = ({ id, version }: Task, values: object) =>
   runCommand('tasks_update', { tasks: [{ id, version, ...values }] })
 
-const REPEATS: Record<Unit, [each: Message, several: Message]> = {
+const REPEATS: Record<Unit, [each: Message, several: PluralMessage]> = {
   day: ['Every day', 'Every {count} days'],
   week: ['Every week', 'Every {count} weeks'],
   month: ['Every month', 'Every {count} months'],
   year: ['Every year', 'Every {count} years'],
 }
 
-export const describeRepeat = ({ every, unit }: TaskRepeat) =>
-  t(REPEATS[unit][every === 1 ? 0 : 1], { count: every })
+export function describeRepeat({ every, unit }: TaskRepeat) {
+  const [each, several] = REPEATS[unit]
+  return every === 1 ? t(each) : plural(every, each, several)
+}

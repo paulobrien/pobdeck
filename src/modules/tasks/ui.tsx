@@ -1,7 +1,7 @@
 import { ErrorMessage } from '../../app/action.js'
 import { runCommand, type Widget } from '../../app/api.js'
 import { useDeck, type ModuleUi } from '../../app/deck.js'
-import { locale, plural, t, type Message } from '../../app/language.js'
+import { locale, plural, t, type PluralMessage } from '../../app/language.js'
 import { Stat } from '../../app/stat.js'
 import { addDays } from '../../shared/dates.js'
 import { TasksScreen } from './screen.js'
@@ -33,7 +33,13 @@ function DueWidget({ widget }: { widget: Widget<{ days: number; category: string
       empty={
         days === 0
           ? t('Nothing due today.')
-          : plural(days, 'Nothing due today or tomorrow.', 'Nothing due in the next {count} days.')
+          : days === 1
+            ? t('Nothing due today or tomorrow.')
+            : plural(
+                days,
+                'Nothing due in the next {count} day.',
+                'Nothing due in the next {count} days.',
+              )
       }
     />
   )
@@ -100,7 +106,7 @@ function TasksWidget({
   )
 }
 
-const COUNTS: Record<keyof TaskList['counts'], [one: Message, other: Message]> = {
+const COUNTS: Record<keyof TaskList['counts'], [one: string, other: PluralMessage]> = {
   open: ['Task open', 'Tasks open'],
   overdue: ['Task overdue', 'Tasks overdue'],
   today: ['Task due today', 'Tasks due today'],

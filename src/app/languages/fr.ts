@@ -1,8 +1,11 @@
+import type { PluralForms } from '../../shared/language.js'
+
 /**
  * French, by the English words. Uses “vous”, and infinitives on buttons. Keep each {name} as it is.
+ * Words that go with a count have a form for one, which French uses for 0 as well, and one for others.
  * A space before : ; ? ! or inside « » must not break, so type it as a non-breaking space.
  */
-export const fr = {
+export default {
   // On every page
   Search: 'Rechercher',
   'Search (Ctrl+K or ⌘K)': 'Rechercher (Ctrl+K ou ⌘K)',
@@ -33,7 +36,6 @@ export const fr = {
   Delete: 'Supprimer',
   Remove: 'Retirer',
   Rename: 'Renommer',
-  None: 'Aucune',
   'This could not be opened': 'Ouverture impossible',
   '{agent}, for {name}': '{agent}, pour {name}',
   'An agent': 'Un agent',
@@ -204,6 +206,7 @@ L’historique des modifications et les adresses privées des calendriers suivis
   'Task views': 'Vues des tâches',
   Board: 'Tableau',
   Category: 'Catégorie',
+  'None|category': 'Aucune',
   'All categories': 'Toutes les catégories',
   'Columns and categories': 'Colonnes et catégories',
   'Nothing to do.': 'Rien à faire.',
@@ -215,11 +218,14 @@ L’historique des modifications et les adresses privées des calendriers suivis
   'Move {title} with the arrow keys': 'Déplacer {title} avec les touches fléchées',
   'Add to {column}': 'Ajouter à {column}',
   'Done: {title}': 'Terminé : {title}',
-  '{done} of {count} step': '{done} étape sur {count}',
-  '{done} of {count} steps': '{done} sur {count} étapes',
+  '{done} of {count} steps': {
+    one: '{done} étape sur {count}',
+    other: '{done} sur {count} étapes',
+  },
   Title: 'Titre',
   Due: 'Échéance',
   Priority: 'Priorité',
+  'None|priority': 'Aucune',
   Low: 'Basse',
   Medium: 'Moyenne',
   High: 'Haute',
@@ -232,13 +238,13 @@ L’historique des modifications et les adresses privées des calendriers suivis
   'Step {number}': 'Étape {number}',
   'Remove step {number}': 'Retirer l’étape {number}',
   'Every day': 'Tous les jours',
-  'Every {count} days': 'Tous les {count} jours',
+  'Every {count} days': { other: 'Tous les {count} jours' },
   'Every week': 'Toutes les semaines',
-  'Every {count} weeks': 'Toutes les {count} semaines',
+  'Every {count} weeks': { other: 'Toutes les {count} semaines' },
   'Every month': 'Tous les mois',
-  'Every {count} months': 'Tous les {count} mois',
+  'Every {count} months': { other: 'Tous les {count} mois' },
   'Every year': 'Tous les ans',
-  'Every {count} years': 'Tous les {count} ans',
+  'Every {count} years': { other: 'Tous les {count} ans' },
   Columns: 'Colonnes',
   Categories: 'Catégories',
   'New column': 'Nouvelle colonne',
@@ -257,15 +263,13 @@ L’historique des modifications et les adresses privées des calendriers suivis
   'Add for today': 'Ajouter pour aujourd’hui',
   'Nothing due today.': 'Rien de prévu aujourd’hui.',
   'Nothing due today or tomorrow.': 'Rien de prévu aujourd’hui ni demain.',
-  'Nothing due in the next {count} days.': 'Rien de prévu dans les {count} prochains jours.',
+  'Nothing due in the next {count} days.': {
+    other: 'Rien de prévu dans les {count} prochains jours.',
+  },
   'Nothing in {column}.': 'Rien dans {column}.',
   'Showing {shown} of {total} tasks.': '{shown} tâches affichées sur {total}.',
-  'Task open': 'Tâche en cours',
-  'Tasks open': 'Tâches en cours',
-  'Task overdue': 'Tâche en retard',
-  'Tasks overdue': 'Tâches en retard',
-  'Task due today': 'Tâche pour aujourd’hui',
-  'Tasks due today': 'Tâches pour aujourd’hui',
-  'Task done today': 'Tâche terminée aujourd’hui',
-  'Tasks done today': 'Tâches terminées aujourd’hui',
-} satisfies Record<string, string>
+  'Tasks open': { one: 'Tâche en cours', other: 'Tâches en cours' },
+  'Tasks overdue': { one: 'Tâche en retard', other: 'Tâches en retard' },
+  'Tasks due today': { one: 'Tâche pour aujourd’hui', other: 'Tâches pour aujourd’hui' },
+  'Tasks done today': { one: 'Tâche terminée aujourd’hui', other: 'Tâches terminées aujourd’hui' },
+} satisfies Record<string, string | PluralForms>

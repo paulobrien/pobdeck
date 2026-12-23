@@ -5,28 +5,48 @@ import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 
 const src = path.join(import.meta.dirname, '..', 'src')
-const languages = path.join(src, 'app', 'languages')
+const folder = path.join(src, 'app', 'languages')
+const load = (file) => import(pathToFileURL(file).href)
 
-const catalogues = await Promise.all(
-  readdirSync(languages).map(async (file) => {
-    const name = path.basename(file, '.ts')
-    const loaded = await import(pathToFileURL(path.join(languages, file)).href)
-    return [name, loaded[name]]
-  }),
-)
+const { LANGUAGES } = await load(path.join(src, 'shared', 'language.ts'))
+const files = readdirSync(folder)
 const code = readdirSync(src, { recursive: true, withFileTypes: true })
-  .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name) && entry.parentPath !== languages)
+  .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name) && entry.parentPath !== folder)
   .map((entry) => readFileSync(path.join(entry.parentPath, entry.name), 'utf8'))
   .join('\n')
   .replaceAll('\r\n', '\n')
 
-const names = (text) => [...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort()
+const names = (text) => new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name))
+const formsOf = (translated) =>
+  typeof translated === 'string' ? { other: translated } : translated
 
-for (const [language, messages] of catalogues) {
+test('every language but English has a file, and every file is in the list', () => {
+  const listed = Object.keys(LANGUAGES).filter((language) => language !== 'en')
+  assert.deepEqual(files.map((file) => path.basename(file, '.ts')).sort(), listed.sort())
+})
+
+for (const file of files) {
+  const language = path.basename(file, '.ts')
+  const { default: messages } = await load(path.join(folder, file))
+
   test(`${language}: every message keeps its values`, () => {
     for (const [english, translated] of Object.entries(messages)) {
-      assert.notEqual(translated.trim(), '', english)
-      assert.deepEqual(names(translated), names(english), english)
+      const { other, ...forms } = formsOf(translated)
+      assert.deepEqual(names(other), names(english), english)
+      for (const form of Object.values(forms)) {
+        // The form for one can say it in words, but no form can use a value that is not there.
+        assert.ok(names(form).isSubsetOf(names(english)), form)
+      }
+      for (const form of [other, ...Object.values(forms)]) assert.notEqual(form.trim(), '', english)
+    }
+  })
+
+  test(`${language}: every plural form is one the language has`, () => {
+    const { pluralCategories } = new Intl.PluralRules(language).resolvedOptions()
+    for (const translated of Object.values(messages)) {
+      for (const form of Object.keys(formsOf(translated))) {
+        assert.ok(pluralCategories.includes(form), `${form}: ${JSON.stringify(translated)}`)
+      }
     }
   })
 
@@ -38,8 +58,11 @@ for (const [language, messages] of catalogues) {
   })
 }
 
-test('fr: no line can break before : ; ? ! or inside « »', () => {
-  const { fr } = Object.fromEntries(catalogues)
-  const wrong = Object.values(fr).filter((text) => / [:;?!»]|« |[\w}][;?!]/.test(text))
-  assert.deepEqual(wrong, [])
+test('fr: no line can break before : ; ? ! or inside « »', async () => {
+  const { default: french } = await load(path.join(folder, 'fr.ts'))
+  const texts = Object.values(french).flatMap((translated) => Object.values(formsOf(translated)))
+  assert.deepEqual(
+    texts.filter((text) => / [:;?!»]|« |[\w}][;?!]/.test(text)),
+    [],
+  )
 })
