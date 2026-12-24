@@ -25,6 +25,12 @@ export const settingEditors: NonNullable<ModuleUi['editors']> = Object.assign(
   ...modules.map(({ editors }) => editors),
 )
 
+/** Without a module for it, there are no values. */
+export const useNamedValues =
+  modules.find((ui) => ui.useNamedValues)?.useNamedValues ?? (() => ({}))
+
+export const settingsSections = modules.flatMap(({ settings }) => settings ?? [])
+
 export const addPicture = modules.find((ui) => ui.addPicture)?.addPicture
 
 export const makeTask = modules.find((ui) => ui.makeTask)?.makeTask

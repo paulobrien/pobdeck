@@ -34,6 +34,8 @@ describe.each<[Era, string]>([
     expect(tools.map((tool) => tool.name).sort()).toEqual(offered.map((c) => c.name).sort())
     expect(tools.map((tool) => tool.name)).not.toContain('trash_erase')
     expect(tools.map((tool) => tool.name)).not.toContain('calendar_feed_edit')
+    expect(tools.map((tool) => tool.name)).not.toContain('live_source_save')
+    expect(tools.map((tool) => tool.name)).not.toContain('live_sources')
     expect(tools.map((tool) => tool.name)).not.toContain('export_read')
     expect(tools.map((tool) => tool.name)).not.toContain('connection_check')
     // Agents choose better from a short list.
@@ -56,8 +58,7 @@ describe.each<[Era, string]>([
           'image_edit',
           'tasks_update',
           'tasks_delete',
-          'task_column_edit',
-          'task_category_edit',
+          'task_board_edit',
           'tracker_save',
           'tracker_delete',
           'habits_update',

@@ -13,7 +13,8 @@ data.json   Every record, by kind, with those in the trash marked by deletedAt.
 notes       Your notes as Markdown, in folders, for other apps.
 files       Your pictures. Each is named with its id in data.json.
 
-It leaves out the history of changes, and the private addresses of calendars you follow.
+It leaves out the history of changes, the private addresses of calendars you follow, and the
+addresses and keys of your connections for live data.
 `
 
 async function collect(onProgress: (text: string) => void): Promise<ZipFile[]> {

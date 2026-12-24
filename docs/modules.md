@@ -34,7 +34,7 @@ A widget type's settings are a Zod schema. It checks what agents send, tells the
 - give every field a title with `.meta({ title: '…' })`
 - give every field a default unless it is required
 
-A choice can name its options with `labels` in `.meta()`. A text field can offer things from the deck with `optionsFrom: { command, list }`, which names a read command and the list in its result. For anything else, name one of the module's own inputs with `editor`, and export it in `editors`. The deck module has one called `icon`, which takes a built-in icon or an emoji.
+A choice can name its options with `labels` in `.meta()`. A text field can offer things from the deck with `optionsFrom: { command, list }`, which names a read command and the list in its result. For anything else, name one of the module's own inputs with `editor`, and export it in `editors`. It is given the settings beside it as `values`, and for an item in a list, those around the list. The deck module has one called `icon`, which takes a built-in icon or an emoji. To show a field only for some choices of another, use `when: { field, is: ['…'] }`. The page leaves out anything in a widget type's description after `For agents:`.
 
 A widget is as tall as its content unless someone chooses a height. Set `fills: true` on a type that takes up whatever height it is given, such as a chart. Set `style` if the type looks best without a box, or in a coloured one. A component can ask to be left out of the page, for example when a filter leaves it empty, by rendering an element with `data-hides-widget`. It still shows while the dashboard is being edited. The dashboard shows the title and icon. To draw them in the component instead, for example to add a count, list the type in `ownTitle` and use `Heading` from `src/app/icons.tsx`. For a figure, use `Stat` from `src/app/stat.tsx`. Icons come from Lucide, and `src/shared/icons.ts` lists those that a widget can have.
 
@@ -75,18 +75,21 @@ A `screen` has a name, a title and a component. It is linked beside the dashboar
 
 ## Search palette
 
-`results` says how to open each of the module's record types from search: a label, and a dialog that gets an `id`. Load the record with `LoadRecord` from `src/app/record.tsx`. Give an `address` instead if the record has a page of its own. Search leaves out types that are not listed. `quickAdd` adds something from the text typed in the palette. `scheduled` in `module.ts` runs every ten minutes with nobody signed in. If it changes what the page shows without an entry in the activity log, as reading a calendar does, `changeMarker` gives the page something that differs, so it knows to load again. `companion` on a record type names a table for what its history must not keep, such as a secret, and permanent deletion clears it. `linkTargets` lists what the text editor can link to, by title and address, such as `#/notes/<id>`. Its optional `create` adds one that does not exist yet.
+`results` says how to open each of the module's record types from search: a label, and a dialog that gets an `id`. Load the record with `LoadRecord` from `src/app/record.tsx`. Give an `address` instead if the record has a page of its own. Search leaves out types that are not listed. `quickAdd` adds something from the text typed in the palette. `scheduled` in `module.ts` runs every ten minutes with nobody signed in. If it changes what the page shows without an entry in the activity log, as reading a calendar does, `changeMarker` gives the page something that differs, so it knows to load again. `companions` on a record type names tables for what its history must not keep, such as a secret, and permanent deletion clears them. `linkTargets` lists what the text editor can link to, by title and address, such as `#/notes/<id>`. Its optional `create` adds one that does not exist yet.
 
 ## Abilities other modules can use
 
 Modules do not import each other. One that can do something useful to others exports it in `ui.tsx`, and the rest find it through `src/app/modules.ts`:
 
-| Name          | What it does                                                   | Provided by |
-| ------------- | -------------------------------------------------------------- | ----------- |
-| `addPicture`  | Stores a picture and gives its address                         | Pictures    |
-| `makeTask`    | Adds a task and gives its address                              | Tasks       |
-| `dayPage`     | The address of a page about one date, linked from the calendar | Notes       |
-| `exportFiles` | Turns the module's records into files for **Download my data** | Notes       |
+| Name             | What it does                                                   | Provided by |
+| ---------------- | -------------------------------------------------------------- | ----------- |
+| `addPicture`     | Stores a picture and gives its address                         | Pictures    |
+| `makeTask`       | Adds a task and gives its address                              | Tasks       |
+| `dayPage`        | The address of a page about one date, linked from the calendar | Notes       |
+| `exportFiles`    | Turns the module's records into files for **Download my data** | Notes       |
+| `useNamedValues` | Gives live values by name, for custom HTML                     | Live data   |
+
+`settings` adds a part to the Settings dialog, for what belongs to the whole deck, such as connections. For a chart, use `Chart` from `src/app/chart.tsx`.
 
 ## Migrations
 

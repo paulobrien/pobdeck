@@ -35,7 +35,7 @@ export const FEED: RecordType<FeedData> = {
   table: 'calendar_feeds',
   schema: feedData,
   title: ({ name }) => name,
-  companion: 'calendar_sources',
+  companions: ['calendar_sources'],
   ownerOnly: true,
   checkRestore: (db, back) => checkRoom(db, FEED, { ...ROOM, adding: back.length }),
 }

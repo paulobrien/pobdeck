@@ -42,8 +42,8 @@ export interface RecordType<Data extends object = object> {
   belongsTo?: { type: string; id: string; of(data: Data): string }
   /** True if each record has a file, saved with `attach`. Deleting it for good deletes the file. */
   hasFile?: boolean
-  /** A table with more about each record, by `record_id`, that history must not keep. */
-  companion?: string
+  /** Tables with more about each record, by `record_id`, that history must not keep. */
+  companions?: string[]
   /** True if they can be inside one another, by the id in `data.parent`. */
   nested?: boolean
   /** True if it only supports other records, so nobody would look for it in the trash. */

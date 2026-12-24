@@ -16,6 +16,7 @@ import {
   type LanguageSetting,
 } from '../shared/language.js'
 import { t } from './language.js'
+import { settingsSections } from './modules.js'
 
 const LATEST_START = 12
 const MAX_NAME = 40
@@ -165,6 +166,9 @@ export function SettingsDialog({
           </form>
           <Connect />
           <AgentEmail />
+          {settingsSections.map((Section, index) => (
+            <Section key={index} />
+          ))}
           <ExportData />
           <About />
         </>

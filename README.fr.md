@@ -21,6 +21,7 @@ Ce guide couvre l'essentiel : installer le deck, connecter un agent et le mettre
 - **Notes :** un éditeur mis en forme qui enregistre au fil de la frappe, avec étiquettes, liens, historique, notes du jour, modèles, import et export en Markdown.
 - **Calendrier :** vos événements à côté de ceux des calendriers que vous suivez, comme Google ou Outlook.
 - **Tâches :** une liste et un tableau, avec échéances, répétitions, étapes et catégories à choisir dès l’ajout.
+- **Données en direct :** des valeurs, des listes et des graphiques tirés d'autres services dotés d'une API, avec le choix de ce qui s'affiche et comment.
 - **Habitudes :** le suivi du jour, les séries et un an d'historique.
 - **Suivi :** ce que les agents suivent pour vous et ce qui a besoin de vous.
 - **Recherche :** retrouve tout ce que contient le deck, et permet d'y ajouter des éléments au clavier.

@@ -46,6 +46,46 @@ body{margin:0;background:var(--deck-surface);color:var(--deck-text);font:0.875re
 const NO_WEBRTC =
   '<script>delete window.RTCPeerConnection;delete window.webkitRTCPeerConnection;document.currentScript.remove()</script>'
 
+/**
+ * Gives the HTML its live values. Elements with `data-value` show one, and `deck.onData` gives a
+ * script all of them.
+ */
+const LIVE_VALUES = `<script>(()=>{
+let data = null
+const listeners = []
+const show = () => {
+  for (const element of document.querySelectorAll('[data-value]')) {
+    const name = element.dataset.value
+    if (!Object.hasOwn(data, name)) continue
+    const value = data[name]
+    const text = value === null ? '–' : typeof value === 'object' ? JSON.stringify(value) : String(value)
+    if (element.textContent !== text) element.textContent = text
+  }
+}
+const tell = (listener) => { try { listener(data) } catch (error) { console.error(error) } }
+window.deck = { onData(listener) { listeners.push(listener); if (data) tell(listener) } }
+addEventListener('message', (event) => {
+  if (event.source !== parent || typeof event.data?.deckData !== 'string') return
+  data = JSON.parse(event.data.deckData)
+  show()
+  listeners.forEach(tell)
+})
+addEventListener('DOMContentLoaded', () => { if (data) show(); parent.postMessage('deck-ready', '*') })
+document.currentScript.remove()
+})()</script>`
+
+/** Passes values from the page to the HTML, which cannot hear from it directly. */
+const RELAY = `<script>(()=>{
+const frame = document.querySelector('iframe')
+let last = null
+addEventListener('message', ({ source, data }) => {
+  if (source === parent && typeof data?.deckData === 'string') last = data
+  else if (source !== frame.contentWindow || data !== 'deck-ready') return
+  if (last) frame.contentWindow.postMessage(last, '*')
+})
+parent.postMessage('deck-ready', '*')
+})()</script>`
+
 const escapeAttribute = (text: string) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
 
 /** GET /frames/:id shows one custom HTML widget. The caller has already checked the sign-in. */
@@ -56,10 +96,10 @@ export async function handleFrame(request: Request, env: DeckEnv): Promise<Respo
   const widget = id ? await findWidget(env.DB, id) : null
   if (!widget) return errorResponse(404, 'not_found', 'No such widget.')
 
-  const html = `<!doctype html><meta charset="utf-8">${NO_WEBRTC}${themeStyle(url.searchParams)}${widget}`
+  const html = `<!doctype html><meta charset="utf-8">${NO_WEBRTC}${LIVE_VALUES}${themeStyle(url.searchParams)}${widget}`
   const page = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Custom HTML</title>
 <style>html,body{margin:0;height:100%}iframe{display:block;width:100%;height:100%;border:0}</style>
-<iframe title="Custom HTML" sandbox="allow-scripts" srcdoc="${escapeAttribute(html)}"></iframe></html>`
+<iframe title="Custom HTML" sandbox="allow-scripts" srcdoc="${escapeAttribute(html)}"></iframe>${RELAY}</html>`
   return new Response(page, {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',

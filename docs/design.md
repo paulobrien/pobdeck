@@ -2,7 +2,7 @@
 
 The decisions behind the code, what was tested, and what is still open. For what it is meant to do, see the [requirements](PRD.md). To add to it, see [Modules](modules.md).
 
-Last updated 22 December 2026. The build plans and trial reports that this replaces are in the Git history.
+Last updated 24 December 2026. The build plans and trial reports that this replaces are in the Git history.
 
 ## The whole deck
 
@@ -103,6 +103,18 @@ With our conversion, the differences were in form only and no words were lost. `
 - Feed addresses are in a table of their own, with nothing in the history. Only the page can add a feed. Agents can do everything else, except delete for good or email the owner's agent.
 - Merging the three dashboard tools into `dashboard_edit` made room for the two calendar tools, so there are still 39.
 
+## Live data
+
+- A connection is a record with its name, how often to look and the names of what it reads. Its address, sign-in and paths are in a table of their own, with nothing in the history. Undo brings a deleted connection back, but cannot bring back an earlier address or key.
+- Only the page can add or change one. An agent that could change where a key is sent could take the key, so this is a stated exception to the rule that agents can use every feature. Agents use the values through `live_read` and the widgets.
+- A saved key stays with the origin it was entered for. Changing the origin needs the sign-in again, and a redirect to another origin is refused. Some services repeat the request in the reply, so a key found in one is replaced before it is saved.
+- The Worker keeps the whole last reply, and the page or agent takes the part it wants. So one request serves every widget, and the value picker shows the real reply.
+- Whoever first changes the row for a reading asks the service, and anyone else gets the last reply. This stops several open pages from asking at once.
+- Replies are read when something shows them, not on the schedule, because the free plan allows 10 ms of processing for each run. The exception is recorded values: up to 5 readings a run, taken in turn. A deck that records more has points further apart.
+- Paths are our own small format, not JSONPath, which has several versions and filters that run expressions. The picker writes them, and prefers an item's id to its place in a list, because order often changes.
+- Custom HTML gets only the values named in its settings, passed in as messages through the outer frame. Its network access is unchanged: none.
+- Merging the two board tools into `task_board_edit` made room for `live_read`, so there are still 39.
+
 ## Email to an agent
 
 - An agent with its own address acts on email from addresses its owner has approved. So whoever can send from the deck can pass as the owner, and `agent_email_send` and `agent_email_update` are for the page only. Agents cannot undo a change to the addresses either.
@@ -162,6 +174,7 @@ In December 2026 the button deployed the deck on a new Cloudflare account, and t
 - **Load time:** on a live deck, 0.55 to 0.7 seconds for the page and its first dashboard, and 2.05 the first time after a deployment. Measured before the Notes changes.
 - **Accessibility:** axe found no WCAG 2.2 AA problems it can detect, in light and dark, on a computer and a phone width. Nobody has tried it with a screen reader.
 - **Security:** a review of the fifth release found no serious problems. The README says what an agent's sign-in can reach. A second review, of the whole deck in December 2026, found no way past the sign-in, no way to run code or reach private addresses, and no secret in a log or an answer.
+- **Live data:** in December 2026 it read Open-Meteo, GitHub and the US earthquake service, and signed in to a public test service with a token, a password, a key in the address and a key in a header. Home Assistant was only tried with made-up replies in the tests.
 - **Free plan:** tests count the database queries of the largest changes, such as deleting 50 tasks for good, and fail above 50.
 
 All browser tests were in Chromium.
@@ -171,6 +184,7 @@ All browser tests were in Chromium.
 - Set up a deck with an agent, using the prompt in the README. It has been read through by one agent, but not used.
 - Have a dot make a change. Record its name in the log, which callback address it used, and that it stays connected after its token is renewed.
 - Send an email from a live deck to an agent, and see it acted on.
+- Connect a real Home Assistant, and see how long a chart of recorded values takes on the free plan.
 - Try Safari, Firefox, a screen reader, and typing on a real phone keyboard.
 - Check one work and one home calendar against their sources for a month, including repeats and a clock change.
 - Update a live deck to a release that changes the database.

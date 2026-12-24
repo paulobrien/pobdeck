@@ -12,8 +12,9 @@ import { nameOfIcon } from './page-icon.js'
 import { initialValue, SettingsFields } from './settings-form.js'
 
 const titleOf = ({ title }: WidgetType) => translateSetting(title)
-/** Agents are also told how to write Markdown, which the editor makes needless here. */
-const describe = ({ description }: WidgetType) => translate(description.split(' In Markdown:')[0]!)
+/** Agents are also told how to write Markdown and use tools, which the form makes needless here. */
+const describe = ({ description }: WidgetType) =>
+  translate(description.split(/ (?:In Markdown|For agents):/)[0]!)
 const useWidgetTypes = () => useCommand<{ types: WidgetType[] }>('widget_types')
 
 export function AddWidgetDialog({

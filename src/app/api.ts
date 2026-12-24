@@ -65,6 +65,8 @@ export interface FieldSchema {
   optionsFrom?: { command: string; list: string }
   /** `markdown`, or a module's own input for this value, by its name in `editors`. */
   editor?: string
+  /** Shown only while another setting beside it is one of these. */
+  when?: { field: string; is: string[] }
   format?: string
   minLength?: number
   maxLength?: number

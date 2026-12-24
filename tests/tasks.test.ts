@@ -219,16 +219,24 @@ describe('completing', () => {
 
 describe('columns and categories', () => {
   it('are added, renamed, coloured and moved', async () => {
-    await ok('task_column_edit', { action: 'add', name: 'Waiting' })
+    await ok('task_board_edit', { kind: 'column', action: 'add', name: 'Waiting' })
     const names = async () => (await list()).columns.map(({ name }) => name)
     expect(await names()).toEqual(['To do', 'Doing', 'Waiting', 'Done'])
     const waiting = (await list()).columns[2]!
-    const place = { action: 'update', id: waiting.id, version: 1, name: 'Blocked', position: 0 }
-    const moved = await ok<{ activityId: string }>('task_column_edit', place)
+    const place = {
+      kind: 'column',
+      action: 'update',
+      id: waiting.id,
+      version: 1,
+      name: 'Blocked',
+      position: 0,
+    }
+    const moved = await ok<{ activityId: string }>('task_board_edit', place)
     expect(await names()).toEqual(['Blocked', 'To do', 'Doing', 'Done'])
     await ok('undo', { activityId: moved.activityId })
     expect(await names()).toEqual(['To do', 'Doing', 'Waiting', 'Done'])
-    await ok('task_column_edit', {
+    await ok('task_board_edit', {
+      kind: 'column',
       action: 'update',
       id: waiting.id,
       version: 3,
@@ -236,17 +244,19 @@ describe('columns and categories', () => {
       position: 0,
     })
     await refused(
-      'task_column_edit',
-      { action: 'update', id: waiting.id, version: 4, position: 0 },
+      'task_board_edit',
+      { kind: 'column', action: 'update', id: waiting.id, version: 4, position: 0 },
       409,
       /already/,
     )
 
-    const { category } = await ok<{ category: Named }>('task_category_edit', {
+    const { category } = await ok<{ category: Named }>('task_board_edit', {
+      kind: 'category',
       action: 'add',
       name: 'Home',
     })
-    await ok('task_category_edit', {
+    await ok('task_board_edit', {
+      kind: 'category',
       action: 'update',
       id: category.id,
       version: 1,
@@ -256,17 +266,19 @@ describe('columns and categories', () => {
   })
 
   it('keep their tasks when deleted, and get them back when restored', async () => {
-    const { category } = await ok<{ category: Named }>('task_category_edit', {
+    const { category } = await ok<{ category: Named }>('task_board_edit', {
+      kind: 'category',
       action: 'add',
       name: 'Home',
     })
     await add({ title: 'One', column: 'doing', category: category.id })
-    const column = await ok<{ activityId: string }>('task_column_edit', {
+    const column = await ok<{ activityId: string }>('task_board_edit', {
+      kind: 'column',
       action: 'delete',
       id: 'doing',
       version: 1,
     })
-    await ok('task_category_edit', { action: 'delete', id: category.id, version: 1 })
+    await ok('task_board_edit', { kind: 'category', action: 'delete', id: category.id, version: 1 })
     expect((await list()).tasks[0]).toMatchObject({ column: 'todo', category: null })
     await ok('undo', { activityId: column.activityId })
     expect((await list()).tasks[0]).toMatchObject({ column: 'doing' })
@@ -275,15 +287,15 @@ describe('columns and categories', () => {
 
   it('always leave somewhere for open and done tasks', async () => {
     await refused(
-      'task_column_edit',
-      { action: 'delete', id: 'done', version: 1 },
+      'task_board_edit',
+      { kind: 'column', action: 'delete', id: 'done', version: 1 },
       409,
       /done column/,
     )
-    await ok('task_column_edit', { action: 'delete', id: 'doing', version: 1 })
+    await ok('task_board_edit', { kind: 'column', action: 'delete', id: 'doing', version: 1 })
     await refused(
-      'task_column_edit',
-      { action: 'delete', id: 'todo', version: 1 },
+      'task_board_edit',
+      { kind: 'column', action: 'delete', id: 'todo', version: 1 },
       409,
       /at least one/,
     )

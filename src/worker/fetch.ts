@@ -43,13 +43,15 @@ export async function fetchPublic(
     accept,
     maxBytes,
     headers = {},
+    secret = false,
   }: {
     /** What to say if it cannot be read. Written out, so that the page can translate them. */
     says: Problems
     accept: string
     maxBytes: number
-
     headers?: Record<string, string>
+    /** True if the request has a key in it, so it must not follow a redirect to another site. */
+    secret?: boolean
   },
 ): Promise<{ bytes: Uint8Array | null; headers: Headers }> {
   const signal = AbortSignal.timeout(TIMEOUT_MS)
@@ -65,7 +67,13 @@ export async function fetchPublic(
       const next = response.headers.get('Location')
       if (response.status >= 300 && response.status < 400 && next) {
         await response.body?.cancel()
-        url = checkAddress(new URL(next, url))
+        const to = checkAddress(new URL(next, url))
+        if (secret && to.origin !== url.origin) {
+          throw refuse(
+            'The site sent the deck to another one, so it stopped, to keep your key safe.',
+          )
+        }
+        url = to
         continue
       }
       if (!response.ok || !response.body) {

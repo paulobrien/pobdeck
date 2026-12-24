@@ -27,19 +27,27 @@ export function initialValue(schema: FieldSchema): unknown {
 export function SettingsFields({
   schema,
   values,
+  around = {},
   onChange,
 }: {
   schema: FieldSchema
   values: Values
+  /** For an item in a list, the settings around the list. */
+  around?: Values
   onChange: (values: Values) => void
 }) {
-  return Object.entries(schema.properties ?? {}).map(([name, field]) => (
+  const fields = schema.properties ?? {}
+  const shown = ({ when }: FieldSchema) =>
+    !when || when.is.includes(String(values[when.field] ?? initialValue(fields[when.field] ?? {})))
+  const visible = Object.entries(fields).filter(([, field]) => shown(field))
+  return visible.map(([name, field]) => (
     <Field
       key={name}
       schema={field}
       label={translateSetting(field.title ?? name)}
       required={field.default === undefined}
       value={values[name] ?? initialValue(field)}
+      values={{ ...around, ...values }}
       onChange={(value) => onChange({ ...values, [name]: value })}
     />
   ))
@@ -50,11 +58,13 @@ interface FieldProps {
   label: string
   required: boolean
   value: unknown
+  /** The settings beside it. */
+  values: Values
   onChange: (value: unknown) => void
 }
 
 function Field(props: FieldProps) {
-  const { schema, label, required, value, onChange } = props
+  const { schema, label, required, value, values, onChange } = props
   const id = useId()
   if (schema.type === 'array') return <ArrayField {...props} />
   if (schema.type === 'boolean') {
@@ -96,7 +106,13 @@ function Field(props: FieldProps) {
           describedBy={common['aria-describedby']}
         />
       ) : Editor ? (
-        <Editor id={id} value={String(value)} onChange={onChange} required={required} />
+        <Editor
+          id={id}
+          value={String(value)}
+          onChange={onChange}
+          required={required}
+          values={values}
+        />
       ) : schema.optionsFrom ? (
         <OptionsField
           {...common}
@@ -195,17 +211,19 @@ function OptionsField({
   )
 }
 
-function ArrayField({ schema, label, value, onChange }: FieldProps) {
+function ArrayField({ schema, label, value, values, onChange }: FieldProps) {
   const items = value as Values[]
   const itemSchema = schema.items ?? {}
   return (
     <fieldset className="grid gap-3">
       <legend className="pds-label mb-2">{label}</legend>
+      {schema.description && <p className="pds-hint">{translate(schema.description)}</p>}
       {items.map((item, index) => (
         <div key={index} className="deck-panel grid gap-3">
           <SettingsFields
             schema={itemSchema}
             values={item}
+            around={values}
             onChange={(changed) => onChange(items.with(index, changed))}
           />
           <button

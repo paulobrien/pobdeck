@@ -155,12 +155,13 @@ describe('undo and restore', () => {
     const added = await ok<{ activityId: string }>('dashboard_edit', { action: 'add', name: 'B' })
     await ok('dashboard_edit', { action: 'delete', id: 'home', version: 1 })
     await refused('undo', { activityId: added.activityId }, 409, /./)
-    const column = await ok<{ activityId: string }>('task_column_edit', {
+    const column = await ok<{ activityId: string }>('task_board_edit', {
+      kind: 'column',
       action: 'add',
       name: 'New',
     })
     for (const id of ['todo', 'doing']) {
-      await ok('task_column_edit', { action: 'delete', id, version: 1 })
+      await ok('task_board_edit', { kind: 'column', action: 'delete', id, version: 1 })
     }
     await refused('undo', { activityId: column.activityId }, 409, /./)
     await ok('tasks_add', { tasks: [{ title: 'Still somewhere to go' }] })

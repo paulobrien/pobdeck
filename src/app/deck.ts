@@ -74,6 +74,10 @@ export interface ModuleUi {
   widgets?: Record<string, ComponentType<{ widget: Widget<any> }>>
   /** Widget types that draw their own title, or none. */
   ownTitle?: string[]
+  /** A part of the Settings dialog. */
+  settings?: ComponentType
+  /** Shows values from other services by the names given to them, for custom HTML. */
+  useNamedValues?: (wanted: NamedValue[]) => Record<string, unknown>
   /** A page of its own at `#/name`, linked beside the dashboards. */
   screen?: ModuleScreen
   /** How the search palette opens each of its record types, by name. */
@@ -92,6 +96,13 @@ export interface ModuleUi {
   dayPage?: { label: Message; address: (date: string) => string }
   /** Files for the download of everything, in a form that other apps can use. */
   exportFiles?: ExportFiles
+}
+
+/** A value in what another service says: which reading, and where in its reply. */
+export interface NamedValue {
+  name: string
+  reading: string
+  value: string
 }
 
 export interface ExportedRecord {
@@ -118,6 +129,8 @@ export type SettingEditor = ComponentType<{
   value: string
   onChange: (value: string) => void
   required: boolean
+  /** In a settings form, the settings beside it and those around the list it is in. */
+  values?: Record<string, unknown>
 }>
 
 export interface ResultType {

@@ -91,8 +91,8 @@ function wordsOf(setting: Setting): string[] {
   const { title, description, editor, labels, properties, items } = setting
   return [
     title,
-    // The page leaves out how to write Markdown, and the list of icons.
-    editor === 'icon' ? undefined : description?.split(' In Markdown:')[0],
+    // The page leaves out what only agents need, and the list of icons.
+    editor === 'icon' ? undefined : description?.split(/ (?:In Markdown|For agents):/)[0],
     ...Object.values(labels ?? {}),
     ...Object.values(properties ?? {}).flatMap(wordsOf),
     ...(items ? wordsOf(items) : []),

@@ -1711,7 +1711,7 @@
   .deck-bar {
     position: absolute;
     inset-block: 0;
-    background: var(--pds-primary);
+    background: var(--deck-colour, var(--pds-primary));
     border-radius: 0 var(--pds-radius-xs) var(--pds-radius-xs) 0;
   }
   .deck-bar[data-negative] {
@@ -1739,13 +1739,13 @@
   }
   .deck-chart-line {
     fill: none;
-    stroke: var(--pds-primary);
+    stroke: var(--deck-colour, var(--pds-primary));
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .deck-chart-dot {
-    fill: var(--pds-primary);
+    fill: var(--deck-colour, var(--pds-primary));
     stroke: var(--pds-surface);
     stroke-width: 2;
   }
@@ -1762,6 +1762,124 @@
     color: var(--pds-foreground);
   }
   .deck-chart:focus-visible {
+    outline: 2px solid var(--pds-ring);
+  }
+
+  /* Live values. */
+  .deck-coloured {
+    color: var(--deck-colour);
+  }
+  .deck-metric-large {
+    font-size: 2em;
+    line-height: 1.1;
+  }
+  .deck-gauge {
+    display: block;
+    height: var(--pds-space-2);
+    overflow: hidden;
+    background: var(--pds-muted);
+    border-radius: var(--pds-radius-pill);
+  }
+  .deck-gauge > span {
+    display: block;
+    height: 100%;
+    background: var(--deck-colour, var(--pds-primary));
+    border-radius: inherit;
+  }
+  .deck-live-rows > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pds-space-1) var(--pds-space-3);
+    padding-block: var(--pds-space-2);
+  }
+  .deck-live-rows > div:first-child {
+    padding-top: 0;
+  }
+  .deck-live-rows > div:last-child {
+    padding-bottom: 0;
+  }
+  .deck-live-rows > div + div {
+    border-top: 1px solid var(--pds-border);
+  }
+  :is(.deck-live-rows, .deck-live-tiles) dt {
+    display: flex;
+    align-items: center;
+    gap: var(--pds-space-2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :is(.deck-live-rows, .deck-live-tiles) dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .deck-live-rows dd {
+    font-weight: 600;
+  }
+  .deck-live-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--pds-space-16) * 2), 1fr));
+    gap: var(--pds-space-3);
+  }
+  .deck-live-tile {
+    display: grid;
+    align-content: space-between;
+    gap: var(--pds-space-2);
+    padding: var(--pds-space-3);
+    border-radius: var(--pds-radius-tile);
+  }
+  .deck-live-tile:not([class*='pds-tone-']) {
+    background: var(--pds-panel);
+  }
+  .deck-live-tile dt {
+    font: var(--pds-type-caption);
+  }
+  .deck-live-tile dd {
+    font: var(--pds-type-card);
+  }
+  .deck-live-link {
+    text-decoration: underline;
+    text-underline-offset: var(--pds-space-1);
+  }
+  /* What a service said, to choose a value from. */
+  .deck-json-box {
+    max-height: 20rem;
+    padding: var(--pds-space-3);
+    overflow: auto;
+    background: var(--pds-surface);
+    border: 1px solid var(--pds-border);
+    border-radius: var(--pds-radius-tile);
+  }
+  .deck-json {
+    display: grid;
+    gap: var(--pds-space-1);
+    padding-block: var(--pds-space-1);
+    overflow-wrap: anywhere;
+  }
+  .deck-json .deck-json {
+    margin-inline-start: var(--pds-space-1);
+    padding-inline-start: var(--pds-space-3);
+    border-inline-start: 1px solid var(--pds-border);
+  }
+  .deck-json summary {
+    cursor: pointer;
+  }
+  .deck-json-value {
+    padding-inline: var(--pds-space-1);
+    color: var(--pds-primary);
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: var(--pds-space-1);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .deck-json-value[aria-pressed='true'] {
+    background: var(--pds-selected);
+    border-radius: var(--pds-radius-xs);
+  }
+  :is(.deck-json summary, .deck-json-value, .deck-live-link):focus-visible {
     outline: 2px solid var(--pds-ring);
   }
 

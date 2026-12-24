@@ -172,10 +172,41 @@ export default defineModule({
       type: 'html',
       title: 'Custom HTML',
       description:
-        'Your own HTML, CSS and JavaScript, for anything the other widgets cannot show. It runs in a sandbox with no network, storage, links, forms or access to the deck, so put everything inline, including data and images as data: addresses. It fills the widget and scrolls if it is taller. Match the deck’s theme with the CSS variables --deck-text, --deck-secondary-text, --deck-surface, --deck-panel, --deck-primary, --deck-primary-text and --deck-border.',
+        'Your own HTML, CSS and JavaScript, for anything the other widgets cannot show. It runs in a sandbox with no network, storage, links, forms or access to the deck, so put everything inline, including data and images as data: addresses. It fills the widget and scrolls if it is taller. Match the deck’s theme with the CSS variables --deck-text, --deck-secondary-text, --deck-surface, --deck-panel, --deck-primary, --deck-primary-text and --deck-border.' +
+        ' For agents: to show live data, name values from live_read in the values setting. Any element with data-value="name" then shows that value, and deck.onData((data) => { … }) runs with all of them by name, now and whenever they change.',
       size: { w: 6, h: 5 },
       fills: true,
-      settings: z.strictObject({ html: text('HTML', 20_000).min(1) }),
+      settings: z.strictObject({
+        html: text('HTML', 20_000).min(1),
+        values: z
+          .array(
+            z.strictObject({
+              name: z
+                .string()
+                .trim()
+                .regex(/^[A-Za-z_][\w-]{0,49}$/, 'Use letters, numbers and _ in the name.')
+                .meta({ title: 'Name in the HTML' }),
+              reading: z
+                .string()
+                .min(1)
+                .max(100)
+                .meta({
+                  title: 'Read from',
+                  optionsFrom: { command: 'live_sources', list: 'readings' },
+                }),
+              value: z
+                .string()
+                .trim()
+                .max(500)
+                .default('')
+                .describe('Empty for the whole reply.')
+                .meta({ title: 'Value', editor: 'live_any' }),
+            }),
+          )
+          .max(20)
+          .default([])
+          .meta({ title: 'Live values' }),
+      }),
       label: () => 'Custom HTML',
     },
     {

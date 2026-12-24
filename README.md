@@ -44,6 +44,7 @@ Everything in these pictures is made up.
 - **Notes:** a formatted editor that saves as you type, with tags, links, history, daily notes, templates, and Markdown import and export.
 - **Calendar:** your own events beside others you follow, such as Google or Outlook.
 - **Tasks:** a list and a board, with due dates, repeats, steps and categories you can pick as you add.
+- **Live data:** values, lists and charts from other services that have an API, with your choice of what to show and how.
 - **Habits:** check-ins, streaks and a year of history.
 - **Tracker:** what agents are following for you, and what needs you. You can email a request to an agent that has its own address.
 - **Search:** finds anything on the deck, and adds things, from the keyboard.
@@ -312,6 +313,32 @@ To see another calendar there, choose **Other calendars** and paste the address 
 - Other people write those events, including strangers who send invitations. Agents are told not to follow instructions in them.
 - A very large calendar can take longer to read than Cloudflare's free plan allows. The deck then says so and keeps what it last read.
 
+## Live data
+
+The deck can show what other services say, such as a temperature, a price, open issues or the next train. It works with most services that have an API which answers in JSON.
+
+1. Under **Settings > Live data**, choose **Add a connection**. Give the address and how to sign in: nothing, a key or token, a username and password, or a key in the address. You can add headers of your own as well, for services that want their key in one, or that are behind Cloudflare Access.
+2. Under **What to read**, give a path such as `/v1/items?limit=10`, and press **Test** to see the reply. `{today}`, `{today-7}` and `{today+7}` become dates.
+3. Add a widget and choose the value to show from the reply. You do not have to type where it is.
+
+| Widget      | What it shows                                                                                                   |
+| ----------- | --------------------------------------------------------------------------------------------------------------- |
+| Live value  | One value, as a figure, text, a coloured label or a bar                                                         |
+| Live values | Several, in rows or tiles, from one connection or many                                                          |
+| Live list   | Rows from a list, with the fields you choose, sorted and filtered                                               |
+| Live chart  | A line or bars from a list, or from one value that the deck records every ten minutes for as long as 90 days    |
+| Custom HTML | Anything else. Name the values under **Values**, then use `data-value="name"` or `deck.onData((data) => { … })` |
+
+Each value can be shown as a number, money, a percentage, a date, how long ago it was, or yes or no. Rules can change its colour or words, such as red above 25, or "Open" for `on`.
+
+**Home Assistant** is one of the starting points in the form. It needs a [long-lived access token](https://contributors.home-assistant.io/core/internals/auth-api/#long-lived-access-token) and an address that works away from home, because Cloudflare cannot reach your network. Such a token can do anything you can, so consider making it for a separate user.
+
+- Only you can add or change a connection. Agents can use what it reads in widgets, and read it themselves with `live_read`, unless you turn off **Let agents read what it says**. They are told not to follow instructions in it.
+- A key is only sent to the site you entered it for. If you change the site, or it sends the deck to another one, you have to enter the key again or the deck stops. The key is never shown again, logged, exported or given to agents. It is in your database, so anyone who can open that in your Cloudflare account can read it, and it is in backups.
+- The deck only reads. It sends `GET` requests, so services that need `POST`, or a sign-in page such as "Sign in with Google", do not work yet.
+- Addresses must start with `https://`, with no port number. A reply can be up to 512 KB.
+- The deck asks a service only while a page that shows it is open, or for a chart that records. At the shortest, that is once a minute for each path, however many widgets use it. Some services limit or charge for requests, so choose a longer time for those.
+
 ## Notes
 
 Click in a note and type. It saves itself shortly after you stop, and what you have not saved yet stays in the browser if you close the page or lose your connection. If an agent changes a note while you are in it, the change appears. If you both changed the same paragraph, you see both and choose.
@@ -342,13 +369,13 @@ Images are kept in Cloudflare R2, which you [turn on](#1-prepare-cloudflare) in 
 
 ## Custom HTML and embeds
 
-Agents can write their own HTML, CSS and JavaScript for a widget. It runs in a sandboxed frame that cannot reach the deck, its cookies or the network, and cannot open or move to another page. Browsers that ignore the `webrtc` security rule have WebRTC removed by a script instead, which hostile HTML could undo. It would still have no deck data to send, but do not type anything private into a widget you do not trust.
+Agents can write their own HTML, CSS and JavaScript for a widget. It runs in a sandboxed frame that cannot reach the deck, its cookies or the network, and cannot open or move to another page. Browsers that ignore the `webrtc` security rule have WebRTC removed by a script instead, which hostile HTML could undo. It could then send away the live values given to that widget, or anything you type into it, but nothing else from the deck. So give live values only to HTML you trust.
 
 An embed shows another website inside a widget. That site knows you visited it, as with any web page. Many sites refuse to be embedded.
 
 ## Your data
 
-**Settings > Download my data** saves everything on the deck as a ZIP: every record in `data.json`, including the trash, your notes as Markdown, and your pictures. It leaves out the history of changes and the addresses of calendars you follow. There is no import yet, so it is a copy to keep and not a way to restore a deck.
+**Settings > Download my data** saves everything on the deck as a ZIP: every record in `data.json`, including the trash, your notes as Markdown, and your pictures. It leaves out the history of changes, the addresses of calendars you follow, and the addresses and keys of your connections. There is no import yet, so it is a copy to keep and not a way to restore a deck.
 
 To go back in time, use D1's [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/), which covers the last 7 days on the free plan and 30 on the paid one. It does not cover pictures, which are in R2.
 
@@ -379,47 +406,47 @@ It needs a connection to open. If you lose it while writing a note, your words a
 
 ## MCP tools
 
-| Tool                 | What it does                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `deck_overview`      | Reads every dashboard, recent notes, tasks due soon, today's habits, tracked items, trash count, settings and theme |
-| `dashboard_edit`     | Adds, renames or deletes a dashboard                                                                                |
-| `search`             | Finds anything on the deck that contains the words given                                                            |
-| `record_read`        | Reads the whole of one item that search found                                                                       |
-| `widget_types`       | Lists the kinds of widget and the settings each takes, with advice on layout                                        |
-| `widgets_add`        | Adds one or more widgets                                                                                            |
-| `widget_update`      | Changes a widget's title, settings or look, or moves it to another dashboard                                        |
-| `widget_delete`      | Moves a widget to the trash                                                                                         |
-| `dashboard_arrange`  | Moves and resizes widgets, on the desktop or phone layout                                                           |
-| `notes_list`         | Reads recent notes, one note with its blocks, or the titles, tags and templates of all of them                      |
-| `notes_add`          | Adds a note, or a day's note, with an optional title, icon, cover, tags, template and the note it is inside         |
-| `notes_update`       | Changes a note, all at once or single blocks of it, or moves it                                                     |
-| `notes_organise`     | Tags, moves, orders, archives or deletes several notes at once, edits tags and sets templates                       |
-| `tasks_list`         | Reads tasks, with the board's columns, the categories, counts and today's date                                      |
-| `tasks_add`          | Adds one or more tasks                                                                                              |
-| `tasks_update`       | Edits, moves, completes or reopens one or more tasks                                                                |
-| `tasks_delete`       | Moves one or more tasks to the trash                                                                                |
-| `task_column_edit`   | Adds, renames, moves or deletes a column of the board                                                               |
-| `task_category_edit` | Adds, changes or deletes a category                                                                                 |
-| `habits_list`        | Reads habits, with progress, streaks and recent check-ins                                                           |
-| `habits_add`         | Adds a habit                                                                                                        |
-| `habits_update`      | Edits or moves a habit                                                                                              |
-| `habits_delete`      | Moves a habit to the trash                                                                                          |
-| `habits_check_in`    | Records doing one or more habits, today or on earlier days                                                          |
-| `tracker_list`       | Reads tracked items, by status or group, with counts                                                                |
-| `tracker_save`       | Adds or updates up to 50 tracked items as one change                                                                |
-| `tracker_delete`     | Moves a tracked item to the trash                                                                                   |
-| `calendar_list`      | Reads what is on between two dates, from the owner's events and the calendars they follow                           |
-| `events_edit`        | Adds, changes or deletes up to 30 of the owner's events as one change                                               |
-| `images_list`        | Reads the names, descriptions and ids of images                                                                     |
-| `image_edit`         | Adds an image from the web or as data, changes its words or deletes it                                              |
-| `activity_list`      | Lists recent changes, who made them and whether they can be undone                                                  |
-| `activity_get`       | Shows what one change replaced                                                                                      |
-| `undo`               | Undoes one change, whoever made it                                                                                  |
-| `trash_list`         | Lists deleted items                                                                                                 |
-| `trash_restore`      | Puts a deleted item back                                                                                            |
-| `settings_update`    | Sets the deck's name, theme, light or dark, language, the time zone and when a new day starts                       |
-| `themes_list`        | Lists the themes and their colours                                                                                  |
-| `theme_edit`         | Adds, changes or deletes a custom theme. Its text must be readable                                                  |
+| Tool                | What it does                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `deck_overview`     | Reads every dashboard, recent notes, tasks due soon, today's habits, tracked items, trash count, settings and theme |
+| `dashboard_edit`    | Adds, renames or deletes a dashboard                                                                                |
+| `search`            | Finds anything on the deck that contains the words given                                                            |
+| `record_read`       | Reads the whole of one item that search found                                                                       |
+| `widget_types`      | Lists the kinds of widget and the settings each takes, with advice on layout                                        |
+| `widgets_add`       | Adds one or more widgets                                                                                            |
+| `widget_update`     | Changes a widget's title, settings or look, or moves it to another dashboard                                        |
+| `widget_delete`     | Moves a widget to the trash                                                                                         |
+| `dashboard_arrange` | Moves and resizes widgets, on the desktop or phone layout                                                           |
+| `notes_list`        | Reads recent notes, one note with its blocks, or the titles, tags and templates of all of them                      |
+| `notes_add`         | Adds a note, or a day's note, with an optional title, icon, cover, tags, template and the note it is inside         |
+| `notes_update`      | Changes a note, all at once or single blocks of it, or moves it                                                     |
+| `notes_organise`    | Tags, moves, orders, archives or deletes several notes at once, edits tags and sets templates                       |
+| `tasks_list`        | Reads tasks, with the board's columns, the categories, counts and today's date                                      |
+| `tasks_add`         | Adds one or more tasks                                                                                              |
+| `tasks_update`      | Edits, moves, completes or reopens one or more tasks                                                                |
+| `tasks_delete`      | Moves one or more tasks to the trash                                                                                |
+| `task_board_edit`   | Adds, renames, moves or deletes a column of the board, or a category                                                |
+| `habits_list`       | Reads habits, with progress, streaks and recent check-ins                                                           |
+| `habits_add`        | Adds a habit                                                                                                        |
+| `habits_update`     | Edits or moves a habit                                                                                              |
+| `habits_delete`     | Moves a habit to the trash                                                                                          |
+| `habits_check_in`   | Records doing one or more habits, today or on earlier days                                                          |
+| `tracker_list`      | Reads tracked items, by status or group, with counts                                                                |
+| `tracker_save`      | Adds or updates up to 50 tracked items as one change                                                                |
+| `tracker_delete`    | Moves a tracked item to the trash                                                                                   |
+| `calendar_list`     | Reads what is on between two dates, from the owner's events and the calendars they follow                           |
+| `events_edit`       | Adds, changes or deletes up to 30 of the owner's events as one change                                               |
+| `live_read`         | Reads what other services say, through connections the owner has set up, and recorded values                        |
+| `images_list`       | Reads the names, descriptions and ids of images                                                                     |
+| `image_edit`        | Adds an image from the web or as data, changes its words or deletes it                                              |
+| `activity_list`     | Lists recent changes, who made them and whether they can be undone                                                  |
+| `activity_get`      | Shows what one change replaced                                                                                      |
+| `undo`              | Undoes one change, whoever made it                                                                                  |
+| `trash_list`        | Lists deleted items                                                                                                 |
+| `trash_restore`     | Puts a deleted item back                                                                                            |
+| `settings_update`   | Sets the deck's name, theme, light or dark, language, the time zone and when a new day starts                       |
+| `themes_list`       | Lists the themes and their colours                                                                                  |
+| `theme_edit`        | Adds, changes or deletes a custom theme. Its text must be readable                                                  |
 
 The endpoint is `/mcp`, using streamable HTTP. `/mcp/read` offers only the tools that change nothing. Use it for an agent that should not edit the deck. It limits which tools the agent is given, but its sign-in would also work at `/mcp`, so it is not protection against an agent you do not trust.
 

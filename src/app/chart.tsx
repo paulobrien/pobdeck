@@ -1,12 +1,12 @@
-import { locale, plural, t } from '../../app/language.js'
+import { locale, plural, t } from './language.js'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import type { Widget } from '../../app/api.js'
 
-interface Point {
+export interface Point {
   label: string
   value: number
+  /** When it was. If every point has one, they are spaced by time. */
+  at?: number
 }
-type ChartSettings = { kind: 'bar' | 'line'; unit: string; points: Point[] }
 
 const AXIS_LABEL_WIDTH = 7
 const PADDING = { top: 12, right: 12, bottom: 24 }
@@ -19,11 +19,21 @@ const formatTick = (value: number) =>
     Math.abs(value) >= 10_000 ? { notation: 'compact' } : { maximumFractionDigits: 10 },
   )
 
-export function ChartWidget({ widget }: { widget: Widget<ChartSettings> }) {
-  const { kind, unit, points } = widget.settings
+export function Chart({
+  kind,
+  unit,
+  points,
+  reach = [],
+}: {
+  kind: 'bar' | 'line'
+  unit: string
+  points: Point[]
+  /** Numbers that the scale of a line must include. */
+  reach?: number[]
+}) {
   if (points.length === 0) return <p className="pds-hint">{t('This chart has no points yet.')}</p>
   return kind === 'line' ? (
-    <LineChart points={points} unit={unit} />
+    <LineChart points={points} unit={unit} reach={reach} />
   ) : (
     <BarChart points={points} unit={unit} />
   )
@@ -72,7 +82,7 @@ function ticksFor(values: number[]): number[] {
   )
 }
 
-function LineChart({ points, unit }: { points: Point[]; unit: string }) {
+function LineChart({ points, unit, reach }: { points: Point[]; unit: string; reach: number[] }) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [active, setActive] = useState<number | null>(null)
@@ -86,15 +96,20 @@ function LineChart({ points, unit }: { points: Point[]; unit: string }) {
     return () => observer.disconnect()
   }, [])
 
-  const ticks = ticksFor(points.map(({ value }) => value))
+  const ticks = ticksFor([...points.map(({ value }) => value), ...reach])
   const low = ticks[0]!
   const high = ticks.at(-1)!
   const left = Math.max(...ticks.map((tick) => formatTick(tick).length)) * AXIS_LABEL_WIDTH + 12
   const right = size.width - PADDING.right
   const bottom = size.height - PADDING.bottom
   const last = points.length - 1
+  const from = points[0]!.at ?? 0
+  const span = (points[last]!.at ?? 0) - from
+  const timed = span > 0 && points.every(({ at }) => at !== undefined)
+  /** How far along each point is, from 0 to 1. */
+  const along = (index: number) => (timed ? (points[index]!.at! - from) / span : index / last)
   const x = (index: number) =>
-    last === 0 ? (left + right) / 2 : left + (index / last) * (right - left)
+    last === 0 ? (left + right) / 2 : left + along(index) * (right - left)
   const y = (value: number) => bottom - ((value - low) / (high - low)) * (bottom - PADDING.top)
   // The chart can lose points while one is chosen.
   const shown = active === null ? null : Math.min(active, last)
@@ -102,8 +117,11 @@ function LineChart({ points, unit }: { points: Point[]; unit: string }) {
 
   function point(event: PointerEvent) {
     const across = event.clientX - box.current!.getBoundingClientRect().left
-    const index = Math.round(((across - left) / (right - left)) * last)
-    setActive(Math.max(0, Math.min(last, index || 0)))
+    let nearest = 0
+    for (let index = 1; index <= last; index++) {
+      if (Math.abs(x(index) - across) < Math.abs(x(nearest) - across)) nearest = index
+    }
+    setActive(nearest)
   }
 
   function handleKey(event: KeyboardEvent) {
@@ -166,7 +184,7 @@ function LineChart({ points, unit }: { points: Point[]; unit: string }) {
         className="deck-chart-tip"
         role="status"
         hidden={shown === null}
-        style={{ [marked > last / 2 ? 'left' : 'right']: marked > last / 2 ? left : PADDING.right }}
+        style={x(marked) > (left + right) / 2 ? { left } : { right: PADDING.right }}
       >
         {shown !== null && (
           <>

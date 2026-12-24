@@ -1,6 +1,8 @@
 import { t } from '../../app/language.js'
-import { useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import type { Widget } from '../../app/api.js'
+import type { NamedValue } from '../../app/deck.js'
+import { useNamedValues } from '../../app/modules.js'
 import { embedAddress } from '../../shared/embed.js'
 
 export function EmbedWidget({ widget }: { widget: Widget<{ url: string }> }) {
@@ -61,10 +63,30 @@ function onThemeChange(notify: () => void) {
 }
 
 /** The Worker serves the HTML with a policy that blocks the network. See src/worker/frames.ts. */
-export function HtmlWidget({ widget }: { widget: Widget<{ html: string }> }) {
+export function HtmlWidget({
+  widget,
+}: {
+  widget: Widget<{ html: string; values?: NamedValue[] }>
+}) {
   const theme = useSyncExternalStore(onThemeChange, readTheme)
+  const frame = useRef<HTMLIFrameElement>(null)
+  // Only the values that the widget names, and the frame cannot send them anywhere.
+  const data = JSON.stringify(useNamedValues(widget.settings.values ?? []))
+
+  useEffect(() => {
+    // The frame has no origin of its own to name here. Its policy keeps it on this one page.
+    const send = () => frame.current?.contentWindow?.postMessage({ deckData: data }, '*')
+    const answer = ({ source, data: message }: MessageEvent) => {
+      if (source === frame.current?.contentWindow && message === 'deck-ready') send()
+    }
+    window.addEventListener('message', answer)
+    send()
+    return () => window.removeEventListener('message', answer)
+  }, [data])
+
   return (
     <iframe
+      ref={frame}
       className="deck-frame"
       title={widget.title || t('Custom HTML')}
       src={`/frames/${widget.id}?v=${widget.version}&${theme}`}

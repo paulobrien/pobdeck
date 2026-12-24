@@ -36,7 +36,9 @@ describe('custom HTML', () => {
     const [, inner] = page.split('srcdoc="')
     // Everything the agent wrote is inside the attribute, which ends at the only plain quote.
     expect(inner!.indexOf('outer()')).toBeLessThan(inner!.indexOf('"'))
-    expect(inner!.slice(inner!.indexOf('"'))).toBe('"></iframe></html>')
+    const outer = inner!.slice(inner!.indexOf('"'))
+    expect(outer).toMatch(/^"><\/iframe><script>\(\(\)=>\{[^<]*<\/script><\/html>$/)
+    expect(outer).not.toContain('outer()')
     expect(inner).toContain('&amp;quot;>')
   })
 

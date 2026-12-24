@@ -20,9 +20,9 @@ export function SetupDialog({
 }) {
   const { refresh } = useDeck()
   const { busy, error, run } = useAction()
-  const save = (command: string, input: object) =>
+  const save = (kind: 'column' | 'category', input: object) =>
     run(async () => {
-      await runCommand(command, input)
+      await runCommand('task_board_edit', { kind, ...input })
       await refresh()
     })
   const open = columns.filter(({ done }) => !done)
@@ -43,12 +43,12 @@ export function SetupDialog({
                   removeLabel={t('Delete the {name} column', { name })}
                   busy={busy}
                   rename={(value) =>
-                    void save('task_column_edit', { action: 'update', id, version, name: value })
+                    void save('column', { action: 'update', id, version, name: value })
                   }
                   remove={
                     done || open.length === 1
                       ? undefined
-                      : () => void save('task_column_edit', { action: 'delete', id, version })
+                      : () => void save('column', { action: 'delete', id, version })
                   }
                 >
                   <button
@@ -57,7 +57,7 @@ export function SetupDialog({
                     aria-label={t('Move {name} earlier', { name })}
                     disabled={busy || index === 0}
                     onClick={() =>
-                      void save('task_column_edit', {
+                      void save('column', {
                         action: 'update',
                         id,
                         version,
@@ -73,7 +73,7 @@ export function SetupDialog({
                     aria-label={t('Move {name} later', { name })}
                     disabled={busy || index === columns.length - 1}
                     onClick={() =>
-                      void save('task_column_edit', {
+                      void save('column', {
                         action: 'update',
                         id,
                         version,
@@ -89,7 +89,7 @@ export function SetupDialog({
             <AddNamed
               label={t('New column')}
               busy={busy}
-              add={(name) => save('task_column_edit', { action: 'add', name })}
+              add={(name) => save('column', { action: 'add', name })}
             />
             <p className="pds-hint">
               {t(
@@ -109,9 +109,9 @@ export function SetupDialog({
                   removeLabel={t('Delete the {name} category', { name })}
                   busy={busy}
                   rename={(value) =>
-                    void save('task_category_edit', { action: 'update', id, version, name: value })
+                    void save('category', { action: 'update', id, version, name: value })
                   }
-                  remove={() => void save('task_category_edit', { action: 'delete', id, version })}
+                  remove={() => void save('category', { action: 'delete', id, version })}
                 >
                   <ColourSelect
                     className="deck-colour-choice"
@@ -119,7 +119,7 @@ export function SetupDialog({
                     value={colour}
                     disabled={busy}
                     onChange={(colour) =>
-                      void save('task_category_edit', { action: 'update', id, version, colour })
+                      void save('category', { action: 'update', id, version, colour })
                     }
                   />
                 </NamedRow>
@@ -128,7 +128,7 @@ export function SetupDialog({
             <AddNamed
               label={t('New category')}
               busy={busy}
-              add={(name) => save('task_category_edit', { action: 'add', name })}
+              add={(name) => save('category', { action: 'add', name })}
             />
           </section>
         </>

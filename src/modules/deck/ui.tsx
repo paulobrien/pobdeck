@@ -1,6 +1,7 @@
 import { locale, t } from '../../app/language.js'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand, type Widget } from '../../app/api.js'
+import { Chart, type Point } from '../../app/chart.js'
 import { useDeck, type ModuleUi } from '../../app/deck.js'
 import { TONES } from '../../app/icons.js'
 import type { LabelColour } from '../../shared/colours.js'
@@ -8,7 +9,6 @@ import { Markdown, MarkdownLine } from '../../app/markdown.js'
 import { PageIcon, PageIconInput } from '../../app/page-icon.js'
 import { Stat } from '../../app/stat.js'
 import { AgendaWidget } from './agenda.js'
-import { ChartWidget } from './chart.js'
 import { EmbedWidget, HtmlWidget } from './frames.js'
 
 function TextWidget({ widget }: { widget: Widget<{ text: string }> }) {
@@ -118,6 +118,14 @@ function LinkTilesWidget({
       ))}
     </ul>
   )
+}
+
+function ChartWidget({
+  widget,
+}: {
+  widget: Widget<{ kind: 'bar' | 'line'; unit: string; points: Point[] }>
+}) {
+  return <Chart {...widget.settings} />
 }
 
 export default {

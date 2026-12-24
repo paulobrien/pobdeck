@@ -189,14 +189,16 @@ data.json   Every record, by kind, with those in the trash marked by deletedAt.
 notes       Your notes as Markdown, in folders, for other apps.
 files       Your pictures. Each is named with its id in data.json.
 
-It leaves out the history of changes, and the private addresses of calendars you follow.
+It leaves out the history of changes, the private addresses of calendars you follow, and the
+addresses and keys of your connections for live data.
 `]: `Voici tout ce que contenait votre deck au moment du téléchargement.
 
 data.json   Tous les éléments, par type. Ceux de la corbeille ont une date deletedAt.
 notes       Vos notes en Markdown, dans des dossiers, pour d’autres applications.
 files       Vos images. Chacune porte le nom de son identifiant dans data.json.
 
-L’historique des modifications et les adresses privées des calendriers suivis n’y sont pas.
+L’historique des modifications, les adresses privées des calendriers suivis, ainsi que les adresses et
+les clés de vos connexions n’y sont pas.
 `,
 
   // Tasks
@@ -1325,4 +1327,211 @@ L’historique des modifications et les adresses privées des calendriers suivis
     'Avec le modèle, c’est trop long pour une note.',
   'Use one emoji or the name of a built-in icon.':
     'Utilisez un seul emoji ou une des icônes proposées.',
+
+  // Live data.
+  'Live data': 'Données en direct',
+  'Connect a service that has an API, then show what it says in live widgets, charts and custom HTML.':
+    'Connectez un service doté d’une API, puis affichez ce qu’il dit dans des widgets en direct, des graphiques et du HTML personnalisé.',
+  'How it works': 'Comment ça marche',
+  'Add a connection': 'Ajouter une connexion',
+  'Add a connection under Settings > Live data.':
+    'Ajoutez une connexion dans Réglages > Données en direct.',
+  'Sign-in|service': 'Identification',
+  'No sign-in': 'Sans identification',
+  'A key or token': 'Une clé ou un jeton',
+  'A username and password': 'Un identifiant et un mot de passe',
+  'A key in the address': 'Une clé dans l’adresse',
+  'Every 5 minutes': 'Toutes les 5 minutes',
+  'Every 15 minutes': 'Toutes les 15 minutes',
+  'Every 6 hours': 'Toutes les 6 heures',
+  'Start from': 'Partir de',
+  'Any service': 'N’importe quel service',
+  'The part that is the same for everything you read. It must be on the internet, as the deck cannot reach your home network.':
+    'La partie commune à tout ce que vous lisez. Elle doit être sur Internet, car le deck ne peut pas atteindre votre réseau domestique.',
+  Replace: 'Remplacer',
+  'What to read': 'À lire',
+  'Read something else too': 'Lire autre chose aussi',
+  'Use {today}, {today-7} or {today+7} in a path for a date that keeps up.':
+    'Utilisez {today}, {today-7} ou {today+7} dans un chemin pour une date qui se met à jour.',
+  'Look for changes': 'Chercher du nouveau',
+  'Let agents read what it says': 'Laisser les agents lire ce qu’il dit',
+  'The key is kept in your deck’s database. It is only sent to this address, and is never shown again or given to agents. The deck only reads, so use a key that can do no more than that if the service offers one.':
+    'La clé est conservée dans la base de données de votre deck. Elle n’est envoyée qu’à cette adresse, et n’est jamais réaffichée ni donnée aux agents. Le deck ne fait que lire : si le service le permet, utilisez une clé limitée à la lecture.',
+  Username: 'Identifiant',
+  Password: 'Mot de passe',
+  Key: 'Clé',
+  'What the key is called, such as api_key': 'Nom de la clé, par exemple api_key',
+  Headers: 'En-têtes',
+  Header: 'En-tête',
+  'Add a header': 'Ajouter un en-tête',
+  'For a service that wants its key in a header of its own, such as X-API-Key, or one behind Cloudflare Access.':
+    'Pour un service qui attend sa clé dans son propre en-tête, comme X-API-Key, ou un service protégé par Cloudflare Access.',
+  Path: 'Chemin',
+  Test: 'Tester',
+  'Trying…': 'Essai…',
+  'It works. This is the reply:': 'Ça marche. Voici la réponse :',
+  'Use all of this': 'Tout utiliser',
+  empty: 'vide',
+  'There is nothing at this path.': 'Il n’y a rien à ce chemin.',
+  'Now: several values. Choose one of them.':
+    'Actuellement : plusieurs valeurs. Choisissez-en une.',
+  'Now: {value}': 'Actuellement : {value}',
+  'Choose from the reply': 'Choisir dans la réponse',
+  'Choose what to read from first.': 'Choisissez d’abord la source.',
+  'Choose a list that has something in it first.':
+    'Choisissez d’abord une liste qui n’est pas vide.',
+  'Last read {time}.': 'Dernière lecture : {time}.',
+  Yes: 'Oui',
+  No: 'Non',
+  'There is nothing to show.': 'Il n’y a rien à afficher.',
+  'There is no list there. Edit the widget and choose one.':
+    'Il n’y a pas de liste à cet endroit. Modifiez le widget et choisissez-en une.',
+  'The first point is recorded within ten minutes, and then one every ten.':
+    'Le premier point est enregistré dans les dix minutes, puis un toutes les dix minutes.',
+  'The site sent the deck to another one, so it stopped, to keep your key safe.':
+    'Le site a renvoyé le deck vers un autre : il s’est arrêté pour protéger votre clé.',
+  'A key can only have ordinary letters, numbers and signs.':
+    'Une clé ne peut contenir que des lettres sans accent, des chiffres et des signes courants.',
+  'Give each header a name with no spaces in it.': 'Donnez à chaque en-tête un nom sans espace.',
+  'That header cannot be set.': 'Cet en-tête ne peut pas être défini.',
+  'Give each header a value.': 'Donnez une valeur à chaque en-tête.',
+  'Enter the key.': 'Saisissez la clé.',
+  'Enter the username.': 'Saisissez l’identifiant.',
+  'Enter the key and what it is called.': 'Saisissez la clé et son nom.',
+  'The service answered with status {count}. Check the address, what to read and the sign-in.':
+    'Le service a répondu avec le code {count}. Vérifiez l’adresse, le chemin et l’identification.',
+  'The service could not be reached, or took too long.':
+    'Le service est injoignable ou a mis trop de temps à répondre.',
+  'The reply is too large. It can be up to {count} KB, so ask for less.':
+    'La réponse est trop volumineuse. La limite est de {count} Ko : demandez-en moins.',
+  'Put anything after a ? in what to read, not here.':
+    'Mettez ce qui suit le point d’interrogation dans le chemin, pas ici.',
+  'What to read must start with / or ?.':
+    'Le chemin doit commencer par une barre oblique ou un point d’interrogation.',
+  'The reply was not JSON. Check that this address is for the service’s API.':
+    'La réponse n’est pas du JSON. Vérifiez que cette adresse est celle de l’API du service.',
+  'The reply could not be read.': 'La réponse n’a pas pu être lue.',
+  'A deck can have up to {count} connections.': 'Un deck peut avoir au maximum {count} connexions.',
+  'There is no connection with this id.': 'Cette connexion n’existe pas.',
+  'This address is for a different site, so enter the sign-in again.':
+    'Cette adresse est celle d’un autre site : saisissez de nouveau l’identification.',
+  'Give the connection a name.': 'Donnez un nom à la connexion.',
+  'Give each thing to read a name.': 'Donnez un nom à chaque élément à lire.',
+  'Add at least one thing to read.': 'Ajoutez au moins un élément à lire.',
+  'One of the things to read is no longer there. Reload the page.':
+    'Un des éléments à lire n’existe plus. Rechargez la page.',
+  'This is no longer one of the deck’s connections.':
+    'Cette connexion ne fait plus partie du deck.',
+  'Added a connection': 'Connexion ajoutée',
+  'Changed a connection': 'Connexion modifiée',
+  'Deleted a connection': 'Connexion supprimée',
+  connection: 'connexion',
+  'shared|field': 'lisible par les agents',
+  'minutes|field': 'minutes',
+  'readings|field': 'lectures',
+  'Live value': 'Valeur en direct',
+  'Live values': 'Valeurs en direct',
+  'Live list': 'Liste en direct',
+  'Live chart': 'Graphique en direct',
+  'Read from': 'Lire depuis',
+  'Shown above the value.': 'Affichée au-dessus de la valeur.',
+  'Show as': 'Afficher comme',
+  'As it is': 'Tel quel',
+  'Percentage, where 42 is 42%': 'Pourcentage, où 42 vaut 42 %',
+  'Percentage, where 0.42 is 42%': 'Pourcentage, où 0,42 vaut 42 %',
+  Money: 'Somme d’argent',
+  'Date and time': 'Date et heure',
+  'How long ago': 'Temps écoulé',
+  'Yes or no': 'Oui ou non',
+  Currency: 'Devise',
+  'Its three letters, such as GBP.': 'Ses trois lettres, par exemple EUR.',
+  'Use a currency code such as GBP.': 'Utilisez un code de devise comme EUR.',
+  'Decimal places': 'Décimales',
+  'As many as it needs': 'Autant que nécessaire',
+  'Shown after it, such as °C.': 'Affichée après la valeur, par exemple °C.',
+  'Appearance|setting': 'Aspect',
+  Figure: 'Chiffre',
+  'Large figure': 'Grand chiffre',
+  'Ordinary text': 'Texte ordinaire',
+  'Coloured label': 'Étiquette de couleur',
+  'Figure with a bar': 'Chiffre avec une barre',
+  'Bar starts at': 'Début de la barre',
+  'Bar ends at': 'Fin de la barre',
+  'Colours and words': 'Couleurs et mots',
+  'The first that fits is used, so put the most important first.':
+    'La première règle qui convient s’applique : mettez la plus importante en premier.',
+  'If it': 'Si la valeur',
+  is: 'est',
+  'is not': 'n’est pas',
+  contains: 'contient',
+  'is above': 'est supérieure à',
+  'is below': 'est inférieure à',
+  'is empty': 'est vide',
+  This: 'Ceci',
+  'Show these words': 'Afficher ces mots',
+  'Leave empty to show the value.': 'Laissez vide pour afficher la valeur.',
+  'No colour': 'Sans couleur',
+  'The theme’s colour': 'Couleur du thème',
+  Layout: 'Disposition',
+  Rows: 'Lignes',
+  Tiles: 'Tuiles',
+  Values: 'Valeurs',
+  Fields: 'Champs',
+  'List|setting': 'Liste',
+  'Empty if the whole reply is a list.': 'Vide si toute la réponse est une liste.',
+  'The heading in a table.': 'L’en-tête dans un tableau.',
+  'A field with a web address, to open from the first field.':
+    'Un champ contenant une adresse web, à ouvrir depuis le premier champ.',
+  'Only show rows where': 'N’afficher que les lignes où',
+  'A row shows only if all of these are true.': 'Une ligne ne s’affiche que si tout est vrai.',
+  'Empty to keep their order.': 'Vide pour garder leur ordre.',
+  Order: 'Ordre',
+  'Lowest first': 'Croissant',
+  'Highest first': 'Décroissant',
+  'If there are none': 'S’il n’y en a pas',
+  'What to say then.': 'Ce qu’il faut dire dans ce cas.',
+  'A list in the reply': 'Une liste de la réponse',
+  'One value, recorded over time': 'Une valeur, enregistrée au fil du temps',
+  'Label of each point': 'Nom de chaque point',
+  'Such as a name or a date. Dates are spaced by time. If the list has only numbers in it, choose the list that has their names or dates.':
+    'Par exemple un nom ou une date. Les dates sont espacées selon le temps. Si la liste ne contient que des nombres, choisissez la liste de leurs noms ou de leurs dates.',
+  'Days to show': 'Jours à afficher',
+  'Lowest on the scale': 'Bas de l’échelle',
+  'Highest on the scale': 'Haut de l’échelle',
+  'Empty to fit the values.': 'Vide pour s’adapter aux valeurs.',
+  'Use a number, or leave it empty.': 'Utilisez un nombre, ou laissez vide.',
+  'Add at least one value.': 'Ajoutez au moins une valeur.',
+  'Add at least one field.': 'Ajoutez au moins un champ.',
+  'That is not a path. Try one such as main.temp.':
+    'Ce n’est pas un chemin. Essayez par exemple main.temp.',
+  'Name in the HTML': 'Nom dans le HTML',
+  'Empty for the whole reply.': 'Vide pour toute la réponse.',
+  'Use letters, numbers and _ in the name.': 'Utilisez des lettres, des chiffres et _ dans le nom.',
+  '{count} readings': { one: 'Une lecture', other: '{count} lectures' },
+  '{count} failed': { one: 'Une en échec', other: '{count} en échec' },
+  'Use this list of {count}': {
+    one: 'Utiliser cette liste d’un élément',
+    other: 'Utiliser cette liste de {count}',
+  },
+  'Use how many there are ({count})': {
+    one: 'Utiliser leur nombre (un)',
+    other: 'Utiliser leur nombre ({count})',
+  },
+  'list of {count}': { one: 'liste d’un élément', other: 'liste de {count}' },
+  '{count} more are not shown.': {
+    one: 'Un autre n’est pas affiché.',
+    other: '{count} autres ne sont pas affichés.',
+  },
+  'Now: a list of {count}': {
+    one: 'Actuellement : une liste d’un élément',
+    other: 'Actuellement : une liste de {count}',
+  },
+  'One value from another service, such as a temperature, a price or a count, kept up to date.':
+    'Une valeur d’un autre service, comme une température, un prix ou un nombre, tenue à jour.',
+  'Several values together, from one connection or many, such as every sensor in the house.':
+    'Plusieurs valeurs ensemble, d’une ou de plusieurs connexions, comme tous les capteurs de la maison.',
+  'Rows from a list in another service’s reply, such as orders, issues or departures. Choose the fields to show, how to sort them and which to leave out. The first field is the main one.':
+    'Les lignes d’une liste donnée par un autre service, comme des commandes, des tickets ou des départs.',
+  'A chart from another service: either of a list in its reply, or of one value that the deck records every ten minutes while this widget is on a dashboard. Use recorded for services that only say what is true now. Recording starts when the widget is added, and is kept for 90 days.':
+    'Un graphique tiré d’un autre service : soit d’une liste, soit d’une valeur que le deck enregistre toutes les dix minutes tant que ce widget est sur un tableau de bord.',
 } satisfies Record<string, string | PluralForms>

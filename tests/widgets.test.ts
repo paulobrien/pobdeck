@@ -55,6 +55,10 @@ const examples: Record<string, object> = {
   habits_today: {},
   habit_streak: { habit: 'any' },
   habit_heatmap: { habit: 'any' },
+  live_value: { reading: 'any', value: 'main.temp' },
+  live_values: { items: [{ label: 'Kitchen', reading: 'any', value: 'temp' }] },
+  live_list: { reading: 'any', fields: [{ value: 'name' }] },
+  live_chart: { reading: 'any', value: 'price' },
 }
 
 describe('modules', () => {
