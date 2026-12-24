@@ -5,6 +5,7 @@ import { useDeck } from '../../app/deck.js'
 import { ColourLabel } from '../../app/fields.js'
 import { describeDate } from '../../app/format.js'
 import { plural, t } from '../../app/language.js'
+import { useRemembered } from '../../app/remembered.js'
 import { TaskDialog } from './task-dialog.js'
 import {
   describeRepeat,
@@ -133,8 +134,8 @@ export function AddTask({
   const id = useId()
   const { refresh } = useDeck()
   const [title, setTitle] = useState('')
-  // Kept after adding, so that several tasks can go in one category.
-  const [chosen, setChosen] = useState('')
+  // Kept after adding and for the next visit, as the next task often goes in the same one.
+  const [chosen, setChosen] = useRemembered('tasks-category', '')
   const asks = !start.category && categories.length > 0
   // One deleted meanwhile no longer counts.
   const picked = categories.some((category) => category.id === chosen) ? chosen : ''
