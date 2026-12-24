@@ -26,6 +26,28 @@ export function HistoryDialog({ onClose }: { onClose: () => void }) {
       {() => (
         <>
           <ErrorMessage error={log.error ?? trash.error} />
+          {items.length > 0 && (
+            <button
+              type="button"
+              className="pds-button pds-button-sm pds-button-outline justify-self-start"
+              onClick={focusTrash}
+            >
+              {t('Trash')}
+            </button>
+          )}
+          <section className="grid gap-4" aria-labelledby="activity-title">
+            <h3 id="activity-title" className="pds-card-title">
+              {t('Activity')}
+            </h3>
+            {log.data?.activity.length === 0 && (
+              <p className="pds-hint">{t('Nothing has changed yet.')}</p>
+            )}
+            <ol className="grid gap-6">
+              {log.data?.activity.map((entry) => (
+                <ActivityEntry key={entry.id} entry={entry} />
+              ))}
+            </ol>
+          </section>
           <section className="grid gap-4" aria-labelledby="trash-title">
             <h3 id="trash-title" ref={trashTitle} tabIndex={-1} className="pds-card-title">
               {t('Trash')}
@@ -41,19 +63,6 @@ export function HistoryDialog({ onClose }: { onClose: () => void }) {
             {items.length > 1 && (
               <EraseButton items={items} label={t('Empty the trash')} onErased={focusTrash} />
             )}
-          </section>
-          <section className="grid gap-4" aria-labelledby="activity-title">
-            <h3 id="activity-title" className="pds-card-title">
-              {t('Activity')}
-            </h3>
-            {log.data?.activity.length === 0 && (
-              <p className="pds-hint">{t('Nothing has changed yet.')}</p>
-            )}
-            <ol className="grid gap-6">
-              {log.data?.activity.map((entry) => (
-                <ActivityEntry key={entry.id} entry={entry} />
-              ))}
-            </ol>
           </section>
         </>
       )}
