@@ -8,6 +8,12 @@ export const actorSchema = z.object({
   client: z.string().nullable(),
 })
 
+/** Who made a change. What the deck set up itself was logged under the project's first name. */
+export function readActor(logged: unknown): z.infer<typeof actorSchema> {
+  const actor = actorSchema.parse(logged)
+  return actor.name === 'POBdeck' ? { ...actor, name: 'BotDeck' } : actor
+}
+
 /** The fields every record has. Commands add the record's own data. */
 export const recordFields = {
   id: z.string(),
@@ -237,7 +243,7 @@ export async function exportRecords(db: D1Database, type: RecordType, after: num
     .prepare(`SELECT * FROM ${type.table} WHERE seq > ?1 ORDER BY seq LIMIT ?2`)
     .bind(after, EXPORT_PAGE)
     .all<Row & { seq: number }>()
-  const by = (actor: string) => actorSchema.parse(JSON.parse(actor))
+  const by = (actor: string) => readActor(JSON.parse(actor))
   return {
     records: results.map((row) => ({
       id: row.id,

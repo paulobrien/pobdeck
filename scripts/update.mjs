@@ -1,4 +1,4 @@
-// Brings in the newest release of POBdeck as a commit on its own branch, keeping your own changes.
+// Brings in the newest release of BotDeck as a commit on its own branch, keeping your own changes.
 // Usage: npm run update. The Update workflow runs it each week and opens a pull request.
 //
 // A deck's repo is a copy that may share no history with the original. So this does not merge: it
@@ -153,7 +153,7 @@ export function update(root, source = SOURCE) {
     })
     writeFileSync(join(root, CONFIG), config)
     git('add', CONFIG)
-    git('commit', '-m', `Update POBdeck to ${newest}`)
+    git('commit', '-m', `Update BotDeck to ${newest}`)
   } catch (error) {
     const clashes = lines(git('diff', '--name-only', '--diff-filter=U'))
     // Safe, because nothing was uncommitted when this started.
@@ -176,7 +176,7 @@ export function update(root, source = SOURCE) {
 /** What the pull request says. */
 export function describeUpdate({ version, migrations, workflows }) {
   return [
-    `This updates your deck to [POBdeck ${version}](https://github.com/paulobrien/pobdeck/releases/tag/${version}). Merging it deploys it, if your repo is connected to Cloudflare.`,
+    `This updates your deck to [BotDeck ${version}](https://github.com/paulobrien/pobdeck/releases/tag/${version}). Merging it deploys it, if your repo is connected to Cloudflare.`,
     'Your own changes to the code are kept.',
     migrations > 0
       ? `**It changes the database.** Before merging, open your deck and choose **Settings > Download my data**. Cloudflare can also take the database back to an earlier time.`

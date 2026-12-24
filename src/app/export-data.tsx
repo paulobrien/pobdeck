@@ -63,7 +63,7 @@ export function ExportData() {
       const now = new Date()
       const parts = zip(await collect(setProgress), now)
       const day = now.toISOString().slice(0, 10)
-      saveFile(`pobdeck-${day}.zip`, new Blob(parts, { type: 'application/zip' }))
+      saveFile(`botdeck-${day}.zip`, new Blob(parts, { type: 'application/zip' }))
       setProgress(t('Saved to your downloads.'))
     })
 

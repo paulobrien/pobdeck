@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { defineRead } from './define.js'
 import { CommandError } from './errors.js'
-import { actorSchema, findRecord, recordFields, searchRecords, type RecordType } from './store.js'
+import { findRecord, readActor, recordFields, searchRecords, type RecordType } from './store.js'
 import { excerpt, shorten } from './text.js'
 import { recordType, recordTypes } from './types.js'
 
@@ -75,8 +75,8 @@ export const recordRead = defineRead({
       throw new CommandError('not_found', 'This {type} is in the trash.', { type })
     return {
       ...record,
-      createdBy: actorSchema.parse(record.createdBy),
-      updatedBy: actorSchema.parse(record.updatedBy),
+      createdBy: readActor(record.createdBy),
+      updatedBy: readActor(record.updatedBy),
       type,
       data: { ...data },
     }

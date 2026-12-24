@@ -3,6 +3,7 @@ import { definePageOnly, defineRead, defineWrite } from './define.js'
 import { CommandError } from './errors.js'
 import {
   actorSchema,
+  readActor,
   checkNesting,
   findRecords,
   type Snapshot,
@@ -79,7 +80,7 @@ function describe(row: ActivityRow, changes: ChangeRow[]): z.infer<typeof activi
     command: row.command,
     summary: row.summary,
     at: row.created_at,
-    by: actorSchema.parse(JSON.parse(row.actor)),
+    by: readActor(JSON.parse(row.actor)),
     undoes: row.undoes,
     canUndo: changes.length > 0 && changes.every((change) => change.is_latest === 1),
     changes: changes.map((change) => ({

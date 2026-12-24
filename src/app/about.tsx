@@ -7,7 +7,7 @@ const RELEASES = 'https://github.com/paulobrien/pobdeck/releases'
 export function About() {
   return (
     <p className="pds-hint">
-      {t('POBdeck version {version}.', { version })}{' '}
+      {t('BotDeck version {version}.', { version })}{' '}
       <a className="deck-link" href={RELEASES} target="_blank" rel="noopener noreferrer">
         {t('See all releases')}
       </a>

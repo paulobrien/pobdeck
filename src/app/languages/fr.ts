@@ -110,7 +110,7 @@ export default {
   Midnight: 'Minuit',
   'Until then, anything you finish counts for the day before.':
     'Avant cette heure, ce que vous terminez compte pour la veille.',
-  'POBdeck version {version}.': 'POBdeck version {version}.',
+  'BotDeck version {version}.': 'BotDeck version {version}.',
   'See all releases': 'Voir toutes les versions',
 
   // Settings: connect an agent
@@ -319,7 +319,7 @@ L’historique des modifications et les adresses privées des calendriers suivis
   '{start} to {end}|dates': 'Du {start} au {end}',
   'Something went wrong here. The rest of the deck still works.':
     'Un problème est survenu ici. Le reste du deck fonctionne toujours.',
-  'A new version of POBdeck is ready.': 'Une nouvelle version de POBdeck est prête.',
+  'A new version of BotDeck is ready.': 'Une nouvelle version de BotDeck est prête.',
   'Save what you are doing, then refresh.': 'Enregistrez votre travail, puis actualisez la page.',
   Emoji: 'Emoji',
   'Emoji…': 'Emoji…',
@@ -760,8 +760,8 @@ L’historique des modifications et les adresses privées des calendriers suivis
   Corporate: 'Professionnel',
   'A new theme starts from the one in use. You can also ask an agent for one, such as “Make my deck a forest green theme.”':
     'Un nouveau thème part de celui utilisé. Vous pouvez aussi en demander un à un agent, par exemple : « Crée un thème vert forêt pour mon deck. »',
-  'This is not a theme file from a POBdeck.':
-    'Ce n’est pas un fichier de thème venant d’un POBdeck.',
+  'This is not a theme file from a BotDeck.':
+    'Ce n’est pas un fichier de thème venant d’un BotDeck.',
   'The theme file has no light colour for {name}.':
     'Il manque au fichier de thème une couleur claire : {name}.',
   'The theme file has no dark colour for {name}.':

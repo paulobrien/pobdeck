@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "POBdeck",
-  "short_name": "POBdeck",
+  "name": "BotDeck",
+  "short_name": "BotDeck",
   "description": "Your life dashboard.",
   "start_url": "/",
   "scope": "/",

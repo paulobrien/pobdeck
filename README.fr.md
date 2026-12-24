@@ -1,8 +1,10 @@
-# POBdeck
+# BotDeck
 
 [English](README.md) · **Français**
 
 Un tableau de bord personnel, libre et auto-hébergé. Vous le modifiez dans le navigateur, et les agents d'IA le modifient par MCP. Chaque installation a un seul propriétaire et fonctionne dans son propre compte Cloudflare, derrière Cloudflare Access.
+
+**Venez avec l'assistant de votre choix.** Claude, ChatGPT et les dots d'OpenAI, Microsoft 365 Copilot et Muse ont chacun leurs instructions ci-dessous, et vous pouvez en connecter plusieurs. D'autres devraient convenir, s'ils savent utiliser un serveur MCP distant avec une connexion OAuth.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.webp">
@@ -25,6 +27,8 @@ Ce guide couvre l'essentiel : installer le deck, connecter un agent et le mettre
 - **Agents :** chaque modification est notée dans l'historique et peut être annulée.
 
 Le projet sert tous les jours, mais n'a pas encore atteint la version 1 : attendez-vous à des changements d'une version à l'autre.
+
+BotDeck s'appelait POBdeck jusqu'en décembre 2026. Le dépôt, ainsi que le Worker, la base de données et le bucket qu'il crée, s'appellent toujours `pobdeck`, pour que les decks existants continuent de fonctionner.
 
 ## Installation
 
@@ -84,7 +88,7 @@ L'adresse à donner à l'agent est celle de votre deck suivie de `/mcp`. Vous po
 - **ChatGPT et dots :** ajoutez le deck [sur le site de ChatGPT](https://chatgpt.com/plugins), et non dans l'application. Voyez [les étapes en anglais](README.md#chatgpt-and-openai-dots).
 - **Microsoft 365 Copilot :** ajoutez l'adresse comme serveur MCP dans Copilot Chat. Un compte professionnel peut demander l'accord d'un administrateur.
 - **Muse :** ajoutez un connecteur personnalisé avec cette adresse et choisissez OAuth.
-- **Claude Code :** lancez `claude mcp add --transport http pobdeck <adresse>`, puis `/mcp` dans une session pour vous connecter.
+- **Claude Code :** lancez `claude mcp add --transport http botdeck <adresse>`, puis `/mcp` dans une session pour vous connecter.
 
 Si un agent n'arrive pas à se connecter, utilisez **Vérifier la connexion** dans les **Réglages**.
 
@@ -93,7 +97,7 @@ Si un agent n'arrive pas à se connecter, utilisez **Vérifier la connexion** da
 Collez ceci dans une conversation avec votre agent :
 
 ```text
-Tu es connecté à mon POBdeck, un tableau de bord personnel, par ses outils MCP. Aide-moi à créer mon premier tableau de bord.
+Tu es connecté à mon BotDeck, un tableau de bord personnel, par ses outils MCP. Aide-moi à créer mon premier tableau de bord.
 
 1. Lis deck_overview pour voir ce qui existe déjà, et widget_types pour les types de widgets et les conseils de mise en page.
 2. Pose-moi au plus cinq questions courtes, en une fois : ce que je veux voir chaque matin, ce que je dois suivre, les habitudes que je veux prendre, les dates à venir, et ce qu'il ne faut pas y mettre. Attends mes réponses.

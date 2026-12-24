@@ -1,8 +1,10 @@
-# POBdeck
+# BotDeck
 
 **English** · [Français](README.fr.md)
 
 An open-source, self-hosted life dashboard. You edit it in the browser, and AI agents edit it over MCP. Each deployment has one owner and runs in their own Cloudflare account, behind Cloudflare Access.
+
+**Bring whichever assistant you use.** Claude, ChatGPT and OpenAI dots, Microsoft 365 Copilot and Muse all have steps below, and you can connect several at once. Others should work too, if they can use a remote MCP server that signs in with OAuth.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.webp">
@@ -22,7 +24,7 @@ The calendar:
 
 A tracked item, with a request ready to email to an agent:
 
-<img src="docs/images/ask-agent.webp" alt="A tracked item called Boiler service, with a message in a box and buttons to email it to Muse or copy it.">
+<img src="docs/images/ask-agent.webp" alt="A tracked item called Boiler service, with a message in a box and buttons to email it to your agent or copy it.">
 
 Choosing Waiting leaves only what is being waited for. Groups with nothing to show close up:
 
@@ -50,6 +52,8 @@ Everything in these pictures is made up.
 
 **Status:** working and in everyday use, but not yet version 1, so expect changes between releases. The deploy button has been tried on a new Cloudflare account. See [what has been tested and what is still open](docs/design.md#what-was-tested).
 
+**Name:** BotDeck was called POBdeck until December 2026. The repo, and the Worker, database and bucket it creates, are still called `pobdeck`, so decks that already exist keep working.
+
 ## Feedback
 
 Found a problem, or have an idea? [Open an issue](https://github.com/paulobrien/pobdeck/issues). Say what you did, what you expected and what happened. Issues are public, so leave out your deck's address, keys and anything personal, and check screenshots before you add them. For a security problem, [report it privately](CONTRIBUTING.md#security-problems) instead.
@@ -69,7 +73,7 @@ An agent that can use a browser, such as an OpenAI dot, may be able to do much o
 While it is signed in, the agent can change anything in your Cloudflare account. Use a new account with nothing else in it, and sign the agent's browser out when you finish.
 
 ```text
-Please help me set up POBdeck, a personal dashboard that runs in my own Cloudflare account. Read the "Get started" section of https://github.com/paulobrien/pobdeck and follow steps 1 to 4 in order. If you cannot open that page, tell me and stop.
+Please help me set up BotDeck, a personal dashboard that runs in my own Cloudflare account. Read the "Get started" section of https://github.com/paulobrien/pobdeck and follow steps 1 to 4 in order. If you cannot open that page, tell me and stop.
 
 First, tell me whether you can use a browser for this. If you can, do the steps yourself and hand over to me where I say below. If you cannot, or a site blocks you, guide me through one step at a time and wait for me after each. If I cannot take over your browser to sign in, guide me through the steps in mine.
 
@@ -182,7 +186,7 @@ Add the deck to your agent. If you did not list its redirect addresses in [step 
 - **ChatGPT and dots:** add it [on the ChatGPT website](#chatgpt-and-openai-dots), not in the app.
 - **Microsoft 365 Copilot:** add the address by hand as an MCP server in Copilot Chat. A work account may need an administrator to approve it.
 - **Muse:** add a custom connector with the address, and choose OAuth.
-- **Claude Code:** run `claude mcp add --transport http pobdeck <address>`, then `/mcp` in a session to sign in.
+- **Claude Code:** run `claude mcp add --transport http botdeck <address>`, then `/mcp` in a session to sign in.
 
 If an agent cannot connect, choose **Check the connection** under **Settings** on the deck. It says if Cloudflare is blocking agents or Managed OAuth is off. It cannot check the redirect addresses. An agent whose address is missing fails before you reach the sign-in page, often with a message about registration.
 
@@ -196,7 +200,7 @@ A [dot](https://learn.chatgpt.com/docs/dots) uses the plugins on your ChatGPT ac
 1. Open [Plugins](https://chatgpt.com/plugins), select the plus button, then **Add custom MCP server**.
 2. Enter a name and your deck's `/mcp` address. Choose OAuth, with dynamic client registration (DCR) if you are asked how to register.
 3. Accept the warning, choose **Create as a plugin**, then install the plugin and sign in.
-4. Ask your dot: "Use POBdeck to tell me what is on my deck."
+4. Ask your dot: "Use BotDeck to tell me what is on my deck."
 
 Three things to know:
 
@@ -209,7 +213,7 @@ Three things to know:
 If you want your other calendars on the dashboard, [follow them](#calendar) first, as only you can add them. Then paste this into your agent. It asks you some questions, so you need not change anything:
 
 ```text
-You are connected to my POBdeck, a personal dashboard, through its MCP tools. Please help me build my first dashboard.
+You are connected to my BotDeck, a personal dashboard, through its MCP tools. Please help me build my first dashboard.
 
 1. Read deck_overview to see what is there already, and widget_types for the kinds of widget and the advice on layout.
 2. Ask me up to five short questions, all at once: what I want to see each morning, what I need to keep track of, any habits I want to build, dates coming up, and anything it should not include. If you already know some of this, tell me what you plan to use and ask only about the rest. Wait for my answers.
@@ -257,9 +261,9 @@ An item can hold a request for the agent that moves it on. Open the item, change
 
 ## Email your agent
 
-If your agent has an email address of its own, as Muse and OpenAI dots can, the deck can send it these requests. Every email starts the same way, then names the item and gives your message:
+If your agent has an email address of its own, as OpenAI dots and Muse can, the deck can send it these requests. Every email starts the same way, then names the item and gives your message:
 
-> This is coming from POBdeck, where your user has taken an action. Please process it, then delete this email from your inbox.
+> This is coming from BotDeck, where your user has taken an action. Please process it, then delete this email from your inbox.
 
 It is optional, and the deploy button includes everything the deck needs. To turn it on, you need a domain in your Cloudflare account:
 

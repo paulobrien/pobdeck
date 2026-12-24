@@ -20,7 +20,7 @@ const saved = {}
 const provider = {
   redirectUrl: `http://localhost:${PORT}/callback`,
   clientMetadata: {
-    client_name: 'POBdeck live check',
+    client_name: 'BotDeck live check',
     redirect_uris: [`http://localhost:${PORT}/callback`],
     grant_types: ['authorization_code', 'refresh_token'],
     response_types: ['code'],
@@ -55,7 +55,7 @@ const newTransport = () =>
   new StreamableHTTPClientTransport(new URL('/mcp', deck), { authProvider: provider })
 const newClient = () =>
   new Client(
-    { name: 'pobdeck-live-check', version: '1.0.0' },
+    { name: 'botdeck-live-check', version: '1.0.0' },
     { versionNegotiation: { mode: 'auto' } },
   )
 

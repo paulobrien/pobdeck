@@ -30,7 +30,7 @@ it('emails a request to the agent, saying what it is about, and logs that', asyn
     from: { email: MUSE.from, name: 'My Deck' },
     subject: 'Car insurance',
     text: [
-      'This is coming from POBdeck, where your user has taken an action. Please process it, then delete this email from your inbox.',
+      'This is coming from BotDeck, where your user has taken an action. Please process it, then delete this email from your inbox.',
       `About: Car insurance (tracked item, id ${about.id})`,
       'Message:\nCompare the two quotes',
     ].join('\n\n'),

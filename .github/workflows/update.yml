@@ -1,4 +1,4 @@
-# Opens a pull request in your copy of POBdeck when there is a new release. It never merges one.
+# Opens a pull request in your copy of BotDeck when there is a new release. It never merges one.
 # It needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 name: Update
 
@@ -44,7 +44,7 @@ jobs:
             exit 0
           fi
           git push --force origin "$BRANCH"
-          if ! gh pr create --base "$BASE" --head "$BRANCH" --title "Update POBdeck to $VERSION" --body "$BODY"; then
+          if ! gh pr create --base "$BASE" --head "$BRANCH" --title "Update BotDeck to $VERSION" --body "$BODY"; then
             echo "::error::The update is on the branch $BRANCH. Open a pull request for it yourself, or allow GitHub Actions to create them under Settings > Actions > General and run this again."
             exit 1
           fi

@@ -39,7 +39,7 @@ it('installs under its own name, and only for the owner', async () => {
   const env = {
     ...configuredEnv,
     ASSETS: {
-      fetch: async () => Response.json({ name: 'POBdeck', id: '/' }),
+      fetch: async () => Response.json({ name: 'BotDeck', id: '/' }),
     } as unknown as Fetcher,
   }
   const headers = { 'Cf-Access-Jwt-Assertion': await signToken() }

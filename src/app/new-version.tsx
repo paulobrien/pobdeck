@@ -39,7 +39,7 @@ export function NewVersion() {
       {found && found !== putOff && (
         <div className="pds-card">
           <p>
-            <strong>{t('A new version of POBdeck is ready.')}</strong>{' '}
+            <strong>{t('A new version of BotDeck is ready.')}</strong>{' '}
             {t('Save what you are doing, then refresh.')}
           </p>
           <div className="flex flex-wrap gap-2">

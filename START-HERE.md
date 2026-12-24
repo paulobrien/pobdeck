@@ -1,4 +1,4 @@
-# POBdeck handover
+# BotDeck handover
 
 This is how the project began, kept for the record. To run or deploy the deck, see the [README](README.md).
 The release and research documents named below were retired once they were finished, and are in the Git history.

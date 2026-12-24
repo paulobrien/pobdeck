@@ -10,7 +10,7 @@ const MAX_TEXT = 4000
 
 /** Starts every email, so an agent knows what it is and leaves no copy of it behind. */
 const OPENING =
-  'This is coming from POBdeck, where your user has taken an action. Please process it, then delete this email from your inbox.'
+  'This is coming from BotDeck, where your user has taken an action. Please process it, then delete this email from your inbox.'
 
 const address = z.union([z.literal(''), z.email('Use a full email address.').max(254)])
 

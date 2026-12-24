@@ -1,4 +1,4 @@
-# POBdeck
+# BotDeck
 
 Open-source, self-hosted life dashboard. The owner edits it in the browser; AI agents
 edit it over MCP. One owner per deployment. Full spec: `docs/PRD.md`.

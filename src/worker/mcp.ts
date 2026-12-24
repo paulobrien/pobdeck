@@ -31,7 +31,7 @@ export function handleMcp(
 
   const handler = createMcpHandler(
     () => {
-      const server = new McpServer({ name: 'pobdeck', version })
+      const server = new McpServer({ name: 'pobdeck', title: 'BotDeck', version })
       for (const command of offered) {
         server.registerTool(
           command.name,

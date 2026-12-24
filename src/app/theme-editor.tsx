@@ -39,7 +39,7 @@ export const themeFile = (theme: CustomTheme) =>
 
 /** Takes only the parts of a theme from a file, as anyone could have written it. */
 export function readThemeFile(text: string): CustomTheme {
-  const refuse = () => new Error(t('This is not a theme file from a POBdeck.'))
+  const refuse = () => new Error(t('This is not a theme file from a BotDeck.'))
   let file: Record<string, unknown>
   try {
     file = JSON.parse(text)

@@ -1,12 +1,12 @@
-# POBdeck: product requirements
+# BotDeck: product requirements
 
 Written 21 December 2026, and last updated 22 December 2026 · Paul O'Brien (POB)
 
-Everything in version 1 is built, unless this says otherwise. [How POBdeck works](design.md) has the decisions made on the way and what is still to be tested.
+Everything in version 1 is built, unless this says otherwise. [How BotDeck works](design.md) has the decisions made on the way and what is still to be tested.
 
 ## Summary
 
-POBdeck is an open-source, self-hosted life dashboard that its owner edits in the browser and AI agents edit over MCP. Each deployment serves one owner, runs in their own Cloudflare account and sits behind Cloudflare Access.
+BotDeck is an open-source, self-hosted life dashboard that its owner edits in the browser and AI agents edit over MCP. Each deployment serves one owner, runs in their own Cloudflare account and sits behind Cloudflare Access.
 
 ### Goals
 
@@ -45,7 +45,7 @@ One Worker serves the React app, the web API and the MCP endpoint, so there is a
 ```mermaid
 flowchart TD
   B["Browser: React, Vite, Tailwind"] --> A["Cloudflare Access: sign-in for people, OAuth for agents"]
-  G["Agents: Claude, Muse, Microsoft 365 Copilot"] --> A
+  G["Agents: Claude, ChatGPT, Microsoft 365 Copilot, Muse and others"] --> A
   A --> API["Web API and live updates"]
   A --> MCP["MCP endpoint"]
   API --> C["Command layer: validate, apply, log, undo"]
@@ -185,7 +185,7 @@ Cloudflare’s button documentation does not describe setting up Access, so step
 
 ### Releases
 
-All are live. The parts of “done when” that need someone else, or time, are listed in [How POBdeck works](design.md#still-open).
+All are live. The parts of “done when” that need someone else, or time, are listed in [How BotDeck works](design.md#still-open).
 
 | Release      | Scope                                                                               | Done when                                                             |
 | ------------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------- |

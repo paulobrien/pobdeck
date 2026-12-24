@@ -2,7 +2,7 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 
 const client = new Client(
-  { name: 'pobdeck-local-check', version: '1.0.0' },
+  { name: 'botdeck-local-check', version: '1.0.0' },
   { versionNegotiation: { mode: 'auto' } },
 )
 await client.connect(

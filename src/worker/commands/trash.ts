@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { defineRead, defineWrite } from './define.js'
 import { CommandError } from './errors.js'
-import { actorSchema, checkNesting, findRecord, listRecords } from './store.js'
+import { actorSchema, checkNesting, findRecord, listRecords, readActor } from './store.js'
 import { recordType, recordTypes } from './types.js'
 import { shorten } from './text.js'
 
@@ -35,7 +35,7 @@ export const trashList = defineRead({
           id: record.id,
           title: shorten(type.title(record.data)),
           deletedAt: record.deletedAt!,
-          deletedBy: actorSchema.parse(record.updatedBy),
+          deletedBy: readActor(record.updatedBy),
         })),
       ),
     )

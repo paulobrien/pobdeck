@@ -190,3 +190,17 @@ describe('history', () => {
     })
   })
 })
+
+it('shows what the deck set up itself under the name the project has now', async () => {
+  const actor = JSON.stringify({ subject: 'pobdeck', name: 'POBdeck', via: 'ui', client: null })
+  await testEnv.DB.prepare(
+    "INSERT INTO activity (id, command, summary, actor, created_at) VALUES ('old', 'setup', 'Set up', ?1, '2026-12-21T10:00:00.000Z')",
+  )
+    .bind(actor)
+    .run()
+  const { activity } = await ok<{ activity: { id: string; by: { name: string } }[] }>(
+    'activity_list',
+    {},
+  )
+  expect(activity.find(({ id }) => id === 'old')?.by.name).toBe('BotDeck')
+})

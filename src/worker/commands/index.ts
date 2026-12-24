@@ -37,7 +37,7 @@ const deckOverview = defineRead({
     trashCount: z.number().int(),
     settings: settingsSchema,
     theme: themeSchema,
-    release: z.string().describe('The version of POBdeck that is running.'),
+    release: z.string().describe('The version of BotDeck that is running.'),
   }),
   async run(_input, context) {
     const { db } = context

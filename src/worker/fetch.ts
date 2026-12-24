@@ -59,7 +59,7 @@ export async function fetchPublic(
       const response = await fetch(url, {
         redirect: 'manual',
         signal,
-        headers: { Accept: accept, 'User-Agent': 'POBdeck', ...headers },
+        headers: { Accept: accept, 'User-Agent': 'BotDeck', ...headers },
       })
       if (response.status === 304) return { bytes: null, headers: response.headers }
       const next = response.headers.get('Location')

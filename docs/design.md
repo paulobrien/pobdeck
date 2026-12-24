@@ -1,4 +1,4 @@
-# How POBdeck works
+# How BotDeck works
 
 The decisions behind the code, what was tested, and what is still open. For what it is meant to do, see the [requirements](PRD.md). To add to it, see [Modules](modules.md).
 
@@ -6,16 +6,17 @@ Last updated 22 December 2026. The build plans and trial reports that this repla
 
 ## The whole deck
 
-| Topic             | Decision                                                                                                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Agent sign-in     | `/mcp` stays behind Access, with Managed OAuth. Never make it public: anyone could then read and write the deck.                                                                            |
-| Token checks      | `Cf-Access-Jwt-Assertion` is verified with `jose` on every data and MCP request: signature, issuer and audience.                                                                            |
-| MCP server        | `createMcpHandler` from `agents`: stateless, over streamable HTTP, with no Durable Object. `agents` needs one exact version of `@modelcontextprotocol/server`, so upgrade the two together. |
-| Commands          | Each has a name, a Zod schema, a read or write flag and a handler. The web API and the MCP tools are both made from that list.                                                              |
-| Tools             | There are 39. The aim is under 40, so that agents choose well. A test checks it.                                                                                                            |
-| Live updates      | The page asks for new activity every few seconds. Access does not support WebSockets when it is enabled per Worker.                                                                         |
-| Design system     | What the deck needs is copied into `src/styles`. The design system is private, so a stranger's build could not install it.                                                                  |
-| Local development | A separate entry file supplies a made-up identity. The deployed Worker never imports it, and a check on the build confirms that.                                                            |
+| Topic             | Decision                                                                                                                                                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent sign-in     | `/mcp` stays behind Access, with Managed OAuth. Never make it public: anyone could then read and write the deck.                                                                                                                                                                                  |
+| Token checks      | `Cf-Access-Jwt-Assertion` is verified with `jose` on every data and MCP request: signature, issuer and audience.                                                                                                                                                                                  |
+| MCP server        | `createMcpHandler` from `agents`: stateless, over streamable HTTP, with no Durable Object. `agents` needs one exact version of `@modelcontextprotocol/server`, so upgrade the two together.                                                                                                       |
+| Commands          | Each has a name, a Zod schema, a read or write flag and a handler. The web API and the MCP tools are both made from that list.                                                                                                                                                                    |
+| Tools             | There are 39. The aim is under 40, so that agents choose well. A test checks it.                                                                                                                                                                                                                  |
+| Live updates      | The page asks for new activity every few seconds. Access does not support WebSockets when it is enabled per Worker.                                                                                                                                                                               |
+| Design system     | What the deck needs is copied into `src/styles`. The design system is private, so a stranger's build could not install it.                                                                                                                                                                        |
+| Local development | A separate entry file supplies a made-up identity. The deployed Worker never imports it, and a check on the build confirms that.                                                                                                                                                                  |
+| Name              | The project was called POBdeck until December 2026. The lower-case `pobdeck` stays in the repo, the Cloudflare resources, browser storage, file formats and old migrations, as changing it would cut existing decks off from their data. History shows the new name for what the deck did itself. |
 
 ## Changes and history
 
@@ -104,7 +105,7 @@ With our conversion, the differences were in form only and no words were lost. `
 
 ## Email to an agent
 
-- An agent such as Muse acts on email from addresses its owner has approved. So whoever can send from the deck can pass as the owner, and `agent_email_send` and `agent_email_update` are for the page only. Agents cannot undo a change to the addresses either.
+- An agent with its own address acts on email from addresses its owner has approved. So whoever can send from the deck can pass as the owner, and `agent_email_send` and `agent_email_update` are for the page only. Agents cannot undo a change to the addresses either.
 - The addresses are a record, so changing them is logged and can be undone. They are not secret, and an agent that reads the history can see them.
 - The `send_email` binding needs no address or domain, so every deck deploys with it, and the addresses are set on the page. Without a domain, Cloudflare refuses at the time of sending, and the deck says what to do.
 - A sent email is in the log without its words. It changed no record, so it cannot be undone.
