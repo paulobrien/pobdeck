@@ -1,3 +1,4 @@
+import { gallery } from './gallery.js'
 import { t } from '../../app/language.js'
 import { Images } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -127,6 +128,7 @@ function ImageResult({ id, onClose }: { id: string; onClose: () => void }) {
 }
 
 export default {
+  gallery,
   widgets: { image: ImageWidget, image_rotation: RotationWidget },
   screen: { name: 'images', title: 'Pictures', icon: Images, component: ImagesScreen },
   results: { image: { label: 'Picture', dialog: ImageResult } },

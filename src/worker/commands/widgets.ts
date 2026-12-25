@@ -252,6 +252,7 @@ export const widgetTypesList = defineRead({
         title: z.string(),
         description: z.string(),
         defaultSize: z.object({ w: z.number().int(), h: z.number().int() }),
+        defaultStyle: z.enum(STYLES),
         canFit: z.boolean().describe('Whether its height can be fit.'),
         settings: settings.describe('JSON schema for the settings.'),
       }),
@@ -261,11 +262,12 @@ export const widgetTypesList = defineRead({
     return {
       columns: COLUMNS,
       advice: ADVICE,
-      types: widgetTypes.map(({ type, title, description, size, fills, settings }) => ({
+      types: widgetTypes.map(({ type, title, description, size, style, fills, settings }) => ({
         type,
         title,
         description,
         defaultSize: size,
+        defaultStyle: style ?? 'card',
         canFit: !fills,
         settings: z.toJSONSchema(settings, { io: 'input' }) as Record<string, unknown>,
       })),

@@ -1,3 +1,4 @@
+import { gallery } from './gallery.js'
 import { t } from '../../app/language.js'
 import { CalendarDays } from 'lucide-react'
 import { ErrorMessage } from '../../app/action.js'
@@ -56,6 +57,7 @@ function MonthWidget({ widget }: { widget: Widget }) {
 }
 
 export default {
+  gallery,
   widgets: {
     calendar_today: TodayWidget,
     calendar_next: NextWidget,

@@ -1,3 +1,4 @@
+import { gallery } from './gallery.js'
 import { locale, t } from '../../app/language.js'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand, type Widget } from '../../app/api.js'
@@ -130,6 +131,7 @@ function ChartWidget({
 
 export default {
   editors: { icon: PageIconInput },
+  gallery,
   widgets: {
     text: TextWidget,
     number: NumberWidget,

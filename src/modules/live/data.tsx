@@ -1,6 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { CommandFailure, runCommand } from '../../app/api.js'
-import { useDeck, type NamedValue } from '../../app/deck.js'
+import { SampleContext, useDeck, type NamedValue } from '../../app/deck.js'
 import { translate } from '../../app/language.js'
 import { pick, type Json } from '../../shared/live.js'
 
@@ -92,7 +100,8 @@ function findReading(id: string): Reading {
 /** What several readings say, kept up to date while the page is open. */
 export function useReplies(ids: string[]): Map<string, Reply> {
   const { revision } = useDeck()
-  const key = [...new Set(ids.filter(Boolean))].sort().join('\n')
+  const sample = useContext(SampleContext)?.live_data
+  const key = [...new Set(sample ? [] : ids.filter(Boolean))].sort().join('\n')
   const shown = useMemo(() => (key ? key.split('\n').map(findReading) : []), [key])
   const listen = useCallback(
     (listener: () => void) => {
@@ -111,7 +120,11 @@ export function useReplies(ids: string[]): Map<string, Reply> {
   // The owner may have just changed the connection.
   useEffect(() => shown.forEach((reading) => void reading.load()), [shown, revision])
   return useMemo(
-    () => new Map(key ? key.split('\n').map((id, at) => [id, replies[at] ?? START]) : []),
+    () =>
+      sample
+        ? new Map(ids.map((id) => [id, { ...START, data: sample({}) as Json, readAt: '' }]))
+        : new Map(key ? key.split('\n').map((id, at) => [id, replies[at] ?? START]) : []),
+    // A sample never changes.
     [key, replies],
   )
 }

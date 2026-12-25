@@ -1,3 +1,4 @@
+import { gallery } from './gallery.js'
 import { ListChecks } from 'lucide-react'
 import { ErrorMessage } from '../../app/action.js'
 import { runCommand, type Widget } from '../../app/api.js'
@@ -134,6 +135,7 @@ function useBadge() {
 }
 
 export default {
+  gallery,
   widgets: { tasks_due: DueWidget, tasks_column: ColumnWidget, tasks_count: CountWidget },
   screen: { name: 'tasks', title: 'Tasks', icon: ListChecks, component: TasksScreen, useBadge },
   results: { task: { label: 'Task', dialog: TaskResult } },

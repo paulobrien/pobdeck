@@ -1,13 +1,19 @@
-import { t, translate, translateSetting } from './language.js'
-import { useId } from 'react'
+import { locale, t, translate, translateSetting } from './language.js'
+import { X } from 'lucide-react'
+import { useId, type ClipboardEvent } from 'react'
 import type { FieldSchema } from './api.js'
 import { MarkdownInput } from './markdown-input.js'
 import { useCommand } from './deck.js'
+import { Segments } from './filter-group.js'
 import { settingEditors } from './modules.js'
+import { readCells, readNumber } from '../shared/pasted.js'
 
 type Values = Record<string, unknown>
 
 const LONG_TEXT = 200
+/** Choices that fit beside each other: how many, and their letters together. */
+const FEW = 3
+const SHORT = 32
 const INPUT_TYPES: Record<string, string> = { uri: 'url', date: 'date', time: 'time' }
 
 export function initialValue(schema: FieldSchema): unknown {
@@ -21,6 +27,44 @@ export function initialValue(schema: FieldSchema): unknown {
   if (schema.type === 'boolean') return false
   // An empty number box holds an empty string until the owner types in it.
   return schema.enum?.[0] ?? ''
+}
+
+/** A few plain values for each item, which are quicker to fill in as a table. */
+function isTable({ items }: FieldSchema): boolean {
+  const columns = Object.values(items?.properties ?? {})
+  return (
+    columns.length > 1 &&
+    columns.length <= 3 &&
+    columns.every(({ type, enum: choices, editor, optionsFrom, when }) => {
+      const plain = type === 'string' || type === 'number' || type === 'boolean'
+      return plain && !choices && !editor && !optionsFrom && !when
+    })
+  )
+}
+
+const isBlank = (item: Values) =>
+  Object.values(item).every((value) => value === '' || value === false)
+
+/** The settings without the empty rows of a table. */
+export function withoutBlanks(schema: FieldSchema, values: Values): Values {
+  const kept = Object.entries(values).map(([name, value]) => {
+    const field = schema.properties?.[name]
+    if (!field || !isTable(field) || !Array.isArray(value)) return [name, value]
+    return [name, (value as Values[]).filter((item) => !isBlank(item))]
+  })
+  return Object.fromEntries(kept) as Values
+}
+
+/** Whether everything that must be filled in has been. */
+export function isComplete(schema: FieldSchema, values: Values): boolean {
+  return Object.entries(schema.properties ?? {}).every(([name, field]) => {
+    const value = values[name] ?? initialValue(field)
+    if (field.type === 'array') {
+      return (value as Values[]).every((item) => isComplete(field.items ?? {}, item))
+    }
+    if (field.type === 'number' || field.type === 'integer') return typeof value === 'number'
+    return value !== '' || field.default !== undefined
+  })
 }
 
 /** The fields for a settings schema. The Worker checks the values, so this only guides. */
@@ -66,7 +110,9 @@ interface FieldProps {
 function Field(props: FieldProps) {
   const { schema, label, required, value, values, onChange } = props
   const id = useId()
-  if (schema.type === 'array') return <ArrayField {...props} />
+  if (schema.type === 'array') {
+    return isTable(schema) ? <TableField {...props} /> : <ArrayField {...props} />
+  }
   if (schema.type === 'boolean') {
     return (
       <label className="flex items-center gap-2">
@@ -79,6 +125,24 @@ function Field(props: FieldProps) {
         {label}
       </label>
     )
+  }
+
+  if (schema.enum && schema.enum.length <= FEW) {
+    const names = schema.enum.map((option) => translateSetting(schema.labels?.[option] ?? option))
+    if (names.join('').length <= SHORT) {
+      return (
+        <div className="grid justify-items-start gap-2">
+          <span className="pds-label">{label}</span>
+          <Segments
+            label={label}
+            value={String(value)}
+            onValueChange={onChange}
+            options={schema.enum.map((option, index) => ({ value: option, label: names[index]! }))}
+          />
+          {schema.description && <p className="pds-hint">{translate(schema.description)}</p>}
+        </div>
+      )
+    }
   }
 
   // The picker shows the icons, so a list of their names is only for agents.
@@ -244,6 +308,137 @@ function ArrayField({ schema, label, value, values, onChange }: FieldProps) {
       >
         {t('Add item')}
       </button>
+    </fieldset>
+  )
+}
+
+/** Rows to type in, with an empty one always at the end. Cells from a spreadsheet can be pasted. */
+function TableField({ schema, label, value, onChange }: FieldProps) {
+  const items = value as Values[]
+  const itemSchema = schema.items ?? {}
+  const columns = Object.entries(itemSchema.properties ?? {})
+  const most = schema.maxItems ?? Infinity
+  const rows = items.length < most ? [...items, initialValue(itemSchema) as Values] : items
+  const headings = columns.map(([name, column]) => translateSetting(column.title ?? name))
+
+  function paste(event: ClipboardEvent, row: number, column: number) {
+    const cells = readCells(event.clipboardData.getData('text/plain'))
+    // One cell goes in as usual.
+    if (cells.length < 2 && cells[0]!.length < 2) return
+    event.preventDefault()
+    const comma = (1.5).toLocaleString(locale()).includes(',')
+    const read = cells.map((texts) => {
+      const found = texts.flatMap((text, index): [string, unknown][] => {
+        const [name, field] = columns[column + index] ?? []
+        if (!name || !field) return []
+        if (field.type === 'number') return [[name, readNumber(text, comma) ?? '']]
+        if (field.type === 'boolean') return [[name, /^(true|yes|x|1|✓)$/i.test(text)]]
+        return [[name, text.slice(0, field.maxLength)]]
+      })
+      return Object.fromEntries(found) as Values
+    })
+    const [first] = read
+    // The headings of the columns come too if they were chosen.
+    const hasNumber = columns.some(([name, { type }]) => type === 'number' && name in first!)
+    const headed =
+      read.length > 1 &&
+      hasNumber &&
+      columns.every(([name, { type }]) => type !== 'number' || first![name] === '')
+    const next = [...items]
+    for (const [index, values] of read.slice(headed ? 1 : 0).entries()) {
+      if (row + index >= most) break
+      next[row + index] = {
+        ...((next[row + index] ?? initialValue(itemSchema)) as Values),
+        ...values,
+      }
+    }
+    onChange(next)
+  }
+
+  const set = (row: number, name: string, changed: unknown) =>
+    onChange(
+      row < items.length
+        ? items.with(row, { ...items[row], [name]: changed })
+        : [...items, { ...rows[row], [name]: changed }],
+    )
+
+  return (
+    <fieldset className="grid grid-cols-[minmax(0,1fr)] gap-2">
+      <legend className="pds-label mb-2">{label}</legend>
+      <div className="deck-cells">
+        <table>
+          <thead>
+            <tr>
+              {headings.map((heading, index) => (
+                <th key={index} scope="col" data-type={columns[index]![1].type}>
+                  {heading}
+                </th>
+              ))}
+              <th>
+                <span className="sr-only">{t('Remove')}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((item, row) => (
+              <tr key={row}>
+                {columns.map(([name, column], index) => {
+                  const cell = {
+                    'aria-label': `${headings[index]} ${row + 1}`,
+                    required: column.default === undefined && !isBlank(item),
+                    onPaste: (event: ClipboardEvent) => paste(event, row, index),
+                  }
+                  return (
+                    <td key={name} data-type={column.type}>
+                      {column.type === 'boolean' ? (
+                        <input
+                          {...cell}
+                          required={false}
+                          type="checkbox"
+                          className="deck-checkbox"
+                          checked={item[name] === true}
+                          onChange={(event) => set(row, name, event.target.checked)}
+                        />
+                      ) : column.type === 'number' ? (
+                        <input
+                          {...cell}
+                          type="number"
+                          step="any"
+                          value={String(item[name] ?? '')}
+                          onChange={({ target }) =>
+                            set(row, name, target.value === '' ? '' : Number(target.value))
+                          }
+                        />
+                      ) : (
+                        <input
+                          {...cell}
+                          maxLength={column.maxLength}
+                          value={String(item[name] ?? '')}
+                          onChange={(event) => set(row, name, event.target.value)}
+                        />
+                      )}
+                    </td>
+                  )
+                })}
+                <td>
+                  {row < items.length && (
+                    <button
+                      type="button"
+                      className="deck-cell-remove"
+                      aria-label={t('Remove item {number}', { number: row + 1 })}
+                      title={t('Remove')}
+                      onClick={() => onChange(items.toSpliced(row, 1))}
+                    >
+                      <X aria-hidden="true" />
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="pds-hint">{t('Type here, or paste rows from a spreadsheet.')}</p>
     </fieldset>
   )
 }

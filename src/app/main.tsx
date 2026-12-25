@@ -262,7 +262,7 @@ function App() {
         {navigation && phone && <BottomBar {...navigation} />}
       </div>
       <NewVersion />
-      {open === 'add' && dashboard && <AddWidgetDialog dashboard={dashboard.id} onClose={close} />}
+      {open === 'add' && dashboard && <AddWidgetDialog dashboard={dashboard} onClose={close} />}
       {open === 'dashboard' && <NameDialog dashboard={undefined} onClose={close} />}
       {open === 'theme' && deck && <ThemeDialog settings={deck.settings} onClose={close} />}
       {open === 'palette' && deck && (

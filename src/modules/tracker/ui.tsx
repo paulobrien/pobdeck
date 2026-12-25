@@ -1,3 +1,4 @@
+import { gallery } from './gallery.js'
 import { plural, t } from '../../app/language.js'
 import { Radar } from 'lucide-react'
 import { ErrorMessage } from '../../app/action.js'
@@ -124,6 +125,7 @@ function useBadge() {
 }
 
 export default {
+  gallery,
   widgets: {
     tracker_attention: AttentionWidget,
     tracker_items: ItemsWidget,

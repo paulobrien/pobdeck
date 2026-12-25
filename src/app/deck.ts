@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ComponentType } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import type { PageName } from '../shared/pages.js'
+import type { IconName } from '../shared/icons.js'
 import type { Message } from './language.js'
 import { CommandFailure, runCommand, type Settings, type Widget } from './api.js'
 
@@ -28,6 +29,9 @@ export const useDeck = () => useContext(DeckContext)
 
 const RETRY_MS = 10_000
 
+/** Made-up answers to commands, for showing widgets that have nothing of the owner's to show. */
+export const SampleContext = createContext<Record<string, (input: any) => unknown> | null>(null)
+
 /** Runs a read command, and again whenever the deck changes or a new day starts. */
 export function useCommand<Result>(name: string, input: object = {}) {
   const { revision, today } = useDeck()
@@ -35,8 +39,10 @@ export function useCommand<Result>(name: string, input: object = {}) {
   const [error, setError] = useState<Error | null>(null)
   const [tries, setTries] = useState(0)
   const body = JSON.stringify(input)
+  const sample = useContext(SampleContext)?.[name]
 
   useEffect(() => {
+    if (sample) return
     let current = true
     let timer: ReturnType<typeof setTimeout> | undefined
     runCommand<Result>(name, JSON.parse(body)).then(
@@ -59,7 +65,8 @@ export function useCommand<Result>(name: string, input: object = {}) {
       current = false
       clearTimeout(timer)
     }
-  }, [name, body, revision, today, tries])
+  }, [name, body, revision, today, tries, sample])
+  if (sample) return { data: sample(input) as Result, error: null, code: null }
   return {
     data,
     error: error && error.message,
@@ -96,10 +103,45 @@ export interface SettingsSection {
   component: ComponentType
 }
 
+export type GalleryGroup =
+  | 'Calendar'
+  | 'Tasks and habits'
+  | 'Notes'
+  | 'Tracker'
+  | 'Live data'
+  | 'Words and numbers'
+  | 'Pictures'
+  | 'Web pages and code'
+
+/** How the page for choosing a widget shows one type of it. */
+export interface GalleryEntry {
+  group: GalleryGroup
+  /** A few words for the owner. The description in `module.ts` is for agents. */
+  about: Message
+  /** Stands for it if there is nothing to show. */
+  icon: IconName
+  /** Puts it among those suggested, lowest first. */
+  suggested?: number
+  /** Settings for its picture, given what `own` found. */
+  settings?: (own: any) => Record<string, unknown>
+  /** The owner's things that its picture shows, and made-up ones for when there are none. */
+  own?: {
+    command: string
+    input: (today: string) => object
+    isEmpty: (data: any) => boolean
+    /** By the name of each command that the widget runs. */
+    sample?: (today: string) => Record<string, (input: any) => unknown>
+  }
+  /** In place of a picture of what is being set up, for a type that cannot show one. */
+  noPreview?: Message
+}
+
 /** What a module's `ui.tsx` exports: a component for each of its widget types. */
 export interface ModuleUi {
   // Each component knows the settings of its own type, which the Worker has checked.
   widgets?: Record<string, ComponentType<{ widget: Widget<any> }>>
+  /** How each of its widget types looks where the owner chooses one. */
+  gallery?: Record<string, GalleryEntry>
   /** Widget types that draw their own title, or none. */
   ownTitle?: string[]
   /** Its part of the Settings page. */

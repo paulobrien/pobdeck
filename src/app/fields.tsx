@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { LABEL_COLOURS, type LabelColour } from '../shared/colours.js'
 import { t, type Message } from './language.js'
@@ -62,6 +63,36 @@ export function ColourSelect({
         </option>
       ))}
     </select>
+  )
+}
+
+/** The colours as buttons, for when seeing them matters. */
+export function ColourPicker({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: LabelColour
+  onChange: (colour: LabelColour) => void
+}) {
+  return (
+    <div role="group" aria-label={label} className="deck-swatches">
+      {LABEL_COLOURS.map((colour) => (
+        <button
+          key={colour}
+          type="button"
+          className="deck-swatch"
+          data-colour={colour}
+          aria-label={t(COLOUR_NAMES[colour])}
+          title={t(COLOUR_NAMES[colour])}
+          aria-pressed={colour === value}
+          onClick={() => onChange(colour)}
+        >
+          {colour === value && <Check aria-hidden="true" />}
+        </button>
+      ))}
+    </div>
   )
 }
 

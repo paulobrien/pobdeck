@@ -1,3 +1,4 @@
+import { gallery } from './gallery.js'
 import { locale, plural, t } from '../../app/language.js'
 import { Flame } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -100,6 +101,7 @@ function HabitResult({ id, onClose }: { id: string; onClose: () => void }) {
 }
 
 export default {
+  gallery,
   widgets: {
     habits_today: TodayWidget,
     habit_streak: StreakWidget,

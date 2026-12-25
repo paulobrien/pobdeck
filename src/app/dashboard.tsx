@@ -22,11 +22,9 @@ import {
 } from '../shared/grid.js'
 import { ErrorMessage, useAction } from './action.js'
 import { runCommand, type DashboardInfo, type Widget } from './api.js'
-import { Boundary } from './boundary.js'
 import { useDeck } from './deck.js'
-import { Heading } from './icons.js'
 import { useNaturalHeights } from './measure.js'
-import { ownTitles, widgetComponents } from './modules.js'
+import { WidgetContent } from './widget-content.js'
 import { EditWidgetDialog } from './widget-dialogs.js'
 
 // Pixels from the edge of the window, and pixels a frame.
@@ -278,12 +276,7 @@ export function Dashboard({
                   onEdit={() => setOpened(widget)}
                 />
               )}
-              {widget.title && !ownTitles.has(widget.type) && (
-                <Heading icon={widget.icon} colour={widget.colour}>
-                  {widget.title}
-                </Heading>
-              )}
-              <WidgetBody widget={widget} />
+              <WidgetContent widget={widget} />
               {editing && (
                 <button
                   {...handleProps(widget, 'resize')}
@@ -304,23 +297,6 @@ export function Dashboard({
         <EditWidgetDialog widget={opened} dashboards={dashboards} onClose={() => setOpened(null)} />
       )}
     </>
-  )
-}
-
-function WidgetBody({ widget }: { widget: Widget }) {
-  const Component = widgetComponents[widget.type]
-  return (
-    <div className="deck-widget-body">
-      <div className="deck-widget-content">
-        {Component ? (
-          <Boundary>
-            <Component widget={widget} />
-          </Boundary>
-        ) : (
-          <p className="pds-hint">{t('This widget’s module is no longer part of the deck.')}</p>
-        )}
-      </div>
-    </div>
   )
 }
 

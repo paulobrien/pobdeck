@@ -84,6 +84,8 @@ export interface WidgetType {
   type: string
   title: string
   description: string
+  defaultSize: { w: number; h: number }
+  defaultStyle: Style
   canFit: boolean
   settings: FieldSchema
 }

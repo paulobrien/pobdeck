@@ -1,3 +1,4 @@
+import { gallery } from './gallery.js'
 import { plural, t } from '../../app/language.js'
 import { NotebookText } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
@@ -306,6 +307,7 @@ function NotePicker({
 }
 
 export default {
+  gallery,
   widgets: {
     notes: NotesWidget,
     note_pinned: PinnedWidget,

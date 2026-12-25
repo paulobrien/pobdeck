@@ -502,7 +502,13 @@
     background: transparent;
     color: var(--pds-navigation-muted);
     font: inherit;
+    text-align: start;
+    white-space: nowrap;
     cursor: pointer;
+  }
+  .pds-side-nav-search > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .pds-side-nav-search > svg {
     flex: none;
