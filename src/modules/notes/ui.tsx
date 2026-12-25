@@ -1,4 +1,5 @@
 import { plural, t } from '../../app/language.js'
+import { NotebookText } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand, type Widget } from '../../app/api.js'
@@ -311,7 +312,13 @@ export default {
     notes_recent: RecentWidget,
     note_capture: CaptureWidget,
   },
-  screen: { name: 'notes', title: 'Notes', component: NotesScreen, wide: true },
+  screen: {
+    name: 'notes',
+    title: 'Notes',
+    icon: NotebookText,
+    component: NotesScreen,
+    fills: true,
+  },
   results: { note: { label: 'Note', address: addressOf } },
   dayPage: { label: 'Daily note', address: (date) => addressOf(dailyId(date)) },
   exportFiles: (records, pictures) =>

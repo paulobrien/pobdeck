@@ -345,7 +345,7 @@ function WidgetTools({
 
   return (
     <>
-      <div className="flex gap-1" role="group" aria-label={t('Change {name}', { name })}>
+      <div className="deck-widget-tools" role="group" aria-label={t('Change {name}', { name })}>
         <button
           {...moveProps}
           className="deck-handle deck-move"

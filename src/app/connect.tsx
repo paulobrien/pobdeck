@@ -39,8 +39,8 @@ export function Connect() {
   )
 
   return (
-    <section className="grid gap-3">
-      <h3 className="pds-card-title">{t('Connect an agent')}</h3>
+    <section className="pds-card pds-card-lg grid gap-3">
+      <h2 className="pds-card-title">{t('Connect an agent')}</h2>
       <p>
         {rich(
           'Add this address to your agent as an MCP server that uses OAuth. For one that should only read, add {ending} to the end.',

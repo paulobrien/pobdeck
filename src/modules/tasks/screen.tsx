@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ErrorMessage } from '../../app/action.js'
 import { useDeck } from '../../app/deck.js'
 import { ViewLinks } from '../../app/filter-group.js'
+import { PageHeader } from '../../app/page-header.js'
 import { t, type Message } from '../../app/language.js'
 import { Board } from './board.js'
 import { SetupDialog } from './setup-dialog.js'
@@ -37,7 +38,7 @@ export function TasksScreen({ path }: { path: string }) {
   return (
     <>
       {error}
-      <div className="flex flex-wrap items-center gap-2">
+      <PageHeader title={t('Tasks')}>
         <ViewLinks
           label={t('Task views')}
           current={path === 'board' ? 'board' : ''}
@@ -69,7 +70,7 @@ export function TasksScreen({ path }: { path: string }) {
         >
           {t('Columns and categories')}
         </button>
-      </div>
+      </PageHeader>
       {path === 'board' ? (
         <Board
           columns={columns}

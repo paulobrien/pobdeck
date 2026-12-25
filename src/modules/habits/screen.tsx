@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
 import { useDeck } from '../../app/deck.js'
+import { PageHeader } from '../../app/page-header.js'
 import { Empty } from '../../app/empty.js'
 import { t } from '../../app/language.js'
 import { DAY_NAMES } from '../../app/fields.js'
@@ -49,14 +50,16 @@ export function HabitsScreen() {
 
   return (
     <>
+      <PageHeader title={t('Habits')}>
+        <button
+          type="button"
+          className="pds-button pds-button-primary"
+          onClick={() => setEditing('new')}
+        >
+          {t('Add habit')}
+        </button>
+      </PageHeader>
       <ErrorMessage error={error} />
-      <button
-        type="button"
-        className="pds-button pds-button-primary justify-self-start"
-        onClick={() => setEditing('new')}
-      >
-        {t('Add habit')}
-      </button>
       {data.habits.length === 0 && (
         <Empty title={t('No habits yet')}>{t('Add one here, or ask an agent to.')}</Empty>
       )}

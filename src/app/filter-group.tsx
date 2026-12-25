@@ -65,3 +65,60 @@ export function ViewLinks({
     </nav>
   )
 }
+
+/** The design system's SegmentedControl. It switches between views of the same things. */
+export function Segments<Value extends string>({
+  label,
+  options,
+  value,
+  onValueChange,
+}: {
+  label: string
+  options: readonly { value: Value; label: ReactNode; icon?: ReactNode }[]
+  value: Value
+  onValueChange: (value: Value) => void
+}) {
+  return (
+    <div role="group" aria-label={label} className="pds-segments">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          className="pds-segment"
+          aria-pressed={option.value === value}
+          onClick={() => onValueChange(option.value)}
+        >
+          {option.icon}
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** The same look for views that each have their own address. */
+export function ViewSegments({
+  label,
+  views,
+  current,
+}: {
+  label: string
+  views: { id: string; label: string; href: string; icon?: ReactNode }[]
+  current: string
+}) {
+  return (
+    <nav aria-label={label} className="pds-segments">
+      {views.map(({ id, label, href, icon }) => (
+        <a
+          key={id}
+          href={href}
+          className="pds-segment"
+          aria-current={id === current ? 'page' : undefined}
+        >
+          {icon}
+          {label}
+        </a>
+      ))}
+    </nav>
+  )
+}

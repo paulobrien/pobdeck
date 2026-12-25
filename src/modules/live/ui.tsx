@@ -1,3 +1,4 @@
+import { Plug } from 'lucide-react'
 import type { ModuleUi } from '../../app/deck.js'
 import { Connections } from './connections.js'
 import { useNamedValues } from './data.js'
@@ -12,6 +13,6 @@ export default {
     live_chart: LiveChart,
   },
   editors,
-  settings: Connections,
+  settings: { name: 'live', title: 'Live data', icon: Plug, component: Connections },
   useNamedValues,
 } satisfies ModuleUi

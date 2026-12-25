@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { LANGUAGE_CODES, LANGUAGES } from '../../shared/language.js'
 import { isTimeZone, todayIn } from '../../shared/dates.js'
+import { arrangePages, PAGES } from '../../shared/pages.js'
 import { defineWrite } from './define.js'
 import { CommandError } from './errors.js'
 import { findRecord, recordFields, type RecordType, type StoredRecord } from './store.js'
@@ -20,6 +21,9 @@ const settingsData = z.object({
   dayStart: z.number().int().default(0),
   // Settings saved before there was a choice of language have none.
   language: z.enum(['system', ...LANGUAGE_CODES]).default('system'),
+  // Settings saved before the side bar have none. A page can go from a later version, so its name
+  // is only checked when it is chosen.
+  pages: z.array(z.object({ page: z.string(), shown: z.boolean() })).default([]),
 })
 type SettingsData = z.infer<typeof settingsData>
 
@@ -41,14 +45,17 @@ export const agentEmailType: RecordType<z.infer<typeof agentEmailData>> = {
   ownerOnly: true,
 }
 
+const pageChoices = z.array(z.object({ page: z.enum(PAGES), shown: z.boolean() }))
+
 export const settingsSchema = settingsData.extend({
+  pages: pageChoices.describe('The pages in the side bar, in order, with any that are left out.'),
   version: recordFields.version,
   updatedAt: recordFields.updatedAt,
   updatedBy: recordFields.updatedBy,
 })
 
 const toSettings = ({ data, ...record }: StoredRecord<SettingsData>) =>
-  settingsSchema.parse({ ...record, ...data })
+  settingsSchema.parse({ ...record, ...data, pages: arrangePages(data.pages) })
 
 export const readSettings = async (db: D1Database) =>
   toSettings(await findRecord(db, settingsType, SETTINGS_ID))
@@ -95,10 +102,21 @@ export const settingsUpdate = defineWrite({
       .describe(
         `The language of the page’s own words, or system to follow the browser. ${LANGUAGE_CODES.map((code) => `${code} is ${LANGUAGES[code].name}`).join(', ')}.`,
       ),
+    pages: pageChoices
+      .min(1)
+      .max(PAGES.length)
+      .optional()
+      .describe(
+        'Pages to put first in the side bar, in this order, and whether each is shown. Any left out of the list follow as they were. A page that is not shown still opens from search.',
+      ),
   }),
   output: z.object({ settings: settingsSchema }),
   destructive: true,
-  async prepare({ version, name, appearance, theme, timeZone, dayStart, language }, { db }, draft) {
+  async prepare(
+    { version, name, appearance, theme, timeZone, dayStart, language, pages },
+    { db },
+    draft,
+  ) {
     const before = await findRecord(db, settingsType, SETTINGS_ID)
     if (theme !== undefined && (await resolveTheme(db, theme)).id !== theme) {
       throw new CommandError('not_found', 'There is no theme with this id. See themes_list.')
@@ -110,6 +128,7 @@ export const settingsUpdate = defineWrite({
       timeZone: timeZone ?? before.data.timeZone,
       dayStart: dayStart ?? before.data.dayStart,
       language: language ?? before.data.language,
+      pages: pages ? arrangePages([...pages, ...before.data.pages]) : before.data.pages,
     }
     return {
       summary: 'Changed the settings',

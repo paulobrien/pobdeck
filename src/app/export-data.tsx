@@ -69,8 +69,8 @@ export function ExportData() {
     })
 
   return (
-    <section className="grid gap-3">
-      <h3 className="pds-card-title">{t('Your data')}</h3>
+    <section className="pds-card pds-card-lg grid gap-3">
+      <h2 className="pds-card-title">{t('Your data')}</h2>
       <p className="pds-hint">
         {t(
           'Download everything on the deck, with its pictures, as a ZIP. Keep it somewhere private.',

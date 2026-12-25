@@ -1,9 +1,5 @@
 /* The dashboard grid, its editing controls and dialogs. Values come from tokens only. */
 @layer components {
-  .deck-page-title {
-    font: var(--pds-type-page);
-    letter-spacing: var(--pds-tracking-page);
-  }
   /* The same as a chosen tab in the design system. */
   .deck-toggle:is([aria-pressed='true'], [aria-current='page']) {
     --pds-button-hover: var(--pds-selected);
@@ -68,9 +64,6 @@
     border-color: transparent;
     border-radius: 0;
     box-shadow: none;
-  }
-  .deck-grid[data-editing] .deck-widget[data-style='plain'] {
-    border: 1px dashed var(--pds-border);
   }
   .deck-widget-body {
     flex: 1;
@@ -149,6 +142,34 @@
   .deck-move {
     cursor: move;
     touch-action: none;
+  }
+  /* Over the edge of the widget, so that its content stays where it is. */
+  .deck-widget-tools {
+    position: absolute;
+    top: calc(-1 * var(--pds-space-4));
+    right: var(--pds-space-4);
+    z-index: 2;
+    display: flex;
+    padding: 2px;
+    background: var(--pds-surface-raised);
+    border: 1px solid var(--pds-border);
+    border-radius: var(--pds-radius-control);
+    box-shadow: var(--pds-shadow-floating);
+  }
+  .deck-grid[data-editing] .deck-widget {
+    outline: 1px dashed var(--pds-input-border);
+    outline-offset: -1px;
+  }
+  .deck-grid[data-editing] .deck-widget:is(:hover, :focus-within) {
+    z-index: 1;
+    outline: 2px solid var(--pds-ring);
+  }
+  /* A mouse shows the tools of what it points at, and Tab those of where it is. */
+  @media (hover: hover) {
+    .deck-widget:not(:hover, :focus-within, [data-dragging])
+      > :is(.deck-widget-tools, .deck-resize) {
+      opacity: 0;
+    }
   }
   .deck-resize {
     position: absolute;
@@ -309,51 +330,323 @@
     gap: var(--pds-space-3) var(--pds-space-4);
     pointer-events: auto;
   }
+  .deck-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    min-height: 100dvh;
+  }
+  .deck-side-bar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
   .deck-app {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--pds-space-6);
-    max-width: 80rem;
-    margin-inline: auto;
-    padding: var(--pds-space-4);
+    align-content: start;
+    gap: var(--pds-space-4);
+    min-width: 0;
+    padding: 0 var(--pds-space-4) var(--pds-space-4);
+    outline: none;
   }
-  .deck-app[data-wide] {
-    max-width: none;
+  .deck-page-header {
+    min-height: var(--pds-space-16);
+    padding-block: var(--pds-space-3);
+  }
+  .deck-page-header .pds-toolbar {
+    margin-inline-start: auto;
+  }
+  .pds-toolbar :is(select, .pds-input) {
+    width: auto;
+    max-width: 100%;
+  }
+  /* The first thing the Tab key reaches, and out of sight until then. */
+  .deck-skip {
+    position: fixed;
+    top: var(--pds-space-2);
+    left: var(--pds-space-2);
+    z-index: 20;
+    padding: var(--pds-space-2) var(--pds-space-4);
+    border-radius: var(--pds-radius-control);
+    background: var(--pds-surface-raised);
+    color: var(--pds-foreground);
+    box-shadow: var(--pds-shadow-floating);
+    font: var(--pds-type-label);
+  }
+  .deck-skip:not(:focus) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .deck-clip {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   @media (min-width: 48rem) {
+    .deck-shell {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
     .deck-app {
-      padding: var(--pds-space-8);
+      padding: 0 var(--pds-space-8) var(--pds-space-8);
     }
-    .deck-app[data-wide] {
-      padding: var(--pds-space-4) var(--pds-space-6);
-      gap: var(--pds-space-4);
+    .deck-app[data-fills] {
+      padding: 0;
+      gap: 0;
     }
-  }
-  .deck-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--pds-space-1);
   }
   @media (max-width: 47.99rem) {
-    .deck-header-button {
-      width: var(--pds-control-md);
-      padding-inline: 0;
+    .deck-app {
+      /* Clear of the bar at the foot. */
+      padding-bottom: calc(var(--pds-space-16) + var(--pds-space-4) + env(safe-area-inset-bottom));
     }
-    /* One row that scrolls to the edges of the screen, so that the page starts higher. */
-    .deck-tabs {
+    .deck-page-header {
       flex-wrap: nowrap;
+      gap: var(--pds-space-2);
+    }
+    .deck-page-header:has(.pds-segments, .pds-filter-group, select) {
+      flex-wrap: wrap;
+    }
+    .deck-new-version {
+      bottom: calc(var(--pds-space-16) + var(--pds-space-2) + env(safe-area-inset-bottom));
+    }
+  }
+  /* A link in a list of places, on the page's own background. */
+  .deck-nav-link {
+    display: flex;
+    align-items: center;
+    gap: var(--pds-space-3);
+    min-height: var(--pds-control-toolbar);
+    padding-inline: var(--pds-space-3);
+    border-radius: var(--pds-radius-tile);
+    font: var(--pds-type-label);
+  }
+  .deck-nav-link:hover {
+    background: var(--pds-hover);
+  }
+  .deck-nav-link[aria-current] {
+    background: var(--pds-selected);
+    color: var(--pds-primary);
+  }
+  .deck-nav-link:focus-visible {
+    outline: 2px solid var(--pds-ring);
+    outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .deck-nav-link {
+      min-height: var(--pds-control-lg);
+    }
+  }
+  .deck-more {
+    display: grid;
+    gap: var(--pds-space-2);
+  }
+  .deck-more > ul + ul {
+    padding-top: var(--pds-space-2);
+    border-top: 1px solid var(--pds-border);
+  }
+
+  /* Takes the place of the page's header while a dashboard is being arranged. */
+  .deck-edit-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pds-space-2) var(--pds-space-4);
+    margin-inline: calc(-1 * var(--pds-space-4));
+    padding: var(--pds-space-3) var(--pds-space-4);
+    background: var(--pds-selected);
+    border-bottom: 1px solid var(--pds-border);
+  }
+  .deck-edit-bar > h1 {
+    font: var(--pds-type-section);
+    overflow-wrap: anywhere;
+  }
+  .deck-edit-bar > .pds-hint {
+    margin-inline-start: auto;
+    color: var(--pds-foreground);
+  }
+  @media (min-width: 48rem) {
+    .deck-edit-bar {
+      margin-inline: calc(-1 * var(--pds-space-8));
+      padding-inline: var(--pds-space-8);
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .deck-edit-bar {
+      position: static;
+    }
+    .deck-edit-bar > .pds-hint {
+      margin: 0;
+    }
+    .deck-edit-done {
+      position: fixed;
+      right: var(--pds-space-4);
+      bottom: calc(var(--pds-space-16) + var(--pds-space-2) + env(safe-area-inset-bottom));
+      z-index: 6;
+    }
+    .deck-edit-done .pds-button {
+      background: var(--pds-surface-raised);
+      box-shadow: var(--pds-shadow-floating);
+    }
+  }
+
+  .deck-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--pds-space-4) var(--pds-space-8);
+  }
+  .deck-settings-nav {
+    display: grid;
+    gap: 2px;
+  }
+  .deck-settings-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--pds-space-6);
+    max-width: 48rem;
+  }
+  .deck-setting {
+    display: grid;
+    gap: var(--pds-space-2) var(--pds-space-6);
+    align-items: center;
+    padding-block: var(--pds-space-4);
+    border-top: 1px solid var(--pds-border);
+  }
+  .deck-setting:last-child {
+    padding-bottom: 0;
+  }
+  .pds-card-title + .deck-setting {
+    margin-top: var(--pds-space-3);
+  }
+  .deck-page-choices {
+    margin-top: var(--pds-space-3);
+  }
+  .deck-page-choices > li {
+    display: flex;
+    align-items: center;
+    gap: var(--pds-space-1);
+    padding-block: var(--pds-space-1);
+    border-top: 1px solid var(--pds-border);
+  }
+  .deck-page-choices label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--pds-space-3);
+    min-height: var(--pds-control-sm);
+  }
+  .deck-page-choices [aria-disabled='true'] {
+    color: var(--pds-disabled-foreground);
+    cursor: not-allowed;
+  }
+  @media (min-width: 48rem) {
+    .deck-settings {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+    .deck-setting {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .deck-settings-nav {
+      display: flex;
       margin-inline: calc(var(--pds-space-4) * -1);
-      padding-inline: var(--pds-space-4);
-      /* Room for focus outlines, which scrolling would cut off. */
-      padding-block: var(--pds-space-1);
+      padding: var(--pds-space-1) var(--pds-space-4);
       overflow-x: auto;
       scrollbar-width: none;
-    }
-    .deck-tabs .pds-button {
       white-space: nowrap;
     }
-    .deck-app {
-      gap: var(--pds-space-4);
+  }
+
+  .deck-history {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--pds-space-4);
+  }
+  .deck-history-day {
+    padding-bottom: var(--pds-space-2);
+    border-bottom: 1px solid var(--pds-input-border);
+    font: var(--pds-type-label);
+    font-weight: 600;
+  }
+  .deck-history-entry {
+    display: grid;
+    grid-template-columns: 4rem 8rem 16rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--pds-space-1) var(--pds-space-3);
+    min-height: var(--pds-control-lg);
+    padding-block: var(--pds-space-1);
+    border-bottom: 1px solid var(--pds-border);
+  }
+  .deck-history-entry[data-trash] {
+    grid-template-columns: 8rem minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .deck-history-entry:last-child {
+    border-bottom: 0;
+  }
+  .deck-history-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--pds-space-1);
+  }
+  .deck-history-details {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--pds-space-3);
+    padding-block: var(--pds-space-2);
+  }
+  .deck-who {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pds-space-2);
+    min-width: 0;
+    font: var(--pds-type-label);
+  }
+  .deck-who > svg {
+    flex: none;
+    width: var(--pds-space-4);
+    height: var(--pds-space-4);
+  }
+  @media (max-width: 74.99rem) {
+    .deck-history-entry {
+      grid-template-columns: 4rem 7rem minmax(0, 1fr) auto;
+    }
+    .deck-history-entry:not([data-trash]) > .deck-history-title {
+      grid-row: 2;
+      grid-column: 3;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .deck-history-entry,
+    .deck-history-entry[data-trash] {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding-block: var(--pds-space-3);
+    }
+    .deck-history-entry > .deck-who {
+      grid-row: 1;
+      grid-column: 1;
+    }
+    .deck-history-entry > time {
+      grid-row: 1;
+      grid-column: 2;
+    }
+    .deck-history-entry > :not(.deck-who, time),
+    .deck-history-entry:not([data-trash]) > .deck-history-title {
+      grid-row: auto;
+      grid-column: 1 / -1;
+    }
+    .deck-history-actions {
+      justify-content: flex-start;
     }
   }
   .deck-button-icon {
@@ -587,7 +880,7 @@
   /* One thing at a time on a phone: the list, or a note with nothing above it. */
   @media (max-width: 47.99rem) {
     .deck-notes[data-open] > .deck-notes-side,
-    .deck-app:has(.deck-notes[data-open]) > :is(.deck-app-header, .deck-app-tabs) {
+    .deck-shell:has(.deck-notes[data-open]) > .pds-bottom-nav {
       /* Stronger than the layout classes that they also have. */
       display: none !important;
     }
@@ -1971,6 +2264,20 @@
   }
   .deck-dialog::backdrop {
     background: var(--pds-overlay);
+  }
+  .deck-dialog-lg {
+    width: min(100% - var(--pds-space-8), 68rem);
+  }
+  .deck-dialog-xl {
+    width: min(100% - var(--pds-space-8), 74rem);
+  }
+  /* At the foot of a phone, in reach of a thumb. */
+  .deck-dialog-sheet {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 0;
+    border-radius: var(--pds-radius-card) var(--pds-radius-card) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
   }
   .deck-dialog-side {
     margin-right: var(--pds-space-4);

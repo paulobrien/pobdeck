@@ -28,8 +28,8 @@ export function Connections() {
   const { data, error } = useCommand<{ sources: Source[] }>('live_sources')
   const [open, setOpen] = useState<Source | 'new' | null>(null)
   return (
-    <section className="grid gap-3">
-      <h3 className="pds-card-title">{t('Live data')}</h3>
+    <section className="pds-card pds-card-lg grid gap-3">
+      <h2 className="pds-card-title">{t('Live data')}</h2>
       <p className="pds-hint">
         {t(
           'Connect a service that has an API, then show what it says in live widgets, charts and custom HTML.',

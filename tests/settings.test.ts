@@ -1,5 +1,6 @@
 import { version } from '../package.json'
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { arrangePages } from '../src/shared/pages.js'
 import { command, configuredEnv, countSaved, ok, refused, send, signToken } from './helpers.js'
 
 const read = async () =>
@@ -50,4 +51,33 @@ it('installs under its own name, and only for the owner', async () => {
 
 it('says which release is running', async () => {
   expect(await ok('deck_overview', {})).toMatchObject({ release: version })
+})
+
+describe('pages in the side bar', () => {
+  const pages = async () =>
+    (await ok<{ settings: { pages: { page: string; shown: boolean }[] } }>('deck_overview', {}))
+      .settings.pages
+  const names = async () => (await pages()).map(({ page, shown }) => (shown ? page : `-${page}`))
+
+  it('all start shown, and those chosen come first', async () => {
+    expect(await names()).toEqual(['calendar', 'tasks', 'notes', 'habits', 'tracker', 'images'])
+    await ok('settings_update', {
+      version: 1,
+      pages: [
+        { page: 'notes', shown: true },
+        { page: 'images', shown: false },
+      ],
+    })
+    expect(await names()).toEqual(['notes', '-images', 'calendar', 'tasks', 'habits', 'tracker'])
+    // One that is not mentioned keeps what was chosen for it.
+    await ok('settings_update', { version: 2, pages: [{ page: 'tasks', shown: true }] })
+    expect(await names()).toEqual(['tasks', 'notes', '-images', 'calendar', 'habits', 'tracker'])
+  })
+
+  it('must exist', async () => {
+    const pages = [{ page: 'shop', shown: true }]
+    await refused('settings_update', { version: 1, pages }, 400, /invalid_input/)
+    // A page can go from a later version, which must still read what was saved.
+    expect(arrangePages([{ page: 'shop', shown: true }])).toHaveLength(6)
+  })
 })

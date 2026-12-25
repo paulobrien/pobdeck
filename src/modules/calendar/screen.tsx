@@ -5,6 +5,7 @@ import { ErrorMessage } from '../../app/action.js'
 import { Agenda, AgendaEvent } from '../../app/agenda.js'
 import { useDeck } from '../../app/deck.js'
 import { ViewLinks } from '../../app/filter-group.js'
+import { PageHeader } from '../../app/page-header.js'
 import { dayPages } from '../../app/modules.js'
 import { LoadRecord } from '../../app/record.js'
 import { datePart } from '../../app/times.js'
@@ -112,7 +113,7 @@ export function CalendarScreen({ path }: { path: string }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
+      <PageHeader title={t('Calendar')}>
         <ViewLinks
           label={t('Calendar views')}
           current={view}
@@ -136,7 +137,7 @@ export function CalendarScreen({ path }: { path: string }) {
         >
           {t('Add event')}
         </button>
-      </div>
+      </PageHeader>
       <ErrorMessage error={error} />
       {failed.length > 0 && (
         <p className="pds-alert pds-tone-warning" role="status">

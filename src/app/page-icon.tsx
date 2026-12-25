@@ -111,3 +111,33 @@ export function PageIconInput({
     </div>
   )
 }
+
+/** Chooses a built-in icon, or none. */
+export function IconSelect({
+  id,
+  value,
+  onChange,
+}: {
+  id: string
+  value: IconName | null
+  onChange: (value: IconName | null) => void
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <select
+        id={id}
+        className="pds-input"
+        value={value ?? ''}
+        onChange={(event) => onChange((event.target.value || null) as IconName | null)}
+      >
+        <option value="">{t('None')}</option>
+        {ICON_NAMES.map((name) => (
+          <option key={name} value={name}>
+            {nameOfIcon(name)}
+          </option>
+        ))}
+      </select>
+      {value && <Icon name={value} />}
+    </div>
+  )
+}

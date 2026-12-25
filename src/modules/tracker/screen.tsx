@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ErrorMessage } from '../../app/action.js'
 import { ViewLinks } from '../../app/filter-group.js'
 import { Empty } from '../../app/empty.js'
+import { PageHeader } from '../../app/page-header.js'
 import { Heading } from '../../app/icons.js'
 import { OPEN_STATUSES } from '../../shared/tracker.js'
 import { groupItems, ItemList, useItemDialog } from './item-list.js'
@@ -34,7 +35,7 @@ export function TrackerScreen({ path }: { path: string }) {
   return (
     <>
       {error}
-      <div className="flex flex-wrap items-center gap-2">
+      <PageHeader title={t('Tracker')}>
         <ViewLinks
           label={t('Statuses')}
           current={status ?? ''}
@@ -63,7 +64,7 @@ export function TrackerScreen({ path }: { path: string }) {
         >
           {t('Track something')}
         </button>
-      </div>
+      </PageHeader>
       {shown.length === 0 && (
         <Empty title={t(items.length === 0 ? 'Nothing is being tracked' : 'Nothing matches')}>
           {items.length === 0 && t('Ask an agent to keep an eye on something for you.')}

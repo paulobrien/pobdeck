@@ -34,7 +34,7 @@ export function NoteHistory({
   })
   const [chosen, setChosen] = useState<string | null>(null)
   return (
-    <Dialog title={t('History of this note')} side onClose={onClose}>
+    <Dialog title={t('History of this note')} size="side" onClose={onClose}>
       {(close) => (
         <>
           <ErrorMessage error={error} />

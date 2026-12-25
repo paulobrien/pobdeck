@@ -1,4 +1,5 @@
 import { locale, plural, t } from '../../app/language.js'
+import { Flame } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ErrorMessage } from '../../app/action.js'
 import type { Widget } from '../../app/api.js'
@@ -104,6 +105,6 @@ export default {
     habit_streak: StreakWidget,
     habit_heatmap: HeatmapWidget,
   },
-  screen: { name: 'habits', title: 'Habits', component: HabitsScreen },
+  screen: { name: 'habits', title: 'Habits', icon: Flame, component: HabitsScreen },
   results: { habit: { label: 'Habit', dialog: HabitResult } },
 } satisfies ModuleUi

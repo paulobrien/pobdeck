@@ -80,6 +80,7 @@
     --pds-font-display: var(--pds-font-sans);
     --pds-type-page: 700 2.25rem/1.2 var(--pds-font-display);
     --pds-tracking-page: -0.035em;
+    --pds-type-page-compact: 700 1.75rem/2.25rem var(--pds-font-display);
     --pds-heading-case: uppercase;
     --pds-heading-spacing: 0.1em;
     --pds-type-heading: 600 0.75rem/1rem var(--pds-font-sans);
@@ -102,6 +103,8 @@
     --pds-control-sm: 2rem;
     --pds-control-md: 2.25rem;
     --pds-control-lg: 2.75rem;
+    /* In a Toolbar used with a mouse. */
+    --pds-control-toolbar: 2.25rem;
     --pds-radius-xs: 0.25rem;
     --pds-radius-sm: 0.25rem;
     --pds-radius-control: 0.25rem;

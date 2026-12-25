@@ -204,3 +204,22 @@ it('shows what the deck set up itself under the name the project has now', async
   )
   expect(activity.find(({ id }) => id === 'old')?.by.name).toBe('BotDeck')
 })
+
+describe('the activity list', () => {
+  it('can be narrowed to who made a change and to what, and goes further back', async () => {
+    const actor = JSON.stringify({ subject: 'a', name: 'Sam', via: 'mcp', client: 'Helper' })
+    await add('First')
+    await add('Second')
+    await ok('tasks_add', { tasks: [{ title: 'A task' }] })
+    const { activity } = await log()
+    await testEnv.DB.prepare('UPDATE activity SET actor = ?1 WHERE id = ?2')
+      .bind(actor, activity[2]!.id)
+      .run()
+    const ids = async (input: object) => (await log(input)).activity.map(({ id }) => id)
+    expect(await ids({ by: 'agents' })).toEqual([activity[2]!.id])
+    expect(await ids({ by: 'owner' })).toEqual([activity[0]!.id, activity[1]!.id])
+    expect(await ids({ type: 'task' })).toEqual([activity[0]!.id])
+    expect(await ids({ type: 'note', by: 'owner' })).toEqual([activity[1]!.id])
+    expect(await ids({ limit: 1, before: activity[1]!.id })).toEqual([activity[2]!.id])
+  })
+})

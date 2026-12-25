@@ -21,8 +21,8 @@ const GUIDE = 'https://github.com/paulobrien/pobdeck#email-your-agent'
 export function AgentEmail() {
   const { data, error } = useCommand<AgentEmailSettings>('agent_email_read')
   return (
-    <section className="grid gap-3">
-      <h3 className="pds-card-title">{t('Email your agent')}</h3>
+    <section className="pds-card pds-card-lg grid gap-3">
+      <h2 className="pds-card-title">{t('Email your agent')}</h2>
       <p className="pds-hint">
         {t(
           'If your agent has its own email address, the deck can send it the requests on tracked items. They must come from an address the agent accepts as yours, on a domain you have set up for sending in Cloudflare.',

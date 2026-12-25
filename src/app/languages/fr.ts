@@ -7,6 +7,42 @@ import type { PluralForms } from '../../shared/language.js'
  */
 export default {
   // On every page
+  'Give the dashboard a name or an icon.': 'Donnez un nom ou une icône au tableau de bord.',
+  'Changed a dashboard': 'Tableau de bord modifié',
+  'What you or an agent deletes waits here until you delete it for good.':
+    'Ce que vous ou un agent supprimez reste ici jusqu’à sa suppression définitive.',
+  'Show older': 'Afficher les plus anciens',
+  'There is nothing older.': 'Il n’y a rien de plus ancien.',
+  'Everything|history': 'Tout',
+  'Kind of thing': 'Type d’élément',
+  You: 'Vous',
+  Everyone: 'Tout le monde',
+  'Changes by': 'Changements de',
+  'On a phone, the first three are always in reach. Search opens any page.':
+    'Sur un téléphone, les trois premières restent à portée de main. La recherche ouvre toutes les pages.',
+  'Pages in the side bar': 'Pages de la barre latérale',
+  Agents: 'Agents',
+  'Look and theme': 'Apparence et thème',
+  General: 'Général',
+  'Changes save as you go. Phones have a layout of their own.':
+    'Tout s’enregistre au fur et à mesure. Les téléphones ont leur propre disposition.',
+  'Drag a widget to move it. Changes save as you go.':
+    'Faites glisser un widget pour le déplacer. Tout s’enregistre au fur et à mesure.',
+  'Name and icon': 'Nom et icône',
+  'Editing {name}': 'Modification de {name}',
+  '{count} need you': {
+    one: '{count} attend votre réponse',
+    other: '{count} attendent votre réponse',
+  },
+  '{count} due': { one: '{count} à faire', other: '{count} à faire' },
+  'Show the names of pages': 'Afficher les noms des pages',
+  'Show only icons': 'N’afficher que les icônes',
+  More: 'Plus',
+  Dashboards: 'Tableaux de bord',
+  'Main|navigation': 'Navigation principale',
+  'Skip to the page': 'Aller à la page',
+  'Ctrl K': 'Ctrl K',
+  'Search or add': 'Rechercher ou ajouter',
   Search: 'Rechercher',
   'Search (Ctrl+K or ⌘K)': 'Rechercher (Ctrl+K ou ⌘K)',
   History: 'Historique',
@@ -337,9 +373,7 @@ les clés de vos connexions n’y sont pas.
   // Dashboards and widgets
   'Add dashboard': 'Ajouter un tableau de bord',
   'Add a dashboard': 'Ajouter un tableau de bord',
-  'Rename dashboard': 'Renommer le tableau de bord',
   'Delete dashboard': 'Supprimer le tableau de bord',
-  'Delete the {name} dashboard': 'Supprimer le tableau de bord {name}',
   'Delete {name}?': 'Supprimer {name} ?',
   'This is your only dashboard, and a deck needs at least one. Add another first, then you can delete this.':
     'C’est votre seul tableau de bord, et un deck en a besoin d’au moins un. Ajoutez-en un autre, puis vous pourrez supprimer celui-ci.',
@@ -581,7 +615,6 @@ les clés de vos connexions n’y sont pas.
   Trash: 'Corbeille',
   'The trash is empty.': 'La corbeille est vide.',
   'Empty the trash': 'Vider la corbeille',
-  Activity: 'Activité',
   'Nothing has changed yet.': 'Rien n’a encore changé.',
   'Undo: {change}': 'Annuler : {change}',
   'Details: {change}': 'Détails : {change}',

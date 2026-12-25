@@ -1,117 +1,14 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import type { IconName } from '../shared/icons.js'
 import { ErrorMessage, useAction } from './action.js'
 import { runCommand, type DashboardData, type DashboardInfo } from './api.js'
 import { useDeck } from './deck.js'
 import { Dialog } from './dialog.js'
+import { Field } from './fields.js'
 import { plural, t } from './language.js'
-import { screens } from './modules.js'
+import { IconSelect } from './page-icon.js'
 
-export function DashboardTabs({
-  dashboards,
-  current,
-  screen,
-  editing,
-}: {
-  dashboards: DashboardData[]
-  current: DashboardData | undefined
-  /** The name of the module page being shown, in place of a dashboard. */
-  screen: string | undefined
-  editing: boolean
-}) {
-  const [naming, setNaming] = useState<'add' | 'rename' | null>(null)
-  const [deleting, setDeleting] = useState<DashboardData | null>(null)
-
-  // On a phone these are one row that scrolls, so bring the current one into it.
-  const list = useRef<HTMLUListElement>(null)
-  const page = screen ?? current?.id
-  useEffect(() => {
-    const row = list.current
-    const chosen = row?.querySelector<HTMLElement>('[aria-current]')
-    if (!row || !chosen) return
-    const from = chosen.getBoundingClientRect().left - row.getBoundingClientRect().left
-    row.scrollLeft += from - (row.clientWidth - chosen.offsetWidth) / 2
-  }, [page])
-
-  if (dashboards.length + screens.length === 1 && !editing) return null
-
-  return (
-    <>
-      <div className="deck-app-tabs flex flex-wrap items-center gap-2">
-        <nav aria-label={t('Pages')} className="min-w-0">
-          <ul ref={list} className="deck-tabs">
-            {dashboards.map(({ id, name }) => (
-              <li key={id}>
-                <a
-                  href={`#${id}`}
-                  className="pds-button deck-toggle"
-                  aria-current={id === current?.id ? 'page' : undefined}
-                >
-                  {name}
-                </a>
-              </li>
-            ))}
-            {screens.map(({ name, title }) => (
-              <li key={name}>
-                <a
-                  href={`#/${name}`}
-                  className="pds-button deck-toggle"
-                  aria-current={name === screen ? 'page' : undefined}
-                >
-                  {t(title)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        {editing && (
-          <div className="flex flex-wrap gap-1">
-            <button
-              type="button"
-              className="pds-button pds-button-sm pds-button-outline"
-              onClick={() => setNaming('add')}
-            >
-              {t('Add dashboard')}
-            </button>
-            {current && (
-              <button
-                type="button"
-                className="pds-button pds-button-sm"
-                onClick={() => setNaming('rename')}
-              >
-                {t('Rename')}
-              </button>
-            )}
-            {current && (
-              <button
-                type="button"
-                className="pds-button pds-button-sm"
-                aria-label={t('Delete the {name} dashboard', { name: current.name })}
-                onClick={() => setDeleting(current)}
-              >
-                {t('Delete')}
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-      {deleting && (
-        <DeleteDialog
-          dashboard={deleting}
-          isOnly={dashboards.length === 1}
-          onClose={() => setDeleting(null)}
-        />
-      )}
-      {naming && (
-        <NameDialog
-          dashboard={naming === 'rename' ? current : undefined}
-          onClose={() => setNaming(null)}
-        />
-      )}
-    </>
-  )
-}
-
-function DeleteDialog({
+export function DeleteDialog({
   dashboard: { id, version, name, widgets },
   isOnly,
   onClose,
@@ -128,6 +25,7 @@ function DeleteDialog({
   const remove = (close: () => void) =>
     run(async () => {
       await runCommand('dashboard_edit', { action: 'delete', id, version })
+      window.location.hash = ''
       close()
       await refresh()
     })
@@ -176,7 +74,8 @@ function DeleteDialog({
   )
 }
 
-function NameDialog({
+/** Adds a dashboard, or changes the name and icon of one. */
+export function NameDialog({
   dashboard: opened,
   onClose,
 }: {
@@ -186,21 +85,23 @@ function NameDialog({
   // The version being renamed stays fixed, so a change made meanwhile is noticed when saving.
   const [dashboard] = useState(opened)
   const [name, setName] = useState(dashboard?.name ?? '')
+  const [icon, setIcon] = useState<IconName | null>(dashboard?.icon ?? null)
   const { refresh } = useDeck()
   const { busy, error, run } = useAction()
 
   function submit(event: FormEvent, close: () => void) {
     event.preventDefault()
-    if (name === dashboard?.name) return close()
+    if (name === dashboard?.name && icon === (dashboard.icon ?? null)) return close()
     void run(async () => {
       if (dashboard) {
         const { id, version } = dashboard
-        await runCommand('dashboard_edit', { action: 'update', id, version, name })
+        await runCommand('dashboard_edit', { action: 'update', id, version, name, icon })
         await refresh()
       } else {
         const added = await runCommand<{ dashboard: DashboardInfo }>('dashboard_edit', {
           action: 'add',
           name,
+          icon,
         })
         await refresh()
         window.location.hash = added.dashboard.id
@@ -210,7 +111,7 @@ function NameDialog({
   }
 
   return (
-    <Dialog title={t(dashboard ? 'Rename dashboard' : 'Add a dashboard')} onClose={onClose}>
+    <Dialog title={t(dashboard ? 'Name and icon' : 'Add a dashboard')} onClose={onClose}>
       {(close) => (
         <form onSubmit={(event) => submit(event, close)} className="grid gap-4">
           <div className="grid gap-2">
@@ -226,13 +127,16 @@ function NameDialog({
               onChange={(event) => setName(event.target.value)}
             />
           </div>
+          <Field label={t('Icon')}>
+            {(id) => <IconSelect id={id} value={icon} onChange={setIcon} />}
+          </Field>
           <ErrorMessage error={error} />
           <button
             type="submit"
             className="pds-button pds-button-primary justify-self-start"
             disabled={busy}
           >
-            {busy ? t('Saving…') : t(dashboard ? 'Rename' : 'Add dashboard')}
+            {busy ? t('Saving…') : t(dashboard ? 'Save' : 'Add dashboard')}
           </button>
         </form>
       )}

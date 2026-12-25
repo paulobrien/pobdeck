@@ -1,3 +1,4 @@
+import { ListChecks } from 'lucide-react'
 import { ErrorMessage } from '../../app/action.js'
 import { runCommand, type Widget } from '../../app/api.js'
 import { useDeck, type ModuleUi } from '../../app/deck.js'
@@ -124,9 +125,17 @@ function CountWidget({ widget }: { widget: Widget<{ count: keyof typeof COUNTS }
   )
 }
 
+/** What is due today or late. */
+function useBadge() {
+  const { data } = useTasks({ limit: 1 })
+  if (!data) return null
+  const count = data.counts.today + data.counts.overdue
+  return { count, label: plural(count, '{count} due', '{count} due') }
+}
+
 export default {
   widgets: { tasks_due: DueWidget, tasks_column: ColumnWidget, tasks_count: CountWidget },
-  screen: { name: 'tasks', title: 'Tasks', component: TasksScreen },
+  screen: { name: 'tasks', title: 'Tasks', icon: ListChecks, component: TasksScreen, useBadge },
   results: { task: { label: 'Task', dialog: TaskResult } },
   async makeTask(title, notes) {
     const input = { tasks: [{ title, notes }] }

@@ -1,9 +1,11 @@
 import { t } from '../../app/language.js'
+import { Images } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ErrorMessage } from '../../app/action.js'
 import type { Widget } from '../../app/api.js'
 import { useCommand, useDeck, type ModuleUi } from '../../app/deck.js'
 import { Empty } from '../../app/empty.js'
+import { PageHeader } from '../../app/page-header.js'
 import { LoadRecord } from '../../app/record.js'
 import { ImageDialog } from './image-dialog.js'
 import {
@@ -84,8 +86,10 @@ function ImagesScreen() {
   const { images, total } = data
   return (
     <>
+      <PageHeader title={t('Pictures')}>
+        <UploadButton label={t('Upload a picture')} primary />
+      </PageHeader>
       <ErrorMessage error={error} />
-      <UploadButton label={t('Upload a picture')} primary />
       {total === 0 && (
         <Empty title={t('No pictures yet')}>
           {t('Upload one here, or ask an agent to add one. Then show it with a picture widget.')}
@@ -124,7 +128,7 @@ function ImageResult({ id, onClose }: { id: string; onClose: () => void }) {
 
 export default {
   widgets: { image: ImageWidget, image_rotation: RotationWidget },
-  screen: { name: 'images', title: 'Pictures', component: ImagesScreen },
+  screen: { name: 'images', title: 'Pictures', icon: Images, component: ImagesScreen },
   results: { image: { label: 'Picture', dialog: ImageResult } },
   editors: { image: ImagePicker },
   addPicture: async (file) => addressOf(await addImage(file)),

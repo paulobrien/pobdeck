@@ -46,6 +46,24 @@ describe('several dashboards', () => {
     expect((await read())[1]!.widgets[0]).toMatchObject({ title: 'B', position: { x: 0, y: 0 } })
   })
 
+  it('can have an icon, which a new name keeps', async () => {
+    const { id } = await addDashboard('Work')
+    const change = (version: number, values: object) =>
+      ok<{ dashboard: { name: string; icon?: string } }>('dashboard_edit', {
+        action: 'update',
+        id,
+        version,
+        ...values,
+      })
+    expect((await change(1, { icon: 'work' })).dashboard).toMatchObject({ icon: 'work' })
+    expect((await change(2, { name: 'Office' })).dashboard).toMatchObject({
+      name: 'Office',
+      icon: 'work',
+    })
+    expect((await change(3, { icon: null })).dashboard).not.toHaveProperty('icon')
+    await refused('dashboard_edit', { action: 'update', id, version: 4 }, 400, /name or an icon/)
+  })
+
   it('can be renamed, and undone', async () => {
     const renamed = await ok<{ activityId: string }>('dashboard_edit', {
       action: 'update',

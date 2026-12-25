@@ -1,10 +1,11 @@
-import { plural, t, type Message } from './language.js'
+import { plural, t } from './language.js'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { ErrorMessage, useAction } from './action.js'
 import { runCommand } from './api.js'
 import { useDeck } from './deck.js'
 import { Dialog } from './dialog.js'
-import { quickAdds, resultTypes } from './modules.js'
+import { quickAdds } from './modules.js'
+import { typeLabel } from './record-types.js'
 
 const SEARCH_DELAY_MS = 150
 const SHOWN = 20
@@ -34,13 +35,6 @@ interface Option {
   detail?: string
   choose: () => void
 }
-
-const CORE_TYPES: Record<string, Message> = {
-  dashboard: 'Dashboard',
-  widget: 'Widget',
-  theme: 'Theme',
-}
-const typeLabel = (type: string) => CORE_TYPES[type] ?? resultTypes[type]?.label
 
 const wordsIn = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean)
 const hasWords = (text: string, words: string[]) =>

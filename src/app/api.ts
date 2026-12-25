@@ -1,3 +1,4 @@
+import type { PageChoice } from '../shared/pages.js'
 import type { LabelColour } from '../shared/colours.js'
 import type { Box } from '../shared/grid.js'
 import type { IconName } from '../shared/icons.js'
@@ -19,6 +20,7 @@ export interface Settings {
   timeZone: string
   dayStart: number
   language: LanguageSetting
+  pages: PageChoice[]
   version: number
 }
 export interface Theme {
@@ -33,6 +35,7 @@ export interface Theme {
 export interface DashboardInfo {
   id: string
   name: string
+  icon?: IconName
   version: number
 }
 export interface DashboardData extends DashboardInfo {

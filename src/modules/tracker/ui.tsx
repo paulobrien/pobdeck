@@ -1,4 +1,5 @@
 import { plural, t } from '../../app/language.js'
+import { Radar } from 'lucide-react'
 import { ErrorMessage } from '../../app/action.js'
 import type { Widget } from '../../app/api.js'
 import type { ModuleUi } from '../../app/deck.js'
@@ -115,6 +116,13 @@ function ItemResult({ id, onClose }: { id: string; onClose: () => void }) {
   )
 }
 
+function useBadge() {
+  const { data } = useTracker({ limit: 1 })
+  if (!data) return null
+  const count = data.counts.needs_you
+  return { count, label: plural(count, '{count} needs you', '{count} need you') }
+}
+
 export default {
   widgets: {
     tracker_attention: AttentionWidget,
@@ -122,7 +130,7 @@ export default {
     tracker_filter: FilterWidget,
   },
   ownTitle: ['tracker_attention', 'tracker_items', 'tracker_filter'],
-  screen: { name: 'tracker', title: 'Tracker', component: TrackerScreen },
+  screen: { name: 'tracker', title: 'Tracker', icon: Radar, component: TrackerScreen, useBadge },
   results: { 'tracked item': { label: 'Tracked item', dialog: ItemResult } },
   quickAdd: [{ label: 'Track', order: 3, maxLength: 100, add: (title) => saveItem({ title }) }],
 } satisfies ModuleUi

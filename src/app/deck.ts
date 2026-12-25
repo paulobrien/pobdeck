@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ComponentType } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import type { PageName } from '../shared/pages.js'
 import type { Message } from './language.js'
-import { CommandFailure, runCommand, type Widget } from './api.js'
+import { CommandFailure, runCommand, type Settings, type Widget } from './api.js'
 
 interface DeckState {
   /** Changes whenever anything in the deck does. */
@@ -9,12 +11,18 @@ interface DeckState {
   today: string
   /** Loads the latest deck. Call it after a command that writes. */
   refresh: () => Promise<void>
+  /** Null until the deck has loaded. */
+  settings: Settings | null
+  /** Opens search. */
+  search: () => void
 }
 
 export const DeckContext = createContext<DeckState>({
   revision: 0,
   today: '',
   refresh: async () => {},
+  settings: null,
+  search: () => {},
 })
 export const useDeck = () => useContext(DeckContext)
 
@@ -59,13 +67,33 @@ export function useCommand<Result>(name: string, input: object = {}) {
   }
 }
 
+export interface Badge {
+  count: number
+  /** Says what is counted, such as “3 due”. */
+  label: string
+}
+
 export interface ModuleScreen {
+  name: PageName
+  title: Message
+  icon: LucideIcon
+  /**
+   * `path` is what follows the name in the address, such as `board` in `#/tasks/board`. It starts
+   * with a `PageHeader`.
+   */
+  component: ComponentType<{ path: string }>
+  /** How many things there need the owner, for the side bar. */
+  useBadge?: () => Badge | null
+  /** True if it fills the window with panes that scroll by themselves. */
+  fills?: boolean
+}
+
+/** A section of the Settings page, at `#/settings/name`. */
+export interface SettingsSection {
   name: string
   title: Message
-  /** `path` is what follows the name in the address, such as `board` in `#/tasks/board`. */
-  component: ComponentType<{ path: string }>
-  /** True if it uses the whole width of the window. */
-  wide?: boolean
+  icon: LucideIcon
+  component: ComponentType
 }
 
 /** What a module's `ui.tsx` exports: a component for each of its widget types. */
@@ -74,8 +102,8 @@ export interface ModuleUi {
   widgets?: Record<string, ComponentType<{ widget: Widget<any> }>>
   /** Widget types that draw their own title, or none. */
   ownTitle?: string[]
-  /** A part of the Settings dialog. */
-  settings?: ComponentType
+  /** Its part of the Settings page. */
+  settings?: SettingsSection
   /** Shows values from other services by the names given to them, for custom HTML. */
   useNamedValues?: (wanted: NamedValue[]) => Record<string, unknown>
   /** A page of its own at `#/name`, linked beside the dashboards. */
