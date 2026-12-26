@@ -1,12 +1,12 @@
 # Modules
 
-A module is a folder in `src/modules`. Adding one needs no changes elsewhere: the build finds it.
+A module is a folder in `src/modules`. The build finds it, so adding one needs no changes elsewhere, apart from [the name of a screen](#screens).
 
-| File               | Purpose                                                                                                                                                                                                                                                                    |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `module.ts`        | Runs in the Worker. Declares record types, commands, widget types and an optional summary for `deck_overview`.                                                                                                                                                             |
-| `ui.tsx`           | Runs in the browser. Exports a component for each widget type, and optionally a `screen`, `results`, `quickAdd`, `editors`, `linkTargets`, `ownTitle` and the [shared abilities](#abilities-other-modules-can-use) below. The contract is `ModuleUi` in `src/app/deck.ts`. |
-| `migrations/*.sql` | Creates the module's tables. Optional.                                                                                                                                                                                                                                     |
+| File               | Purpose                                                                                                                                                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `module.ts`        | Runs in the Worker. Declares record types, commands, widget types and an optional summary for `deck_overview`.                                                                                                                                                                        |
+| `ui.tsx`           | Runs in the browser. Exports a component for each widget type, and optionally a `screen`, `results`, `quickAdd`, `editors`, `linkTargets`, `ownTitle`, `gallery` and the [shared abilities](#abilities-other-modules-can-use) below. The contract is `ModuleUi` in `src/app/deck.ts`. |
+| `migrations/*.sql` | Creates the module's tables. Optional.                                                                                                                                                                                                                                                |
 
 `src/modules/deck` has widgets only. `src/modules/notes` has its own records and commands too. `src/modules/tasks`, `src/modules/habits`, `src/modules/tracker`, `src/modules/calendar` and `src/modules/images` also have a screen. Browser files must end in `.tsx`, because the Worker's type check includes every `.ts` file in a module. The contract is `DeckModule` in `src/worker/modules.ts`.
 
@@ -71,7 +71,21 @@ In a command, give `CommandError` anything that varies as a value, as in `new Co
 
 ## Screens
 
-A `screen` has a name, a title and a component. It is linked beside the dashboards and shown at `#/name`. The component gets whatever follows the name as `path`. Set `wide` for a screen that fills the window. `useDeck().today` is the owner's date, and changes when their day does. In a command, use `readToday`.
+A `screen` has a name, a title, an icon and a component. It is listed in the side bar and shown at `#/name`. The component gets whatever follows the name as `path`. Add the name to `PAGES` in `src/shared/pages.ts`, which has the order that pages start in. The owner can reorder them or leave them out.
+
+- Start with `PageHeader` from `src/app/page-header.tsx`: the title, a short description, and only what can be done on that page.
+- `useBadge` counts what needs the owner, for the side bar. Return `null` when there is nothing.
+- Set `fills` for a screen made of panes that each scroll, such as Notes.
+- To show one thing from a list, use `BesidePanel` and `DetailPanel` from `src/app/detail-panel.tsx`. When `useHasPanel()` is false there is no room at the side, so open a dialog instead.
+- When something is opened, call `addRecent` from `src/app/recent.ts`, so that search offers it.
+
+`useDeck().today` is the owner's date, and changes when their day does. In a command, use `readToday`.
+
+## The widget gallery
+
+`gallery` in `ui.tsx` has an entry for each widget type: its group, a few words for the owner, and an icon for when there is nothing to draw. The description in `module.ts` is for agents. A test fails if a type has no entry.
+
+The picture is the widget itself, drawn small. `settings` fills it in, and `own` names the command that finds the owner's things to show. `own.sample` gives made-up answers for a deck that has none yet. Set `noPreview` for a type that should not run before it is saved. `suggested` puts it on the first shelf, lowest first.
 
 ## Search palette
 
@@ -85,11 +99,12 @@ Modules do not import each other. One that can do something useful to others exp
 | ---------------- | -------------------------------------------------------------- | ----------- |
 | `addPicture`     | Stores a picture and gives its address                         | Pictures    |
 | `makeTask`       | Adds a task and gives its address                              | Tasks       |
+| `dayItems`       | Shows what it has for a date, beside the calendar              | Tasks       |
 | `dayPage`        | The address of a page about one date, linked from the calendar | Notes       |
 | `exportFiles`    | Turns the module's records into files for **Download my data** | Notes       |
 | `useNamedValues` | Gives live values by name, for custom HTML                     | Live data   |
 
-`settings` adds a part to the Settings dialog, for what belongs to the whole deck, such as connections. For a chart, use `Chart` from `src/app/chart.tsx`.
+`settings` adds a section to the Settings page, for what belongs to the whole deck, such as connections. It has a name, a title, an icon and a component, and is shown at `#/settings/name`. For a chart, use `Chart` from `src/app/chart.tsx`.
 
 ## Migrations
 

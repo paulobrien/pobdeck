@@ -2,7 +2,7 @@
 
 The decisions behind the code, what was tested, and what is still open. For what it is meant to do, see the [requirements](PRD.md). To add to it, see [Modules](modules.md).
 
-Last updated 24 December 2026. The build plans and trial reports that this replaces are in the Git history.
+Last updated 26 December 2026. The build plans and trial reports that this replaces are in the Git history.
 
 ## The whole deck
 
@@ -26,6 +26,15 @@ Last updated 24 December 2026. The build plans and trial reports that this repla
 - Permanent deletion is on the page only, a stated exception to the rules that agents can use every feature and every write is reversible. It removes the item and its history, and keeps a log entry with no content. A record type that is part of another sets `belongsTo`, so it goes too.
 - The page and the Worker share one set of layout rules, in `src/shared/grid.ts`, so agents read the positions the owner sees.
 - A move that pushes other widgets aside changes them too. Undoing it is refused if any of them has changed since.
+
+## Finding your way
+
+- Dashboards and pages are in a side bar, which folds to icons and starts folded where space is short. A phone has a bar along the bottom instead. This replaced a row of up to ten buttons above every page.
+- Each page starts with one short header that has only its own actions. The order of the pages is a setting, so agents can change it too.
+- History and Settings are pages with addresses, not dialogs, because both grew too long for one.
+- On a wide window, the chosen task or tracked item opens beside the list, which stays in use. Changes to a task there save by themselves, as they do in a note. Narrower windows use a dialog with a Save button.
+- What was opened last, whether the side bar is folded and which calendars are hidden are kept in the browser, not in the deck. They belong to one screen, and logging them would fill History.
+- The gallery draws real widgets from the owner's things, so what is chosen looks like what is added. A new deck gets made-up examples.
 
 ## Dashboards, widgets and themes
 
@@ -172,7 +181,7 @@ In December 2026 the button deployed the deck on a new Cloudflare account, and t
 
 - **2,000 notes of 10,000 characters:** on a local copy, a search took about a quarter of a second, and opening a note under a tenth. Typing took 10 to 44 ms a key with 2,000 notes in the sidebar. D1 has a full-text index, but it makes a database harder to export, so it is not used.
 - **Load time:** on a live deck, 0.55 to 0.7 seconds for the page and its first dashboard, and 2.05 the first time after a deployment. Measured before the Notes changes.
-- **Accessibility:** axe found no WCAG 2.2 AA problems it can detect, in light and dark, on a computer and a phone width. Nobody has tried it with a screen reader.
+- **Accessibility:** axe found no WCAG 2.2 AA problems it can detect, in light and dark, on a computer and a phone width. This was repeated on every page after the redesign of December 2026. Nobody has tried it with a screen reader.
 - **Security:** a review of the fifth release found no serious problems. The README says what an agent's sign-in can reach. A second review, of the whole deck in December 2026, found no way past the sign-in, no way to run code or reach private addresses, and no secret in a log or an answer.
 - **Live data:** in December 2026 it read Open-Meteo, GitHub and the US earthquake service, and signed in to a public test service with a token, a password, a key in the address and a key in a header. Home Assistant was only tried with made-up replies in the tests.
 - **Free plan:** tests count the database queries of the largest changes, such as deleting 50 tasks for good, and fail above 50.

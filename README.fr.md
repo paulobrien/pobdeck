@@ -11,7 +11,26 @@ Un tableau de bord personnel, libre et auto-hébergé. Vous le modifiez dans le 
   <img src="docs/images/dashboard-light.webp" alt="Un tableau de bord, en anglais, avec des éléments suivis, des événements, des nombres, une image, des tâches, des habitudes, une courbe et des liens.">
 </picture>
 
-Tout ce que montre cette image est inventé. Le deck est ici en anglais, mais toute la page existe en français.
+<table>
+  <tr>
+    <td width="50%" valign="top"><strong>Le calendrier, en français et en sombre</strong><br><a href="docs/images/french.webp"><img src="docs/images/french.webp" alt="Le mois de décembre 2026, avec à côté les événements et les tâches du jour choisi."></a></td>
+    <td width="50%" valign="top"><strong>Les notes</strong><br><a href="docs/images/notes.webp"><img src="docs/images/notes.webp" alt="La liste des notes à côté d’une note ouverte, avec une image, une étiquette, une liste à cocher et un tableau."></a></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>Les tâches</strong><br><a href="docs/images/tasks.webp"><img src="docs/images/tasks.webp" alt="Une liste de tâches, avec celle qui est choisie ouverte sur le côté."></a></td>
+    <td width="50%" valign="top"><strong>Le suivi</strong><br><a href="docs/images/tracker.webp"><img src="docs/images/tracker.webp" alt="Des éléments suivis par groupe, avec l’un d’eux ouvert sur le côté et une demande prête à envoyer à un agent."></a></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>Le choix d’un widget</strong><br><a href="docs/images/gallery.webp"><img src="docs/images/gallery.webp" alt="Une galerie de widgets, avec une petite image de chacun."></a></td>
+    <td width="50%" valign="top"><strong>Les habitudes</strong><br><a href="docs/images/habits.webp"><img src="docs/images/habits.webp" alt="Trois habitudes avec les sept derniers jours à cocher, et une année de l’une d’elles."></a></td>
+  </tr>
+</table>
+
+Sur un téléphone :
+
+<img src="docs/images/phone.webp" alt="Quatre écrans de téléphone : le tableau de bord, les tâches, le calendrier et les habitudes.">
+
+Tout ce que montrent ces images est inventé. Le deck y est le plus souvent en anglais, mais toute la page existe en français.
 
 Ce guide couvre l'essentiel : installer le deck, connecter un agent et le mettre à jour. Le [README en anglais](README.md) est plus complet, et c'est lui qui fait foi si les deux diffèrent.
 
@@ -83,7 +102,7 @@ Le deck suit la langue de votre navigateur. Vous pouvez en choisir une autre, ai
 
 ### 4. Connecter votre agent
 
-L'adresse à donner à l'agent est celle de votre deck suivie de `/mcp`. Vous pouvez la copier dans les **Réglages**. La connexion se fait par OAuth : il n'y a pas de clé à copier.
+L'adresse à donner à l'agent est celle de votre deck suivie de `/mcp`. Vous pouvez la copier sous **Réglages > Agents**. La connexion se fait par OAuth : il n'y a pas de clé à copier.
 
 - **Claude :** dans [Connectors](https://claude.ai/customize/connectors), ajoutez un connecteur personnalisé avec cette adresse, puis connectez-le.
 - **ChatGPT et dots :** ajoutez le deck [sur le site de ChatGPT](https://chatgpt.com/plugins), et non dans l'application. Voyez [les étapes en anglais](README.md#chatgpt-and-openai-dots).
@@ -91,7 +110,7 @@ L'adresse à donner à l'agent est celle de votre deck suivie de `/mcp`. Vous po
 - **Muse :** ajoutez un connecteur personnalisé avec cette adresse et choisissez OAuth.
 - **Claude Code :** lancez `claude mcp add --transport http botdeck <adresse>`, puis `/mcp` dans une session pour vous connecter.
 
-Si un agent n'arrive pas à se connecter, utilisez **Vérifier la connexion** dans les **Réglages**.
+Si un agent n'arrive pas à se connecter, utilisez **Vérifier la connexion** sous **Réglages > Agents**.
 
 ### 5. Créer votre premier tableau de bord
 
@@ -127,7 +146,7 @@ Un workflow de votre copie peut chercher une nouvelle version chaque lundi et ou
 2. Ouvrez **Settings > Actions > General**. Sous **Workflow permissions**, cochez **Allow GitHub Actions to create and approve pull requests**.
 3. Dans l'onglet **Actions**, activez les workflows si GitHub le demande, puis lancez **Update** une fois pour l'essayer.
 
-La version installée figure en bas des **Réglages**. La pull request indique si la version modifie la base de données : dans ce cas, téléchargez d'abord vos données, dans les **Réglages**.
+La version installée figure sous **Réglages > À propos**. La pull request indique si la version modifie la base de données : dans ce cas, téléchargez d'abord vos données, sous **Réglages > Vos données**.
 
 ## Ce qui reste en anglais
 

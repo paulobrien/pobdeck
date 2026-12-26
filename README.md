@@ -11,28 +11,46 @@ An open-source, self-hosted life dashboard. You edit it in the browser, and AI a
   <img src="docs/images/dashboard-light.webp" alt="A dashboard with a banner for what needs attention, a row of filters, tracked items grouped as Home, Family, Work and Money, coming events, two numbers, a picture, tasks due, habits, a line chart and links.">
 </picture>
 
-<details>
-<summary>More pictures: notes, the calendar, asking an agent, a filter and a phone</summary>
-
-A note, with the others beside it:
-
-<img src="docs/images/note.webp" alt="A note called Weekend by the lake, with a cover picture, a tag, a tick list and a callout. A sidebar lists tags and other notes.">
-
-The calendar:
-
-<img src="docs/images/calendar.webp" alt="December 2026 as a month, with coloured events on several days.">
-
-A tracked item, with a request ready to email to an agent:
-
-<img src="docs/images/ask-agent.webp" alt="A tracked item called Boiler service, with a message in a box and buttons to email it to your agent or copy it.">
-
-Choosing Waiting leaves only what is being waited for. Groups with nothing to show close up:
-
-<img src="docs/images/filter.webp" alt="The same dashboard with the Waiting filter chosen. Home, Work and Money each show one item, and Family has gone.">
+<table>
+  <tr>
+    <td width="50%" valign="top"><strong>Notes, with an editor that saves as you type</strong><br><a href="docs/images/notes.webp"><img src="docs/images/notes.webp" alt="The Notes page. A list of notes is beside an open one called Weekend by the lake, with a cover picture, a tag, a tick list, a callout and a table."></a></td>
+    <td width="50%" valign="top"><strong>A calendar, with the tasks due each day</strong><br><a href="docs/images/calendar.webp"><img src="docs/images/calendar.webp" alt="December 2026 as a month. Beside it are the chosen day’s events and tasks, and a list of calendars to show or hide."></a></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>Tasks, edited beside the list</strong><br><a href="docs/images/tasks.webp"><img src="docs/images/tasks.webp" alt="A list of tasks grouped as Overdue, Today and Coming up. The chosen one is open at the side, with its date, priority, column and category."></a></td>
+    <td width="50%" valign="top"><strong>What agents follow for you</strong><br><a href="docs/images/tracker.webp"><img src="docs/images/tracker.webp" alt="Tracked items grouped as Family, Home and Money. One called Boiler service is open at the side, with a request ready to email to an agent."></a></td>
+  </tr>
+</table>
 
 On a phone:
 
-<img src="docs/images/phone.webp" width="390" alt="The same dashboard on a phone, in one column.">
+<img src="docs/images/phone.webp" alt="Four phone screens: the first dashboard, tasks, the calendar and habits, each with a bar of pages along the bottom.">
+
+<details>
+<summary>More pictures: widgets, the board, a week, habits, search, history, settings and French</summary>
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><strong>Choosing a widget</strong><br><a href="docs/images/gallery.webp"><img src="docs/images/gallery.webp" alt="A gallery of widgets with a small picture of each, and a list of kinds such as Calendar, Notes and Live data."></a></td>
+    <td width="50%" valign="top"><strong>Setting it up, with a preview</strong><br><a href="docs/images/widget.webp"><img src="docs/images/widget.webp" alt="A form for a chart of pages read each day, with the chart beside it and a choice of widths."></a></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>Tasks as a board</strong><br><a href="docs/images/board.webp"><img src="docs/images/board.webp" alt="Tasks on cards in three columns: To do, Doing and Done."></a></td>
+    <td width="50%" valign="top"><strong>A week against the hours</strong><br><a href="docs/images/week.webp"><img src="docs/images/week.webp" alt="A week in the calendar, with events drawn at their times."></a></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>Habits</strong><br><a href="docs/images/habits.webp"><img src="docs/images/habits.webp" alt="Three habits in a table with a circle to tick for each of the last seven days, and a year of one of them below."></a></td>
+    <td width="50%" valign="top"><strong>Search</strong><br><a href="docs/images/search.webp"><img src="docs/images/search.webp" alt="A search for plan, which finds tasks and notes and offers to add something new."></a></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>Every change, by you or an agent</strong><br><a href="docs/images/history.webp"><img src="docs/images/history.webp" alt="A list of changes made by the owner and by four agents, each with an Undo button."></a></td>
+    <td width="50%" valign="top"><strong>Settings</strong><br><a href="docs/images/settings.webp"><img src="docs/images/settings.webp" alt="The Settings page, open at Look and theme, with a choice of light or dark and two themes."></a></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>A dashboard filtered to what is waiting</strong><br><a href="docs/images/filter.webp"><img src="docs/images/filter.webp" alt="The first dashboard with the Waiting filter chosen. Home, Work and Money each show one item, and Family has gone."></a></td>
+    <td width="50%" valign="top"><strong>In French, and dark</strong><br><a href="docs/images/french.webp"><img src="docs/images/french.webp" alt="The calendar in French with dark colours."></a></td>
+  </tr>
+</table>
 
 </details>
 
@@ -40,14 +58,14 @@ Everything in these pictures is made up.
 
 ## What it does
 
-- **Dashboards:** arrange widgets for text, lists, numbers, charts, links, pictures, embeds and your own HTML, with separate desktop and phone layouts and custom themes.
+- **Dashboards:** choose widgets from a gallery and see them as you set them up. There are widgets for text, lists, numbers, charts, links, pictures, embeds and your own HTML, with separate desktop and phone layouts and custom themes.
 - **Notes:** a formatted editor that saves as you type, with tags, links, history, daily notes, templates, and Markdown import and export.
-- **Calendar:** your own events beside others you follow, such as Google or Outlook.
+- **Calendar:** a month, a week or a list, with your own events beside others you follow, such as Google or Outlook.
 - **Tasks:** a list and a board, with due dates, repeats, steps and categories you can pick as you add.
 - **Live data:** values, lists and charts from other services that have an API, with your choice of what to show and how.
 - **Habits:** check-ins, streaks and a year of history.
 - **Tracker:** what agents are following for you, and what needs you. You can email a request to an agent that has its own address.
-- **Search:** finds anything on the deck, and adds things, from the keyboard.
+- **Search:** finds anything on the deck, offers what you opened last, and adds things, from the keyboard.
 - **Languages:** the page is in English or French.
 - **Agents:** Claude, Microsoft 365 Copilot and Muse have all been tested reading and writing. An OpenAI dot has connected, but has not been seen making a change yet. Every change is logged and can be undone.
 
@@ -179,7 +197,7 @@ Then open **Settings** on the deck to set its name, theme and time zone.
 
 ### 4. Connect your agent
 
-The address to give an agent is your deck's address followed by `/mcp`, such as `https://pobdeck.your-name.workers.dev/mcp`. You can copy it from **Settings > Connect an agent** on the deck. It uses OAuth, so there is no key to copy. The agent opens Cloudflare's sign-in page, and you sign in as you do for the deck.
+The address to give an agent is your deck's address followed by `/mcp`, such as `https://pobdeck.your-name.workers.dev/mcp`. You can copy it from **Settings > Agents** on the deck. It uses OAuth, so there is no key to copy. The agent opens Cloudflare's sign-in page, and you sign in as you do for the deck.
 
 Add the deck to your agent. If you did not list its redirect addresses in [step 3](#3-lock-it-to-you), do that first.
 
@@ -189,7 +207,7 @@ Add the deck to your agent. If you did not list its redirect addresses in [step 
 - **Muse:** add a custom connector with the address, and choose OAuth.
 - **Claude Code:** run `claude mcp add --transport http botdeck <address>`, then `/mcp` in a session to sign in.
 
-If an agent cannot connect, choose **Check the connection** under **Settings** on the deck. It says if Cloudflare is blocking agents or Managed OAuth is off. It cannot check the redirect addresses. An agent whose address is missing fails before you reach the sign-in page, often with a message about registration.
+If an agent cannot connect, choose **Check the connection** under **Settings > Agents** on the deck. It says if Cloudflare is blocking agents or Managed OAuth is off. It cannot check the redirect addresses. An agent whose address is missing fails before you reach the sign-in page, often with a message about registration.
 
 #### ChatGPT and OpenAI dots
 
@@ -236,17 +254,21 @@ Everything an agent does is under **History** on the deck, where you can undo it
 
 ## Tasks
 
+Choose a task to open it beside the list, or in a dialog on a small screen. Changes made beside the list save by themselves.
+
 Completing a task that repeats creates the next one, due on the first date in its series that is still to come. A series counts from its first due date, so a task due on the 31st goes back to the 31st after a shorter month. Reopening the task takes the next one back, unless you have changed it.
 
-What counts as today depends on the time zone and the hour a new day starts, under **Settings** on the page. They start as Europe/London and midnight.
+What counts as today depends on the time zone and the hour a new day starts, under **Settings > General** on the page. They start as Europe/London and midnight.
 
 On a touch screen, open a task to move it to another column. Dragging needs a mouse, and arrow keys work from a task's handle. A deck holds up to 1,000 open tasks.
 
 ## Search
 
-Press Ctrl+K, or ⌘K on a Mac, to search the whole deck. Choose with the arrow keys and press Enter to open something, go to a page or run an action such as adding a widget. If nothing matches, Enter adds what you typed as a task. You can choose a note or a tracked item instead.
+Press Ctrl+K, or ⌘K on a Mac, or choose **Search or add** in the side bar, to search the whole deck. Before you type, it offers what you opened last in this browser. Choose with the arrow keys and press Enter to open something, go to a page or run an action such as adding a widget. If nothing matches, Enter adds what you typed as a task. You can choose a note or a tracked item instead.
 
 ## Habits
+
+The **Habits** page has the last days of each habit to tick, fewer on a smaller screen. Choose a habit to see its last year below.
 
 A habit has a target for each day, or for each week starting on Monday. A daily one can be limited to some weekdays. Today or this week does not break a streak until it is over, and days that are not scheduled are passed over. Streaks are worked out from the current schedule, so changing it can change past ones.
 
@@ -287,23 +309,29 @@ HTML is shown as text, and never runs. Pictures from the deck are shown. One fro
 
 ## How widgets look
 
+Choose **Edit** on a dashboard to add, move, change or delete widgets. **Add widget** opens a gallery with a picture of each kind, made from your own things if you have some.
+
 Widgets are as tall as their content. Drag a widget's corner to choose a height instead, and it scrolls. Charts, embeds and custom HTML always have a chosen height. Under **Look** in a widget's edit form, you can go back to fitting the content, add an icon, or show the widget in a coloured box or none. Agents can set the same things.
 
 The tracked items filter is a row of buttons that narrows every box of tracked items on its dashboard to what needs you, or is being watched or waited for. Boxes with nothing to show disappear until you change it. While a dashboard has one, the button on the attention banner sets it. The choice is not saved, and goes back to All when you leave the dashboard.
 
 ## Name and themes
 
-The deck is called My Deck until you change its name under **Settings**. The name is at the top of every page and in the browser tab, and is used when you install the deck as an app. An app that is already installed may keep its old name.
+The side bar lists your dashboards and the pages, and folds to icons. On a phone, a bar along the bottom has the first few, with the rest under **More**. **Settings > General** changes the order of the pages and leaves out those you do not use. A number beside a page counts what needs you there, such as overdue tasks.
 
-The page is in English or French, and follows your browser unless you choose one under **Settings > Language**. A few things stay in English: the names that a new deck starts with, such as the To do column, which you can rename; dates filled in by a note template; the email around a request to your agent; and what agents read. No French speaker has checked the wording yet, so corrections are welcome. [Contributing](CONTRIBUTING.md#translations) says how to help or add a language.
+The deck is called My Deck until you change its name under **Settings > General**. The name is at the top of every page and in the browser tab, and is used when you install the deck as an app. An app that is already installed may keep its old name.
 
-Two themes come with the deck, Fun and Corporate. To make your own, press Ctrl+K and choose **Theme**, then **New theme**. It starts from the one in use, with colours for light and dark, and shows a sample as you change them. It cannot be saved while any text or button would be too hard to see, going by the WCAG AA contrast ratios. Agents can make themes too, with the same check.
+The page is in English or French, and follows your browser unless you choose one under **Settings > General**. A few things stay in English: the names that a new deck starts with, such as the To do column, which you can rename; dates filled in by a note template; the email around a request to your agent; and what agents read. No French speaker has checked the wording yet, so corrections are welcome. [Contributing](CONTRIBUTING.md#translations) says how to help or add a language.
+
+Two themes come with the deck, Fun and Corporate. To make your own, open **Settings > Look and theme** and choose **New theme**. Light or dark is chosen there too. It starts from the one in use, with colours for light and dark, and shows a sample as you change them. It cannot be saved while any text or button would be too hard to see, going by the WCAG AA contrast ratios. Agents can make themes too, with the same check.
 
 **Export** saves a custom theme as a JSON file to share. **Import a theme** opens one in the editor, so you can look before you save it.
 
 ## Calendar
 
 The **Calendar** page shows a month, a week or the next 30 days. Your own events can last several days and repeat, and one time of a repeat can be skipped. Times are on the clock of the time zone under **Settings**.
+
+Choose a day to see its events, the tasks due and its daily note beside the month. In a week, events are drawn against the hours. Calendars can be hidden without removing them, which this browser remembers.
 
 To see another calendar there, choose **Other calendars** and paste the address of its iCalendar file, often called a private or secret iCal address. The page says where Google and Outlook keep it. An employer may not allow this for a work calendar, so check first.
 
@@ -375,7 +403,7 @@ An embed shows another website inside a widget. That site knows you visited it, 
 
 ## Your data
 
-**Settings > Download my data** saves everything on the deck as a ZIP: every record in `data.json`, including the trash, your notes as Markdown, and your pictures. It leaves out the history of changes, the addresses of calendars you follow, and the addresses and keys of your connections. There is no import yet, so it is a copy to keep and not a way to restore a deck.
+**Settings > Your data > Download my data** saves everything on the deck as a ZIP: every record in `data.json`, including the trash, your notes as Markdown, and your pictures. It leaves out the history of changes, the addresses of calendars you follow, and the addresses and keys of your connections. There is no import yet, so it is a copy to keep and not a way to restore a deck.
 
 To go back in time, use D1's [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/), which covers the last 7 days on the free plan and 30 on the paid one. It does not cover pictures, which are in R2.
 
@@ -389,7 +417,7 @@ A workflow in your copy of this repo can look for a new release each Monday and 
 
 It keeps your own changes to the code and to `wrangler.jsonc`. If one clashes with the release, it changes nothing and says which file. It cannot update the workflow itself, so the pull request tells you when to copy that by hand. `npm run update` does the same on your computer, on a new branch, and is the way to do it on GitLab.
 
-**Settings** shows the version you have at the bottom, with a link to all the releases. The pull request says whether the release changes the database. If it does, download your data first.
+**Settings > About** shows the version you have, with a link to all the releases. The pull request says whether the release changes the database. If it does, download your data first.
 
 A page that was already open when a new version was deployed offers to refresh within a few minutes.
 

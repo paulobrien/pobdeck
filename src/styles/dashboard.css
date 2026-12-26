@@ -2304,7 +2304,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
   }
   .deck-beside[data-panel]:has(> .deck-calendar-side) {
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+    grid-template-columns: minmax(0, 1fr) clamp(16rem, 22vw, 22rem);
   }
   .deck-panel-beside {
     position: sticky;

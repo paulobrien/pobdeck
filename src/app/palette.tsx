@@ -2,6 +2,7 @@ import { LayoutDashboard, Palette as PaletteIcon, Plus, Settings2 } from 'lucide
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { plural, t } from './language.js'
 import { ErrorMessage, useAction } from './action.js'
+import { withoutMarks } from '../shared/markdown.js'
 import { runCommand } from './api.js'
 import { useDeck } from './deck.js'
 import { Dialog } from './dialog.js'
@@ -47,6 +48,9 @@ function TypeIcon({ type }: { type: string }) {
 }
 
 const wordsIn = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean)
+/** An excerpt is one line, so its headings and tables are no longer at the start of one. */
+const readable = (excerpt: string) =>
+  withoutMarks(excerpt.replace(/(?:\s*\|\s*(?::?-+:?(?=\s*\|))?)+\s*|\s#{1,6}\s/g, ' '))
 const hasWords = (text: string, words: string[]) =>
   words.every((word) => text.toLowerCase().includes(word))
 
@@ -171,7 +175,7 @@ function Search({
         label: result.title,
         icon: <TypeIcon type={result.type} />,
         hint: t(typeLabel(result.type)!),
-        ...(!hasWords(result.title, words) && { detail: result.excerpt }),
+        ...(!hasWords(result.title, words) && { detail: readable(result.excerpt) }),
         choose: () =>
           leave(() => {
             addRecent(result)
