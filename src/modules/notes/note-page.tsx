@@ -1,5 +1,5 @@
 import { t, type Message } from '../../app/language.js'
-import { ChevronLeft, Ellipsis, Maximize2, Minimize2, PanelRight } from 'lucide-react'
+import { ChevronLeft, Ellipsis, Maximize2, Minimize2, PanelRight, Presentation } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
@@ -20,6 +20,7 @@ import { withoutMarks } from '../../shared/markdown.js'
 import { dayOf } from './daily.js'
 import { DayBar, NoDay, TemplateHint } from './day.js'
 import { fileName, writeFile } from './files.js'
+import { openDisplay } from './note-display.js'
 import { NoteEditor, SaveStatus } from './note-editor.js'
 import { NoteHistory } from './note-history.js'
 import { addressOf, pagesAround, type Note, type Page, type Tag, type Template } from './notes.js'
@@ -189,6 +190,17 @@ function OpenNote({
         {!phone && <div ref={setTools} className="deck-note-tools" />}
         <div className="deck-note-actions">
           <SaveStatus session={session} />
+          {!phone && saved && (
+            <button
+              type="button"
+              className="pds-button pds-button-sm pds-icon-button"
+              aria-label={t('Display mode')}
+              title={t('Display mode')}
+              onClick={() => openDisplay(id)}
+            >
+              <Presentation aria-hidden="true" />
+            </button>
+          )}
           {!phone && (
             <button
               type="button"
@@ -206,6 +218,7 @@ function OpenNote({
               label={t('More for this note')}
               className="pds-button pds-button-sm pds-icon-button"
               items={[
+                ...(phone ? [{ label: t('Display mode'), run: () => openDisplay(id) }] : []),
                 { label: t('Add a note inside'), run: () => openNew({ parent: id }) },
                 {
                   label: t(note?.favourite ? 'Take out of favourites' : 'Add to favourites'),

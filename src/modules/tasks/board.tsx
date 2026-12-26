@@ -1,10 +1,11 @@
-import { GripVertical } from 'lucide-react'
+import { GripVertical, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { useDeck } from '../../app/deck.js'
 import { t } from '../../app/language.js'
 import { AddTask, TaskItem } from './task-items.js'
-import { updateTask, type Category, type Column, type Task } from './tasks.js'
+import { updateTask, type Category, type Column, type NewTask, type Task } from './tasks.js'
 
 interface Place {
   column: string
@@ -33,6 +34,8 @@ export function Board({
   const { busy, error, run } = useAction()
   const [dragged, setDragged] = useState<Task | null>(null)
   const [target, setTarget] = useState<Place | null>(null)
+  /** The id of the column that a task is being added to. */
+  const [adding, setAdding] = useState<string | null>(null)
   const board = useRef<HTMLDivElement>(null)
   // A task that changes column is drawn afresh, which would lose keyboard focus.
   const moved = useRef<Task | null>(null)
@@ -117,13 +120,6 @@ export function Board({
                 {column.name}
                 {!column.done && <span className="pds-hint">{items.length}</span>}
               </h2>
-              {!column.done && (
-                <AddTask
-                  label={t('Add to {column}', { column: column.name })}
-                  start={{ column: column.id, category }}
-                  categories={categories}
-                />
-              )}
               <ul className="grid gap-2">
                 {items.map((task) => (
                   <li
@@ -163,10 +159,72 @@ export function Board({
                   </li>
                 ))}
               </ul>
+              {!column.done && (
+                <AddToColumn
+                  label={t('Add to {column}', { column: column.name })}
+                  open={adding === column.id}
+                  setOpen={(open) => setAdding(open ? column.id : null)}
+                  start={{ column: column.id, category }}
+                  categories={categories}
+                />
+              )}
             </section>
           )
         })}
       </div>
+    </div>
+  )
+}
+
+/** A quiet button until it is wanted, then a box that stays open to add several tasks. */
+function AddToColumn({
+  label,
+  open,
+  setOpen,
+  ...task
+}: {
+  label: string
+  open: boolean
+  setOpen: (open: boolean) => void
+  start: NewTask
+  categories: Category[]
+}) {
+  const button = useRef<HTMLButtonElement>(null)
+  const form = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (open) form.current?.querySelector('input')?.focus()
+  }, [open])
+
+  if (!open) {
+    return (
+      <button
+        ref={button}
+        type="button"
+        className="pds-button justify-self-start"
+        onClick={() => setOpen(true)}
+      >
+        <Plus aria-hidden="true" />
+        {label}
+      </button>
+    )
+  }
+  return (
+    <div
+      ref={form}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        flushSync(() => setOpen(false))
+        button.current?.focus()
+      }}
+      onBlur={({ currentTarget, relatedTarget }) => {
+        // Going to another window leaves the focus here, and what was typed is kept.
+        if (currentTarget.contains(relatedTarget) || !document.hasFocus()) return
+        if (!currentTarget.querySelector('input')?.value.trim()) setOpen(false)
+      }}
+    >
+      <AddTask label={label} {...task} />
     </div>
   )
 }

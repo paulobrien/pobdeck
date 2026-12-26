@@ -1,8 +1,10 @@
 import { t, type Message } from './language.js'
 import { ICON_NAMES, type IconName } from '../shared/icons.js'
 import { isIconName, isPageIcon, MAX_PAGE_ICON } from '../shared/page-icons.js'
-import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './icons.js'
+import { placeBeside } from './menu.js'
 
 const ICON_LABELS: Record<IconName, Message> = {
   home: 'Home|icon',
@@ -64,6 +66,90 @@ export function PageIcon({ icon }: { icon: string }) {
 const EMOJI = 'emoji'
 export const nameOfIcon = (icon: IconName) => t(ICON_LABELS[icon])
 
+/** A button that shows the choice, and opens all the icons to look through. */
+function IconChoice({
+  id,
+  value,
+  emoji = false,
+  onChange,
+}: {
+  id: string
+  /** An icon's name, `EMOJI`, or nothing. */
+  value: string
+  /** Whether an emoji will do too. */
+  emoji?: boolean
+  onChange: (value: string) => void
+}) {
+  const list = useId()
+  const button = useRef<HTMLButtonElement>(null)
+  const popover = useRef<HTMLDivElement>(null)
+  const close = () => popover.current!.hidePopover()
+  const words = { '': t('None'), ...(emoji && { [EMOJI]: t('Emoji…') }) }
+  const choice = (name: string, label: string, icon?: ReactNode) => (
+    <label
+      key={name}
+      className="deck-icon-choice"
+      data-words={icon ? undefined : ''}
+      title={icon ? label : undefined}
+      // A press chooses and closes. The arrow keys choose too, and leave it open.
+      onClick={({ target }) => {
+        if (!(target instanceof HTMLInputElement)) requestAnimationFrame(close)
+      }}
+    >
+      <input
+        type="radio"
+        name={list}
+        className="sr-only"
+        aria-label={label}
+        checked={value === name}
+        onChange={() => onChange(name)}
+      />
+      {icon ?? label}
+    </label>
+  )
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        id={id}
+        className="pds-button pds-button-outline justify-self-start"
+        aria-haspopup="dialog"
+        aria-describedby={`${list}-value`}
+        popoverTarget={list}
+      >
+        {isIconName(value) && <Icon name={value} />}
+        <span id={`${list}-value`}>
+          {isIconName(value) ? nameOfIcon(value) : value === EMOJI ? words[EMOJI] : words['']}
+        </span>
+        <ChevronDown aria-hidden="true" />
+      </button>
+      <div
+        ref={popover}
+        id={list}
+        popover="auto"
+        role="radiogroup"
+        aria-label={t('Icon')}
+        className="deck-menu deck-icon-choices"
+        onToggle={({ newState }) => {
+          if (newState !== 'open') return
+          placeBeside(popover.current!, button.current!.getBoundingClientRect())
+          popover.current!.querySelector<HTMLElement>(':checked')?.focus()
+        }}
+        onKeyDown={(event) => {
+          if (!['Enter', 'Escape', 'Tab'].includes(event.key)) return
+          // Enter would send the form that this is in, and Escape could close its dialog.
+          if (event.key !== 'Tab') event.preventDefault()
+          close()
+        }}
+      >
+        {Object.entries(words).map(([name, label]) => choice(name, label))}
+        {ICON_NAMES.map((name) => choice(name, nameOfIcon(name), <Icon name={name} />))}
+      </div>
+    </>
+  )
+}
+
 /** Chooses a built-in icon or takes an emoji. */
 export function PageIconInput({
   id,
@@ -78,25 +164,17 @@ export function PageIconInput({
   // Only an empty box needs to be remembered. What is in it says which kind it is.
   const emoji = value === '' ? typing : !isIconName(value)
   return (
-    <div className="flex items-center gap-2">
-      <select
+    <div className="flex flex-wrap items-center gap-2">
+      <IconChoice
         id={id}
-        className="pds-input"
         value={emoji ? EMOJI : value}
-        onChange={({ target }) => {
-          setTyping(target.value === EMOJI)
-          onChange(target.value === EMOJI ? '' : target.value)
+        emoji
+        onChange={(chosen) => {
+          setTyping(chosen === EMOJI)
+          onChange(chosen === EMOJI ? '' : chosen)
         }}
-      >
-        <option value="">{t('None')}</option>
-        <option value={EMOJI}>{t('Emoji…')}</option>
-        {ICON_NAMES.map((name) => (
-          <option key={name} value={name}>
-            {nameOfIcon(name)}
-          </option>
-        ))}
-      </select>
-      {emoji ? (
+      />
+      {emoji && (
         <input
           className="pds-input deck-emoji-input"
           aria-label={t('Emoji')}
@@ -105,8 +183,6 @@ export function PageIconInput({
           value={value}
           onChange={(event) => onChange(event.target.value.trim())}
         />
-      ) : (
-        <PageIcon icon={value} />
       )}
     </div>
   )
@@ -123,21 +199,10 @@ export function IconSelect({
   onChange: (value: IconName | null) => void
 }) {
   return (
-    <div className="flex items-center gap-2">
-      <select
-        id={id}
-        className="pds-input"
-        value={value ?? ''}
-        onChange={(event) => onChange((event.target.value || null) as IconName | null)}
-      >
-        <option value="">{t('None')}</option>
-        {ICON_NAMES.map((name) => (
-          <option key={name} value={name}>
-            {nameOfIcon(name)}
-          </option>
-        ))}
-      </select>
-      {value && <Icon name={value} />}
-    </div>
+    <IconChoice
+      id={id}
+      value={value ?? ''}
+      onChange={(name) => onChange((name || null) as IconName | null)}
+    />
   )
 }

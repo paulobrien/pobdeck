@@ -62,6 +62,7 @@ Last updated 26 December 2026. The build plans and trial reports that this repla
 - **Daily notes** have ids made from their date, so two agents cannot make two for one day. There can be one template for them.
 - **Tasks from tick boxes** are linked to the note, but ticking one does not tick the other.
 - **Import and sharing.** The browser reads the files and adds each note with an id of its own choosing, so an import that stops part way can be carried on without duplicates. Something shared from a phone is shown first, and saved only when the owner says so.
+- **Display mode** tries sizes and columns until it finds the largest text that shows the whole note. Text never goes below about 12 pixels, so a longer note scrolls instead. It is a page with an address, `#/notes/its-id/display`, so agents can link to it. Full screen and keeping the screen awake are extras that some browsers refuse.
 - **Only the deck's own pictures are shown.** One from another site would tell that site when a note is read.
 
 ### Why Tiptap

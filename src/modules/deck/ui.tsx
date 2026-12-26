@@ -24,8 +24,10 @@ function NumberWidget({
   const { value, unit, caption } = widget.settings
   return (
     <Stat label={caption}>
-      {value.toLocaleString(locale(), { maximumFractionDigits: 10 })}
-      {unit && <span className="pds-card-title"> {unit}</span>}
+      <span className="deck-figure">
+        <span>{value.toLocaleString(locale(), { maximumFractionDigits: 10 })} </span>
+        {unit && <span className="pds-card-title">{unit}</span>}
+      </span>
     </Stat>
   )
 }

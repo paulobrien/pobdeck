@@ -6,11 +6,12 @@ import { ColourLabel } from '../../app/fields.js'
 import { t } from '../../app/language.js'
 import { PageHeader } from '../../app/page-header.js'
 import { useRemembered } from '../../app/remembered.js'
-import { useIsPhone, useMedia } from '../../app/window.js'
+import { useHash, useIsPhone, useMedia } from '../../app/window.js'
 import { SHARE_PATH } from '../../shared/share.js'
+import { NoteDisplay } from './note-display.js'
 import { NoteList, type Mode } from './note-list.js'
 import { NotePage } from './note-page.js'
-import { isView, usePages, viewOf, type Page, type Tag } from './notes.js'
+import { displayOf, isView, usePages, viewOf, type Page, type Tag } from './notes.js'
 import { SharedNote } from './shared-note.js'
 import { NewNote, Sidebar } from './sidebar.js'
 
@@ -20,6 +21,7 @@ import { NewNote, Sidebar } from './sidebar.js'
  */
 export function NotesScreen({ path }: { path: string }) {
   const { data, error } = usePages()
+  const display = `#${useHash()}` === displayOf(path)
   const phone = useIsPhone()
   const roomy = useMedia('(min-width: 80rem)')
   const [hidden, setHidden] = useRemembered('notes-sidebar-hidden', false)
@@ -43,6 +45,8 @@ export function NotesScreen({ path }: { path: string }) {
     [view, pages],
   )
 
+  // What was chosen here is kept, for when it closes.
+  if (!isView(path) && display) return <NoteDisplay key={path} id={path} />
   if (!data) return <ErrorMessage error={error} />
   const { tags } = data
   const beside = !phone && mode === 'list'

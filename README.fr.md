@@ -24,6 +24,9 @@ Un tableau de bord personnel, libre et auto-hébergé. Vous le modifiez dans le 
     <td width="50%" valign="top"><strong>Le choix d’un widget</strong><br><a href="docs/images/gallery.webp"><img src="docs/images/gallery.webp" alt="Une galerie de widgets, avec une petite image de chacun."></a></td>
     <td width="50%" valign="top"><strong>Les habitudes</strong><br><a href="docs/images/habits.webp"><img src="docs/images/habits.webp" alt="Trois habitudes avec les sept derniers jours à cocher, et une année de l’une d’elles."></a></td>
   </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>Une recette en mode affichage</strong><br><a href="docs/images/display.webp"><img src="docs/images/display.webp" alt="Une note seule à l’écran, en grands caractères, avec les ingrédients et la préparation d’une soupe sur deux colonnes."></a></td>
+  </tr>
 </table>
 
 Sur un téléphone :
@@ -37,7 +40,7 @@ Ce guide couvre l'essentiel : installer le deck, connecter un agent et le mettre
 ## Ce qu'il fait
 
 - **Tableaux de bord :** des widgets pour du texte, des listes, des nombres, des graphiques, des liens, des images, des pages intégrées et votre propre HTML, avec une disposition pour l'ordinateur, une autre pour le téléphone, et des thèmes personnalisés.
-- **Notes :** un éditeur mis en forme qui enregistre au fil de la frappe, avec étiquettes, liens, historique, notes du jour, modèles, import et export en Markdown.
+- **Notes :** un éditeur mis en forme qui enregistre au fil de la frappe, avec étiquettes, liens, historique, notes du jour, modèles, mode affichage sur un seul écran, import et export en Markdown.
 - **Calendrier :** vos événements à côté de ceux des calendriers que vous suivez, comme Google ou Outlook.
 - **Tâches :** une liste et un tableau, avec échéances, répétitions, étapes et catégories à choisir dès l’ajout.
 - **Données en direct :** des valeurs, des listes et des graphiques tirés d'autres services dotés d'une API, avec le choix de ce qui s'affiche et comment.

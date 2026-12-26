@@ -43,7 +43,7 @@ const fields = {
     .trim()
     .max(MAX_TEXT)
     .describe(
-      `The note. ${MARKDOWN} Link to another note with [its title](#/notes/its-id), and to a dashboard with [its name](#its-id).`,
+      `The note. ${MARKDOWN} Link to another note with [its title](#/notes/its-id), and to a dashboard with [its name](#its-id). Add /display to a note's address to show it alone on one screen, such as a recipe in the kitchen.`,
     ),
   title: z
     .string()

@@ -1018,6 +1018,8 @@ les clés de vos connexions n’y sont pas.
   'Show as cards': 'Afficher en cartes',
   'Show the lists': 'Afficher les listes',
   'Fill the window': 'Remplir la fenêtre',
+  'Display mode': 'Mode affichage',
+  'Close display mode': 'Quitter le mode affichage',
   'New note': 'Nouvelle note',
   'Add a note inside': 'Ajouter une note à l’intérieur',
   'All notes': 'Toutes les notes',

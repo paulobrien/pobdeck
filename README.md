@@ -50,6 +50,9 @@ On a phone:
     <td width="50%" valign="top"><strong>A dashboard filtered to what is waiting</strong><br><a href="docs/images/filter.webp"><img src="docs/images/filter.webp" alt="The first dashboard with the Waiting filter chosen. Home, Work and Money each show one item, and Family has gone."></a></td>
     <td width="50%" valign="top"><strong>In French, and dark</strong><br><a href="docs/images/french.webp"><img src="docs/images/french.webp" alt="The calendar in French with dark colours."></a></td>
   </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>A recipe in display mode</strong><br><a href="docs/images/display.webp"><img src="docs/images/display.webp" alt="A note called Lentil soup alone on the screen in large text, with its ingredients and method in two columns."></a></td>
+  </tr>
 </table>
 
 </details>
@@ -59,7 +62,7 @@ Everything in these pictures is made up.
 ## What it does
 
 - **Dashboards:** choose widgets from a gallery and see them as you set them up. There are widgets for text, lists, numbers, charts, links, pictures, embeds and your own HTML, with separate desktop and phone layouts and custom themes.
-- **Notes:** a formatted editor that saves as you type, with tags, links, history, daily notes, templates, and Markdown import and export.
+- **Notes:** a formatted editor that saves as you type, with tags, links, history, daily notes, templates, a display mode for one screen, and Markdown import and export.
 - **Calendar:** a month, a week or a list, with your own events beside others you follow, such as Google or Outlook.
 - **Tasks:** a list and a board, with due dates, repeats, steps and categories you can pick as you add.
 - **Live data:** values, lists and charts from other services that have an API, with your choice of what to show and how.
@@ -361,7 +364,7 @@ HTML is shown as text, and never runs. Pictures from the deck are shown. One fro
 
 ## How widgets look
 
-Choose **Edit** on a dashboard to add, move, change or delete widgets. **Add widget** opens a gallery with a picture of each kind, made from your own things if you have some.
+Choose **Edit** on a dashboard to move, change or delete widgets. **Add widget**, beside it, opens a gallery with a picture of each kind, made from your own things if you have some.
 
 Widgets are as tall as their content. Drag a widget's corner to choose a height instead, and it scrolls. Charts, embeds and custom HTML always have a chosen height. Under **Look** in a widget's edit form, you can go back to fitting the content, add an icon, or show the widget in a coloured box or none. Agents can set the same things.
 
@@ -428,6 +431,7 @@ Click in a note and type. It saves itself shortly after you stop, and what you h
 - **Write:** type `/` for headings, lists, tables, pictures, callouts, folding sections and more, or `[[` to link to a note or start one. Selected text has buttons for formatting. The handle beside a block moves, copies, changes or deletes it. Paste or drop a picture to add it.
 - **Organise:** put notes inside each other, up to 10 deep, and drag them into order. Give them tags, which can sit inside other tags, such as `work/clients`. The list beside an open note shows how they fit together, and starts folded on the first page, which shows every note already. Favourites stay at the top, and the archive is for notes you have finished with. Select several in the list to tag, move, archive or delete them together.
 - **Look back:** each note's details show its headings, the notes that link to it, and its history, with who changed what. You can bring any version back.
+- **Display:** the screen button above a note shows it alone, in the largest text that fits on one screen, such as a recipe on a tablet in the kitchen. Long notes go into columns, and scroll only if the text would become too small to read. It fills the screen and keeps it awake where the browser allows that. Press Escape or the cross to go back. The page has its own address, so you can bookmark it. Covers are left out, and tick boxes are only for reading there.
 - **Every day:** **Today** opens a note for the day, and the calendar links to each day's. Any note can be a template, and one can be the start of every daily note. `{{date}}` and `{{title}}` in a template are filled in.
 - **Tasks:** the block handle on a tick box has **Make a task of this**. The two link to each other, but ticking one does not tick the other.
 

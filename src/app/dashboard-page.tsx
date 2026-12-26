@@ -84,6 +84,18 @@ export function DashboardPage({
           title={dashboard.name}
           description={today && datePart(today, { weekday: 'long', day: 'numeric', month: 'long' })}
         >
+          {/* An empty dashboard has a larger one in the middle. */}
+          {dashboard.widgets.length > 0 && (
+            <button
+              type="button"
+              className="pds-button pds-button-outline deck-add"
+              title={t('Add widget')}
+              onClick={onAdd}
+            >
+              <Plus aria-hidden="true" />
+              <span>{t('Add widget')}</span>
+            </button>
+          )}
           <button
             type="button"
             className="pds-button pds-button-outline"

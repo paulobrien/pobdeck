@@ -52,6 +52,8 @@ export interface Tag {
 export const usePages = () =>
   useCommand<{ pages: Page[]; tags: Tag[] }>('notes_list', { outline: true })
 export const addressOf = (id: string) => `#/notes/${id}`
+/** The same note alone on the screen. */
+export const displayOf = (id: string) => `${addressOf(id)}/display`
 
 /** A list of notes in place of one note: all of them, some, or those with a tag. */
 export const viewOf = (view: 'favourites' | 'daily' | 'templates' | 'archive' | `tag:${string}`) =>
