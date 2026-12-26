@@ -10,6 +10,7 @@ const PlainInput = ({
   seamless,
   handle: _,
   from: _from,
+  tools: _tools,
   ...props
 }: RichTextProps) => (
   <MarkdownInput

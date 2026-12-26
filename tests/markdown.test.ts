@@ -140,4 +140,8 @@ describe('formatting buttons', () => {
 it('titles leave the marks out', () => {
   expect(withoutMarks('## **Buy** [milk](https://a.b)\n- [ ] `eggs`')).toBe('Buy milk\neggs')
   expect(withoutMarks('2 * 3 * 4 and snake_case')).toBe('2 * 3 * 4 and snake_case')
+  expect(withoutMarks('*The Summer Book*, _Piranesi_ and ***both***')).toBe(
+    'The Summer Book, Piranesi and both',
+  )
+  expect(withoutMarks('a_b_c, 2*3*4')).toBe('a_b_c, 2*3*4')
 })

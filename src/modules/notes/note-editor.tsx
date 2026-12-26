@@ -19,6 +19,7 @@ export function NoteEditor({
   autoFocus = false,
   compact = false,
   handle,
+  tools,
   children,
 }: {
   session: NoteSession
@@ -28,6 +29,8 @@ export function NoteEditor({
   /** In a small space, such as a widget. */
   compact?: boolean
   handle?: RefObject<RichTextHandle | null>
+  /** Where the formatting buttons go, if not above the text. */
+  tools?: HTMLElement | null | undefined
   /** Shown between the title and the text. */
   children?: ReactNode
 }) {
@@ -78,6 +81,7 @@ export function NoteEditor({
         autoFocus={autoFocus && compact}
         seamless={!compact}
         handle={text}
+        tools={tools}
         from={() =>
           t('From [{title}]({address}).', {
             title: mine.title.replace(/[\\[\]]/g, '\\$&') || t('a note'),

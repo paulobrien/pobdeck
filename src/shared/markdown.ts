@@ -11,6 +11,7 @@ export const withoutMarks = (text: string) =>
     )
     .replace(/!?\[([^\]\n]*)\]\([^)\s]*\)/g, '$1')
     .replace(/(\*\*|__|~~|==|`)(?=\S)([^\n]*?\S)\1/g, '$2')
+    .replace(/(?<![\w*])([*_])(?=[^\s*_])([^\n*_]*[^\s*_])\1(?![\w*])/g, '$2')
 
 export const FORMATS = ['bold', 'italic', 'heading', 'list', 'ticks', 'link'] as const
 export type Format = (typeof FORMATS)[number]

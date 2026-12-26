@@ -4,6 +4,7 @@ import { Slice } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import { useEffect, useImperativeHandle, useRef, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { ErrorMessage } from '../action.js'
 import { merge } from '../../shared/merge.js'
 import { addPicture, linkTargets, makeTask } from '../modules.js'
@@ -39,6 +40,8 @@ export interface RichTextProps {
   autoFocus?: boolean
   /** Without a box around it, for text that has the page to itself. */
   seamless?: boolean
+  /** Where the formatting buttons go, if not above the text. Null until it is there. */
+  tools?: HTMLElement | null | undefined
   /** Filled in with ways to move around the text. */
   handle?: RefObject<RichTextHandle | null>
 }
@@ -108,6 +111,7 @@ export default function RichText({
   maxLength,
   autoFocus,
   seamless = false,
+  tools,
   handle,
   from,
 }: RichTextProps) {
@@ -354,9 +358,10 @@ export default function RichText({
     [editor],
   )
 
+  const toolbar = <Toolbar editor={editor} box={box} setBox={setBox} toTask={toTask} />
   return (
     <div className="deck-rich-text">
-      <Toolbar editor={editor} box={box} setBox={setBox} toTask={toTask} />
+      {tools === undefined ? toolbar : tools && createPortal(toolbar, tools)}
       <div className="deck-editor" data-seamless={seamless || undefined}>
         <EditorContent editor={editor} />
         {seamless && <BlockHandle editor={editor} toTask={toTask} />}

@@ -994,11 +994,18 @@ les clés de vos connexions n’y sont pas.
   'note page address url': 'note page adresse',
 
   // Notes
+  'Choose a note from the list, or start one.':
+    'Choisissez une note dans la liste, ou commencez-en une.',
+  'Lists of notes': 'Listes de notes',
+  'Tags and folders': 'Étiquettes et dossiers',
+  'Show as a list': 'Afficher en liste',
+  'Show as cards': 'Afficher en cartes',
+  'Show the lists': 'Afficher les listes',
+  'Fill the window': 'Remplir la fenêtre',
   'New note': 'Nouvelle note',
   'Add a note inside': 'Ajouter une note à l’intérieur',
   'All notes': 'Toutes les notes',
   'All {count} notes': { one: 'Voir la note', other: 'Voir les {count} notes' },
-  'List of notes': 'Liste des notes',
   'No notes yet.': 'Pas encore de notes.',
   'No notes here.': 'Aucune note ici.',
   'Nothing found.': 'Aucun résultat.',
