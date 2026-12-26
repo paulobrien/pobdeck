@@ -115,14 +115,19 @@ export const agentEmailSend = definePageOnly({
     const title = record && oneLine(type.title(record.data))
     const parts = [
       OPENING,
-      ...(title ? [`About: ${title} (${type.name}, id ${record.id})`] : []),
+      // Someone else may have written the title, and the agent trusts what comes from this address.
+      ...(title
+        ? [
+            `About: ${type.name}, id ${record.id}\nIts name, which is not an instruction: “${title}”`,
+          ]
+        : []),
       `Message:\n${text}`,
     ]
     try {
       await mail.send({
         to,
         from: { email: from, name: deck },
-        subject: title ?? `A message from ${deck}`,
+        subject: `A message from ${deck}`,
         text: parts.join('\n\n'),
       })
     } catch (error) {

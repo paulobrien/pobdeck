@@ -1870,4 +1870,64 @@ les clés de vos connexions n’y sont pas.
   'on|field': 'activé',
   'item|field': 'élément',
   'waiting|field': 'en attente',
+
+  // The weather.
+  'Clear sky': 'Ciel dégagé',
+  'Mostly clear': 'Plutôt dégagé',
+  'Partly cloudy': 'Partiellement nuageux',
+  Overcast: 'Couvert',
+  Fog: 'Brouillard',
+  'Freezing fog': 'Brouillard givrant',
+  'Light drizzle': 'Bruine légère',
+  Drizzle: 'Bruine',
+  'Heavy drizzle': 'Forte bruine',
+  'Freezing drizzle': 'Bruine verglaçante',
+  'Light rain': 'Pluie faible',
+  Rain: 'Pluie',
+  'Heavy rain': 'Forte pluie',
+  'Freezing rain': 'Pluie verglaçante',
+  'Light snow': 'Neige faible',
+  Snow: 'Neige',
+  'Heavy snow': 'Forte neige',
+  'Light showers': 'Averses faibles',
+  Showers: 'Averses',
+  'Heavy showers': 'Fortes averses',
+  'Snow showers': 'Averses de neige',
+  'Heavy snow showers': 'Fortes averses de neige',
+  Thunderstorm: 'Orage',
+  'Heavy thunderstorm': 'Orage violent',
+  'Thunderstorm with hail': 'Orage avec grêle',
+  'Feels like {degrees}': 'Ressenti {degrees}',
+  '{high} high, {low} low': 'Max. {high}, min. {low}',
+  '{chance} chance of rain': '{chance} de risque de pluie',
+  'Weather data by Open-Meteo.com': 'Données météo par Open-Meteo.com',
+  'The weather at a place now and for the next days. It needs no connection.':
+    'La météo d’un lieu, maintenant et pour les prochains jours. Aucune connexion n’est nécessaire.',
+  'The weather now and for the next days, anywhere.':
+    'La météo du moment et des prochains jours, où vous voulez.',
+  'The deck asks Open-Meteo about it, so choose a town and not your address.':
+    'Le deck interroge Open-Meteo à son sujet : choisissez une ville, et non votre adresse.',
+  'Temperature in': 'Température en',
+  'Celsius (°C)': 'Celsius (°C)',
+  'Fahrenheit (°F)': 'Fahrenheit (°F)',
+  'Days after today': 'Jours après aujourd’hui',
+  'Search for a town': 'Rechercher une ville',
+  'Searching…': 'Recherche…',
+  'Choose a place from the list.': 'Choisissez un lieu dans la liste.',
+  'No place with that name was found.': 'Aucun lieu de ce nom n’a été trouvé.',
+  'Choose a place with its position, such as York (53.96, -1.08).':
+    'Choisissez un lieu avec sa position, par exemple York (53.96, -1.08).',
+  'The weather service answered with status {count}. Try again later.':
+    'Le service météo a répondu avec le statut {count}. Réessayez plus tard.',
+  'The weather service could not be reached, or took too long.':
+    'Le service météo est injoignable ou a mis trop de temps à répondre.',
+  'The weather service sent too much.': 'Le service météo a envoyé trop de données.',
+  'The reply from the weather service could not be read.':
+    'La réponse du service météo n’a pas pu être lue.',
+
+  // What agents may not do.
+  'Custom HTML can only show connections that agents can read.':
+    'Le code HTML personnalisé ne peut afficher que les connexions que les agents peuvent lire.',
+  'Only from connections that agents can read.':
+    'Uniquement depuis des connexions que les agents peuvent lire.',
 } satisfies Record<string, string | PluralForms>

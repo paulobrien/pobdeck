@@ -1834,4 +1834,63 @@ addresses and keys of your connections for live data.
   'on|field': 'activado',
   'item|field': 'elemento',
   'waiting|field': 'en espera',
+
+  // The weather.
+  'Clear sky': 'Cielo despejado',
+  'Mostly clear': 'Mayormente despejado',
+  'Partly cloudy': 'Parcialmente nublado',
+  Overcast: 'Cubierto',
+  Fog: 'Niebla',
+  'Freezing fog': 'Niebla helada',
+  'Light drizzle': 'Llovizna débil',
+  Drizzle: 'Llovizna',
+  'Heavy drizzle': 'Llovizna intensa',
+  'Freezing drizzle': 'Llovizna helada',
+  'Light rain': 'Lluvia débil',
+  Rain: 'Lluvia',
+  'Heavy rain': 'Lluvia intensa',
+  'Freezing rain': 'Lluvia helada',
+  'Light snow': 'Nieve débil',
+  Snow: 'Nieve',
+  'Heavy snow': 'Nieve intensa',
+  'Light showers': 'Chubascos débiles',
+  Showers: 'Chubascos',
+  'Heavy showers': 'Chubascos intensos',
+  'Snow showers': 'Chubascos de nieve',
+  'Heavy snow showers': 'Chubascos de nieve intensos',
+  Thunderstorm: 'Tormenta',
+  'Heavy thunderstorm': 'Tormenta fuerte',
+  'Thunderstorm with hail': 'Tormenta con granizo',
+  'Feels like {degrees}': 'Sensación de {degrees}',
+  '{high} high, {low} low': 'Máx. {high}, mín. {low}',
+  '{chance} chance of rain': '{chance} de probabilidad de lluvia',
+  'Weather data by Open-Meteo.com': 'Datos meteorológicos de Open-Meteo.com',
+  'The weather at a place now and for the next days. It needs no connection.':
+    'El tiempo en un lugar, ahora y en los próximos días. No necesita ninguna conexión.',
+  'The weather now and for the next days, anywhere.':
+    'El tiempo ahora y en los próximos días, donde quieras.',
+  'The deck asks Open-Meteo about it, so choose a town and not your address.':
+    'El deck se lo pregunta a Open-Meteo, así que elige una ciudad y no tu dirección.',
+  'Temperature in': 'Temperatura en',
+  'Celsius (°C)': 'Celsius (°C)',
+  'Fahrenheit (°F)': 'Fahrenheit (°F)',
+  'Days after today': 'Días después de hoy',
+  'Search for a town': 'Buscar una ciudad',
+  'Searching…': 'Buscando…',
+  'Choose a place from the list.': 'Elige un lugar de la lista.',
+  'No place with that name was found.': 'No se ha encontrado ningún lugar con ese nombre.',
+  'Choose a place with its position, such as York (53.96, -1.08).':
+    'Elige un lugar con su posición, como York (53.96, -1.08).',
+  'The weather service answered with status {count}. Try again later.':
+    'El servicio meteorológico respondió con el estado {count}. Inténtalo más tarde.',
+  'The weather service could not be reached, or took too long.':
+    'No se pudo contactar con el servicio meteorológico, o tardó demasiado.',
+  'The weather service sent too much.': 'El servicio meteorológico envió demasiados datos.',
+  'The reply from the weather service could not be read.':
+    'No se pudo leer la respuesta del servicio meteorológico.',
+
+  // What agents may not do.
+  'Custom HTML can only show connections that agents can read.':
+    'El HTML personalizado solo puede mostrar conexiones que los agentes pueden leer.',
+  'Only from connections that agents can read.': 'Solo de conexiones que los agentes pueden leer.',
 } satisfies Translation

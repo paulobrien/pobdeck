@@ -11,7 +11,9 @@ import {
   liveRecorded,
   recordSamples,
 } from './readings.js'
+import { MAX_PLACE, readPlace } from './places.js'
 import { SOURCE, sourceDelete, sourceSave, sourcesList, sourceTest } from './sources.js'
+import { weatherPlaces } from './weather.js'
 
 const text = (title: string, max: number) => z.string().trim().max(max).meta({ title })
 
@@ -143,8 +145,43 @@ export default defineModule({
   name: 'live',
   title: 'Live data',
   recordTypes: [anyRecord(SOURCE)],
-  commands: [liveRead, sourcesList, sourceSave, sourceDelete, sourceTest, liveData, liveRecorded],
+  commands: [
+    liveRead,
+    sourcesList,
+    sourceSave,
+    sourceDelete,
+    sourceTest,
+    liveData,
+    liveRecorded,
+    weatherPlaces,
+  ],
   widgets: [
+    {
+      type: 'weather',
+      title: 'Weather',
+      description:
+        'The weather at a place now and for the next days. It needs no connection.' +
+        ' For agents: give a town, not an address. live_read with a place finds it and returns how to write it here.',
+      size: { w: 4, h: 4 },
+      settings: z.strictObject({
+        place: text('Place', MAX_PLACE)
+          .refine(
+            (place) => readPlace(place) !== null,
+            'Choose a place with its position, such as York (53.96, -1.08).',
+          )
+          .describe('The deck asks Open-Meteo about it, so choose a town and not your address.')
+          .meta({ title: 'Place', editor: 'weather_place' }),
+        unit: z
+          .enum(['celsius', 'fahrenheit'])
+          .default('celsius')
+          .meta({
+            title: 'Temperature in',
+            labels: { celsius: 'Celsius (°C)', fahrenheit: 'Fahrenheit (°F)' },
+          }),
+        days: z.number().int().min(0).max(7).default(4).meta({ title: 'Days after today' }),
+      }),
+      label: ({ place }) => `Weather in ${String(place).split(/,| \(/)[0]}`,
+    },
     {
       type: 'live_value',
       title: 'Live value',

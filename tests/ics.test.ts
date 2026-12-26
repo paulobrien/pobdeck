@@ -304,6 +304,24 @@ describe('calendar files', () => {
     )
   })
 
+  it('are read quickly even if they are made to be slow', () => {
+    const many = (count: number, line: string) => Array.from({ length: count }, () => line)
+    const repeat = ['UID:a', 'DTSTART:20260105T090000Z', 'RRULE:FREQ=WEEKLY']
+    const files = [
+      file(...many(30_000, 'BEGIN:VTIMEZONE'), ...event(...repeat)),
+      file('BEGIN:VTIMEZONE', ...many(30_000, 'BEGIN:STANDARD'), 'END:VTIMEZONE'),
+      file(
+        ...many(20_000, event(...repeat, 'RECURRENCE-ID:20260112T090000Z').join('\r\n')),
+        ...event(...repeat),
+      ),
+      file(...event('DTSTART:20260105', `RRULE:FREQ=YEARLY;BYDAY=${many(50_000, 'MO').join()}`)),
+    ]
+    const started = performance.now()
+    for (const text of files) readCalendar(text, '2026-01-01', '2026-12-31')
+    expect(performance.now() - started).toBeLessThan(2000)
+    expect(readRule(`FREQ=YEARLY;BYDAY=${many(401, 'MO').join()}`)).toBeNull()
+  })
+
   it('read a large one quickly', () => {
     const old = Array.from({ length: 10_000 }, (_, index) =>
       event(

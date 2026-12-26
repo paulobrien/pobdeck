@@ -21,6 +21,8 @@ export interface Reply {
 }
 
 const RETRY_SECONDS = 30
+/** Before the id of a reading for custom HTML, which may get less than the page does. */
+const FOR_HTML = 'html/'
 const START: Reply = { data: undefined, readAt: null, error: null }
 
 /** One reading, shared by every widget that shows it, so the deck is asked once. */
@@ -54,7 +56,11 @@ class Reading {
         readAt: string | null
         error: string | null
         wait: number
-      }>('live_data', { reading: this.id, have })
+      }>('live_data', {
+        reading: this.id.replace(FOR_HTML, ''),
+        have,
+        forHtml: this.id.startsWith(FOR_HTML),
+      })
       const { readAt, error } = answer
       const data =
         readAt !== null && readAt === have
@@ -133,10 +139,10 @@ export const useReply = (id: string): Reply => useReplies([id]).get(id) ?? START
 
 /** For custom HTML: each value by its name, or null while there is none. */
 export function useNamedValues(wanted: NamedValue[]): Record<string, unknown> {
-  const replies = useReplies(wanted.map(({ reading }) => reading))
+  const replies = useReplies(wanted.map(({ reading }) => FOR_HTML + reading))
   const values = wanted.map(({ name, reading, value }) => [
     name,
-    pick(replies.get(reading)?.data, value) ?? null,
+    pick(replies.get(FOR_HTML + reading)?.data, value) ?? null,
   ])
   return Object.fromEntries(values) as Record<string, unknown>
 }

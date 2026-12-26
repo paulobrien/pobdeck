@@ -13,7 +13,7 @@ Last updated 26 December 2026. The build plans and trial reports that this repla
 | MCP server        | `createMcpHandler` from `agents`: stateless, over streamable HTTP, with no Durable Object. `agents` needs one exact version of `@modelcontextprotocol/server`, so upgrade the two together.                                                                                                       |
 | Commands          | Each has a name, a Zod schema, a read or write flag and a handler. The web API and the MCP tools are both made from that list.                                                                                                                                                                    |
 | Tools             | There are 39. The aim is under 40, so that agents choose well. A test checks it.                                                                                                                                                                                                                  |
-| Live updates      | The page asks for new activity every few seconds. Access does not support WebSockets when it is enabled per Worker.                                                                                                                                                                               |
+| Live updates      | The page asks for new activity every 3 seconds while somebody uses it or things change, then every 10 after a minute and every 30 after ten, because each time is a request. Access does not support WebSockets when it is enabled per Worker.                                                    |
 | Design system     | What the deck needs is copied into `src/styles`. The design system is private, so a stranger's build could not install it.                                                                                                                                                                        |
 | Local development | A separate entry file supplies a made-up identity. The deployed Worker never imports it, and a check on the build confirms that.                                                                                                                                                                  |
 | Name              | The project was called POBdeck until December 2026. The lower-case `pobdeck` stays in the repo, the Cloudflare resources, browser storage, file formats and old migrations, as changing it would cut existing decks off from their data. History shows the new name for what the deck did itself. |
@@ -44,7 +44,7 @@ Last updated 26 December 2026. The build plans and trial reports that this repla
 - Deleting a dashboard leaves its widgets as they are, so restoring it brings them back.
 - Fun and Corporate are built in, with their values in `tokens.css`. The deck stores which theme is in use, and the colours of custom themes.
 - A custom theme sets eight colours each for light and dark, and round or square corners. Other shades are mixed from these. It is refused if text or buttons would be hard to see.
-- Custom HTML is served from `/frames/:id` in two nested sandboxed frames with their own content policy. The outer one stops the HTML from navigating itself to another site. Tested in Chromium only: fetch, images, pop-ups, frames and navigation to another address were all blocked.
+- Custom HTML is served from `/frames/:id` in two nested sandboxed frames with their own content policy. The outer one stops the HTML from navigating itself to another site. Tested in Chromium only: fetch, images, pop-ups, frames and navigation to another address were all blocked. Not everything is: a script can add `<link rel="prerender">`, which Chromium requested in December 2026 whatever the policy said, and no header was found that stops it. So the HTML gets only what agents can read anyway.
 - The page's own policy allows frames from any `https` site, for embeds.
 - A dry run is part of the core, so every write has one, including those from modules.
 - `/mcp/read` lists only the read tools. Access gives both addresses the same sign-in.
@@ -119,13 +119,16 @@ With our conversion, the differences were in form only and no words were lost. `
 
 - A connection is a record with its name, how often to look and the names of what it reads. Its address, sign-in and paths are in a table of their own, with nothing in the history. Undo brings a deleted connection back, but cannot bring back an earlier address or key.
 - Only the page can add or change one. An agent that could change where a key is sent could take the key, so this is a stated exception to the rule that agents can use every feature. Agents use the values through `live_read` and the widgets.
-- A saved key stays with the origin it was entered for. Changing the origin needs the sign-in again, and a redirect to another origin is refused. Some services repeat the request in the reply, so a key found in one is replaced before it is saved.
+- A saved key stays with the origin it was entered for. Changing the origin needs the sign-in again, and a redirect to another origin is refused. Some services repeat the request in the reply, so a key found in one is replaced before it is saved, also where it is written as part of an address or of JSON.
 - The Worker keeps the whole last reply, and the page or agent takes the part it wants. So one request serves every widget, and the value picker shows the real reply.
 - Whoever first changes the row for a reading asks the service, and anyone else gets the last reply. This stops several open pages from asking at once.
 - Replies are read when something shows them, not on the schedule, because the free plan allows 10 ms of processing for each run. The exception is recorded values: up to 5 readings a run, taken in turn. A deck that records more has points further apart.
 - Paths are our own small format, not JSONPath, which has several versions and filters that run expressions. The picker writes them, and prefers an item's id to its place in a list, because order often changes.
-- Custom HTML gets only the values named in its settings, passed in as messages through the outer frame. Its network access is unchanged: none.
+- Custom HTML gets only the values named in its settings, passed in as messages through the outer frame, and only from connections shared with agents. The page asks for them with `forHtml`, and the Worker checks each time, so undo and older widgets are covered.
 - A new deck fills itself when the page first opens it, not in a migration, because only the page knows the owner's language. It happens only while the activity log is empty, so a deck in use never gets examples. Clearing them is an action of `dashboard_edit`, so there are still 39 tools.
+- The weather is part of this module and not one of its own, because it uses the same replies, timing and `live_read`. That needed no more tools or tables. A place stands for a reading, as `weather:at (53.96, -1.08)`.
+- A weather widget keeps its place as text with a position, `York, England, United Kingdom (53.96, -1.08)`, so the town is looked up once and there is no doubt which York it is. The deck rounds positions to two decimals, so that Open-Meteo is not told where someone lives.
+- Only the parts of a forecast that the deck uses are kept, after they are checked. Conditions are kept in English words, which the page translates.
 - Merging the two board tools into `task_board_edit` made room for `live_read`, so there are still 39.
 
 ## Comments
@@ -133,6 +136,8 @@ With our conversion, the differences were in form only and no words were lost. `
 - Comments are the main way to ask an agent for something from an item, because one that watches the history already sees them. Email is for agents that cannot. Both are off until the owner turns them on. A deck that had email addresses before there was a switch keeps sending.
 - They are one core record type, `comment`, and not a part of each module. A module sets `commentable` on a record type and puts `Comments` after its form.
 - Agents are told that a comment from the owner is a request, unlike all other text on the deck. So `from` is worked out from who created it, over the page or over MCP, and the words can never be changed. Marking one as dealt with, undo and restore all keep its author.
+- An agent with a question asks in its own chat, not in a comment, because the deck does not tell the owner that a comment has arrived. Comments are for what was asked and what was done.
+- An agent can mark the owner's comment as dealt with, but cannot make it wait again, by undo or restore either. Otherwise one could bring back a request that the owner had withdrawn, and other agents would act on it. An agent can turn comments on if it is asked to, as with every setting that is not an address or a key.
 - “Waiting” is what the deck can know. It cannot tell if an agent has read something.
 - They stay live when their item goes to the trash, and are left out until it comes back.
 - Search leaves them out. `record_read` gives them with their item, and `deck_overview` lists those that wait.
@@ -141,7 +146,7 @@ With our conversion, the differences were in form only and no words were lost. `
 
 ## Email to an agent
 
-- An agent with its own address acts on email from addresses its owner has approved. So whoever can send from the deck can pass as the owner, and `agent_email_send` and `agent_email_update` are for the page only. Agents cannot undo a change to the addresses either.
+- An agent with its own address acts on email from addresses its owner has approved. So whoever can send from the deck can pass as the owner, and `agent_email_send` and `agent_email_update` are for the page only. Agents cannot undo a change to the addresses either. The subject is always the same, and the text says that the item's title is only its name, because another agent or an imported file may have written it.
 - The addresses are a record, so changing them is logged and can be undone. They are not secret, and an agent that reads the history can see them.
 - The `send_email` binding needs no address or domain, so every deck deploys with it, and the addresses are set on the page. Without a domain, Cloudflare refuses at the time of sending, and the deck says what to do.
 - A sent email is in the log without its words. It changed no record, so it cannot be undone.
@@ -209,6 +214,7 @@ The button always makes a copy, so a fork is connected to Cloudflare directly, o
 - **Load time:** on a live deck, 0.55 to 0.7 seconds for the page and its first dashboard, and 2.05 the first time after a deployment. Measured before the Notes changes.
 - **Accessibility:** axe found no WCAG 2.2 AA problems it can detect, in light and dark, on a computer and a phone width. This was repeated on every page after the redesign of December 2026. Nobody has tried it with a screen reader.
 - **Security:** a review of the fifth release found no serious problems. The README says what an agent's sign-in can reach. A second review, of the whole deck in December 2026, found no way past the sign-in, no way to run code or reach private addresses, and no secret in a log or an answer.
+- **Weather:** in December 2026 it found towns and read forecasts from Open-Meteo.
 - **Live data:** in December 2026 it read Open-Meteo, GitHub and the US earthquake service, and signed in to a public test service with a token, a password, a key in the address and a key in a header. Home Assistant was only tried with made-up replies in the tests.
 - **Free plan:** tests count the database queries of the largest changes, such as deleting 50 tasks for good, and fail above 50.
 

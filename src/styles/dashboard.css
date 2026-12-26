@@ -2793,6 +2793,112 @@
     text-decoration: underline;
     text-underline-offset: var(--pds-space-1);
   }
+  .deck-weather {
+    display: grid;
+    gap: var(--pds-space-4);
+    container-type: inline-size;
+  }
+  .deck-sky {
+    display: inline-flex;
+    flex: none;
+    color: var(--deck-colour);
+  }
+  .deck-sky svg {
+    width: var(--pds-space-6);
+    height: var(--pds-space-6);
+  }
+  .deck-weather-now {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pds-space-3) var(--pds-space-4);
+  }
+  .deck-weather-now .deck-sky svg {
+    width: var(--pds-space-16);
+    height: var(--pds-space-16);
+  }
+  .deck-weather-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--pds-space-4);
+    width: 100%;
+    font: var(--pds-type-caption);
+    color: var(--pds-muted-foreground);
+  }
+  .deck-weather-days {
+    border-top: 1px solid var(--pds-border);
+    font-variant-numeric: tabular-nums;
+  }
+  .deck-weather-days > li {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    align-items: center;
+    padding-block: var(--pds-space-2);
+    border-bottom: 1px solid var(--pds-border);
+  }
+  .deck-weather-rain {
+    display: inline-flex;
+    align-items: center;
+    justify-content: end;
+    gap: var(--pds-space-1);
+  }
+  .deck-weather-rain svg {
+    width: var(--pds-space-3);
+    height: var(--pds-space-3);
+  }
+  /* Side by side once there is room for them all. */
+  @container (min-width: 30rem) {
+    .deck-weather-facts {
+      flex-direction: column;
+      width: auto;
+      margin-inline-start: auto;
+    }
+    .deck-weather-days {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      padding-top: var(--pds-space-3);
+    }
+    .deck-weather-days > li {
+      grid-template-columns: none;
+      justify-items: center;
+      gap: var(--pds-space-1);
+      padding: 0;
+      border: 0;
+    }
+  }
+  .deck-credit {
+    justify-self: start;
+    font: var(--pds-type-caption);
+    color: var(--pds-muted-foreground);
+    text-decoration: underline;
+    text-underline-offset: var(--pds-space-1);
+  }
+  .deck-places {
+    overflow: hidden;
+    border: 1px solid var(--pds-border);
+    border-radius: var(--pds-radius-tile);
+  }
+  .deck-places li + li {
+    border-top: 1px solid var(--pds-border);
+  }
+  .deck-places button {
+    width: 100%;
+    padding: var(--pds-space-2) var(--pds-space-3);
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .deck-places button:hover {
+    background: var(--pds-hover);
+  }
+  .deck-credit:focus-visible {
+    outline: 2px solid var(--pds-ring);
+  }
+  .deck-places button:focus-visible {
+    outline: 2px solid var(--pds-ring);
+    outline-offset: -2px;
+  }
   /* What a service said, to choose a value from. */
   .deck-json-box {
     max-height: 20rem;

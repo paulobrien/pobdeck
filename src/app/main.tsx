@@ -41,12 +41,13 @@ import { isModuleOff, moduleTitle, resultTypes, screens, setModulesOff } from '.
 import { mount } from './mount.js'
 import { BottomBar, SideBar } from './navigation.js'
 import { NewVersion } from './new-version.js'
+import { paceAfter, TICK_MS } from './pace.js'
 import { PageHeader } from './page-header.js'
 import { Palette, type Destination, type Result } from './palette.js'
 import { SettingsScreen } from './settings-screen.js'
 import { ThemeDialog } from './theme-dialog.js'
 import { AddWidgetDialog } from './widget-dialogs.js'
-import { useHash, useIsPhone } from './window.js'
+import { useHash, useIsPhone, onUse } from './window.js'
 
 /** Pages that are not a module's. */
 const CORE_SCREENS: {
@@ -60,7 +61,6 @@ const CORE_SCREENS: {
 ]
 const allScreens = [...screens, ...CORE_SCREENS]
 
-const REFRESH_MS = 3000
 const NONE: DashboardData[] = []
 const NONE_WAITING: WaitingComment[] = []
 
@@ -105,8 +105,12 @@ function App() {
   const loading = useRef<Promise<void>>(Promise.resolve())
   const waiting = useRef(0)
   const failed = useRef(false)
+  /** When somebody last used the page, or something on the deck changed. */
+  const busyAt = useRef(Date.now())
+  const askedAt = useRef(0)
 
   const load = useCallback(async () => {
+    askedAt.current = Date.now()
     try {
       // Every change is logged, so if there are no new entries then nothing has changed.
       const { ids } = await runCommand<{ ids: string[] }>('activity_newest')
@@ -118,6 +122,8 @@ function App() {
           await applyLanguage(overview.settings.language)
           if (await fillNewDeck()) overview = await runCommand<Overview>('deck_overview')
         }
+        // More often follows, such as while an agent builds a dashboard.
+        busyAt.current = Date.now()
         seen.current = new Set(ids)
         behind.current = false
         settings.current = overview.settings
@@ -155,11 +161,19 @@ function App() {
     const refreshIfShown = () => {
       if (!document.hidden && waiting.current === 0) void refresh()
     }
-    const timer = setInterval(refreshIfShown, REFRESH_MS)
+    const refreshIfDue = () => {
+      const now = Date.now()
+      // Timers are not exact, so one that is due in a moment counts as due.
+      const due = askedAt.current + paceAfter(now - busyAt.current) - TICK_MS / 2
+      if (now >= due) refreshIfShown()
+    }
+    const stopWatching = onUse(() => (busyAt.current = Date.now()))
+    const timer = setInterval(refreshIfDue, TICK_MS)
     // An installed app is often opened from the background, so do not wait for the timer.
     document.addEventListener('visibilitychange', refreshIfShown)
     return () => {
       stopListening()
+      stopWatching()
       clearInterval(timer)
       document.removeEventListener('visibilitychange', refreshIfShown)
     }

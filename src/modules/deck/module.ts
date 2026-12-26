@@ -205,6 +205,7 @@ export default defineModule({
           )
           .max(20)
           .default([])
+          .describe('Only from connections that agents can read.')
           .meta({ title: 'Live values' }),
       }),
       label: () => 'Custom HTML',

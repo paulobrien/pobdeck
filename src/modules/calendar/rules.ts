@@ -21,6 +21,9 @@ const MAX_INTERVAL = 1000
 /** Enough for a daily event that began 40 years ago. */
 const MAX_PERIODS = 15_000
 
+/** More than any real rule lists, such as every day of a month by its number. */
+const MAX_LIST = 400
+
 const CODES = WEEKDAYS.map((day) => day.slice(0, 2).toUpperCase())
 const numbers = (value: string | undefined) => value?.split(',').map(Number)
 
@@ -37,6 +40,7 @@ export function readRule(text: string): Rule | null {
   if (['BYYEARDAY', 'BYWEEKNO', 'BYHOUR', 'BYMINUTE'].some((name) => parts[name]?.includes(','))) {
     return null
   }
+  if (Object.values(parts).some((value) => (value?.split(',').length ?? 0) > MAX_LIST)) return null
   if (parts.BYYEARDAY || parts.BYWEEKNO) return null
   const days = parts.BYDAY?.split(',').map((code) => ({
     day: CODES.indexOf(code.slice(-2)),

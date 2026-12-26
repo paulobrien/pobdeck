@@ -9,6 +9,9 @@ import { errorResponse } from './http.js'
  * so the HTML cannot reach the deck's data or cookies. The inner frame inherits this policy, which
  * blocks the network. The outer frame's `frame-src` stops the HTML from navigating itself to
  * another site, which would otherwise be a way to send data out.
+ *
+ * It is not a complete block. A script can add `<link rel="prerender">`, which Chromium fetches
+ * whatever the policy says, so what the HTML is given must be something agents can read anyway.
  */
 const FRAME_POLICY = [
   "default-src 'none'",
@@ -41,7 +44,7 @@ body{margin:0;background:var(--deck-surface);color:var(--deck-text);font:0.875re
 
 /**
  * Not every browser knows the `webrtc` rule above, so take WebRTC away as well. HTML that is
- * determined to can get it back, but it still has no deck data to send.
+ * determined to can get it back, and then has only what it was given to send.
  */
 const NO_WEBRTC =
   '<script>delete window.RTCPeerConnection;delete window.webkitRTCPeerConnection;document.currentScript.remove()</script>'

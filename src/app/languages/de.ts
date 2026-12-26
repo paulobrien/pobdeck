@@ -1859,4 +1859,63 @@ addresses and keys of your connections for live data.
   'on|field': 'eingeschaltet',
   'item|field': 'Eintrag',
   'waiting|field': 'wartet',
+
+  // The weather.
+  'Clear sky': 'Klarer Himmel',
+  'Mostly clear': 'Überwiegend klar',
+  'Partly cloudy': 'Teilweise bewölkt',
+  Overcast: 'Bedeckt',
+  Fog: 'Nebel',
+  'Freezing fog': 'Gefrierender Nebel',
+  'Light drizzle': 'Leichter Nieselregen',
+  Drizzle: 'Nieselregen',
+  'Heavy drizzle': 'Starker Nieselregen',
+  'Freezing drizzle': 'Gefrierender Nieselregen',
+  'Light rain': 'Leichter Regen',
+  Rain: 'Regen',
+  'Heavy rain': 'Starker Regen',
+  'Freezing rain': 'Gefrierender Regen',
+  'Light snow': 'Leichter Schneefall',
+  Snow: 'Schneefall',
+  'Heavy snow': 'Starker Schneefall',
+  'Light showers': 'Leichte Schauer',
+  Showers: 'Schauer',
+  'Heavy showers': 'Starke Schauer',
+  'Snow showers': 'Schneeschauer',
+  'Heavy snow showers': 'Starke Schneeschauer',
+  Thunderstorm: 'Gewitter',
+  'Heavy thunderstorm': 'Starkes Gewitter',
+  'Thunderstorm with hail': 'Gewitter mit Hagel',
+  'Feels like {degrees}': 'Gefühlt {degrees}',
+  '{high} high, {low} low': 'Max. {high}, min. {low}',
+  '{chance} chance of rain': '{chance} Regenwahrscheinlichkeit',
+  'Weather data by Open-Meteo.com': 'Wetterdaten von Open-Meteo.com',
+  'The weather at a place now and for the next days. It needs no connection.':
+    'Das Wetter an einem Ort, jetzt und in den nächsten Tagen. Es braucht keine Verbindung.',
+  'The weather now and for the next days, anywhere.':
+    'Das Wetter jetzt und in den nächsten Tagen, an jedem Ort.',
+  'The deck asks Open-Meteo about it, so choose a town and not your address.':
+    'Das Deck fragt Open-Meteo danach. Wähle also eine Stadt und nicht deine Adresse.',
+  'Temperature in': 'Temperatur in',
+  'Celsius (°C)': 'Celsius (°C)',
+  'Fahrenheit (°F)': 'Fahrenheit (°F)',
+  'Days after today': 'Tage nach heute',
+  'Search for a town': 'Stadt suchen',
+  'Searching…': 'Suche läuft…',
+  'Choose a place from the list.': 'Wähle einen Ort aus der Liste.',
+  'No place with that name was found.': 'Es wurde kein Ort mit diesem Namen gefunden.',
+  'Choose a place with its position, such as York (53.96, -1.08).':
+    'Wähle einen Ort mit seiner Position, etwa York (53.96, -1.08).',
+  'The weather service answered with status {count}. Try again later.':
+    'Der Wetterdienst hat mit dem Status {count} geantwortet. Versuche es später noch einmal.',
+  'The weather service could not be reached, or took too long.':
+    'Der Wetterdienst war nicht erreichbar oder hat zu lange gebraucht.',
+  'The weather service sent too much.': 'Der Wetterdienst hat zu viele Daten gesendet.',
+  'The reply from the weather service could not be read.':
+    'Die Antwort des Wetterdienstes konnte nicht gelesen werden.',
+
+  // What agents may not do.
+  'Custom HTML can only show connections that agents can read.':
+    'Eigenes HTML kann nur Verbindungen zeigen, die Agenten lesen können.',
+  'Only from connections that agents can read.': 'Nur aus Verbindungen, die Agenten lesen können.',
 } satisfies Translation

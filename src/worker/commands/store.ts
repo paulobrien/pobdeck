@@ -55,6 +55,8 @@ export interface RecordType<Data extends object = object> {
   unlisted?: boolean
   /** True if agents cannot change it, even by undoing or restoring. */
   ownerOnly?: boolean
+  /** Refuses a change that only the owner may make, even by undoing or restoring. */
+  checkAgent?(before: StoredRecord<Data> | null, after: StoredRecord<Data>): void
   /** Refuses to bring these back, all in one change, if they have nowhere to go. */
   checkRestore?(db: D1Database, back: StoredRecord<Data>[]): Promise<void>
   /** Refuses to move these live records to the trash, all in one change, if some must stay. */
@@ -522,6 +524,7 @@ export class Draft {
     if (type.ownerOnly && this.actor.via !== 'ui') {
       throw new CommandError('conflict', 'Only the owner can change this, on the page.')
     }
+    if (this.actor.via !== 'ui') type.checkAgent?.(before, after)
     this.#changes.push({ type: type as unknown as RecordType, before, after })
     return after
   }

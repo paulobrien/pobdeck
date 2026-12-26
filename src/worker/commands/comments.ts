@@ -52,6 +52,13 @@ export const commentType: RecordType<CommentData> = {
     id: (type) => `CASE WHEN data ->> 'type' = '${type}' THEN data ->> 'item' END`,
     of: ({ item }) => item,
   },
+  checkAgent(before, after) {
+    const asks = (state: StoredRecord<CommentData> | null) =>
+      state !== null && state.deletedAt === null && state.data.waiting
+    if (after.createdBy.via === 'ui' && asks(after) && !asks(before)) {
+      throw new CommandError('conflict', 'Only the owner can ask for this again, on the page.')
+    }
+  },
   async checkRestore(db, back) {
     const groups = Map.groupBy(back, ({ data }) => data.type)
     await Promise.all(
@@ -163,12 +170,12 @@ export const commentEdit = defineWrite({
   name: 'comment_edit',
   title: 'Comment on an item',
   description:
-    'Comment on a task, event, habit, note or tracked item, and mark comments as dealt with. The owner leaves comments there to ask you for things. Those with waiting set are in deck_overview, and record_read gives an item with all of its comments. When you have done what one asks, use add to say so in a line or two on the same item, with its id in answers, which marks it as dealt with in the same change. Leave it waiting if you still need something from the owner, and say what. Words cannot be changed afterwards. Refused unless the owner has turned comments on.',
+    'Comment on a task, event, habit, note or tracked item, and mark comments as dealt with. The owner leaves comments there to ask you for things. Those with waiting set are in deck_overview, and record_read gives an item with all of its comments. When you have done what one asks, use add to say so in a line or two on the same item, with its id in answers, which marks it as dealt with in the same change. If you have a question or need something from the owner first, ask in your conversation with them and not in a comment, where they may not see it, and leave theirs waiting. Words cannot be changed afterwards. Refused unless the owner has turned comments on.',
   input: z.object({
     action: z
       .enum(['add', 'done', 'reopen', 'delete'])
       .describe(
-        'add a comment, mark some as dealt with (done), mark them as waiting again (reopen), or move them to the trash (delete).',
+        'add a comment, mark some as dealt with (done), mark them as waiting again (reopen, which only the owner can do to their own), or move them to the trash (delete).',
       ),
     type: typeNames.optional().describe('For add: the kind of item.'),
     id: z.string().min(1).max(100).optional().describe('For add: the id of the item.'),

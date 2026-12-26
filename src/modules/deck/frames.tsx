@@ -70,7 +70,7 @@ export function HtmlWidget({
 }) {
   const theme = useSyncExternalStore(onThemeChange, readTheme)
   const frame = useRef<HTMLIFrameElement>(null)
-  // Only the values that the widget names, and the frame cannot send them anywhere.
+  // Only the values that the widget names, from connections that agents can read.
   const data = JSON.stringify(useNamedValues(widget.settings.values ?? []))
 
   useEffect(() => {

@@ -1,8 +1,23 @@
 import type { GalleryEntry } from '../../app/deck.js'
 import { t } from '../../app/language.js'
+import { addDays } from '../../shared/dates.js'
+import type { Forecast } from './forecast.js'
 
 const READING = 'sample'
 const OUTSIDE = [6, 5, 5, 7, 10, 13, 14, 12, 9, 7]
+
+/** Made up, because the deck does not know where its owner is. */
+const forecast = (today: string): Forecast => ({
+  now: { temperature: 14, feelsLike: 13, conditions: 'Partly cloudy', isDay: true, windSpeed: 11 },
+  days: [
+    { conditions: 'Partly cloudy', high: 16, low: 8, chanceOfRain: 10 },
+    { conditions: 'Clear sky', high: 18, low: 9, chanceOfRain: 0 },
+    { conditions: 'Light rain', high: 13, low: 8, chanceOfRain: 70 },
+    { conditions: 'Overcast', high: 12, low: 7, chanceOfRain: 25 },
+    { conditions: 'Clear sky', high: 15, low: 6, chanceOfRain: 5 },
+  ].map((day, index) => ({ date: addDays(today, index), ...day })),
+  units: { temperature: '°C', windSpeed: 'km/h' },
+})
 
 const own: GalleryEntry['own'] = {
   command: 'live_sources',
@@ -25,6 +40,19 @@ const own: GalleryEntry['own'] = {
 const format = { as: 'auto', currency: 'GBP', decimals: 'auto', unit: '', rules: [] }
 
 export const gallery: Record<string, GalleryEntry> = {
+  weather: {
+    group: 'Live data',
+    about: 'The weather now and for the next days, anywhere.',
+    icon: 'weather',
+    suggested: 10,
+    settings: () => ({ place: 'York (53.96, -1.08)', unit: 'celsius', days: 4 }),
+    own: {
+      command: 'live_sources',
+      input: () => ({}),
+      isEmpty: () => true,
+      sample: (today) => ({ live_data: () => forecast(today) }),
+    },
+  },
   live_value: {
     group: 'Live data',
     about: 'One value from another service.',

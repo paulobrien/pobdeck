@@ -172,4 +172,22 @@ describe('while it is on', () => {
     const add = { action: 'add', type: 'tracked item', id, text: 'Hi' }
     await expect(asAgent('comment_edit', add)).rejects.toThrow(/turned off/)
   })
+
+  it('does not let an agent ask again for what the owner has settled or withdrawn', async () => {
+    const id = await track()
+    const { comments } = await comment('tracked item', id, 'Cancel it')
+    const chosen = { comments: [comments[0]!.id] }
+    const only = /Only the owner/
+    const { activityId } = await asAgent('comment_edit', { action: 'done', ...chosen })
+    await expect(asAgent('comment_edit', { action: 'reopen', ...chosen })).rejects.toThrow(only)
+    await expect(asAgent('undo', { activityId })).rejects.toThrow(only)
+    await ok('comment_edit', { action: 'reopen', ...chosen })
+    const removed = await ok<Saved>('comment_edit', { action: 'delete', ...chosen })
+    const restore = { type: 'comment', id: comments[0]!.id }
+    await expect(asAgent('trash_restore', restore)).rejects.toThrow(only)
+    await expect(asAgent('undo', { activityId: removed.activityId })).rejects.toThrow(only)
+    expect(await waiting()).toEqual([])
+    await ok('trash_restore', restore)
+    expect(await waiting()).toHaveLength(1)
+  })
 })

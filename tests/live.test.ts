@@ -365,6 +365,23 @@ describe('reading', () => {
     await expect(asAgent('live_read', { reading, days: 1 })).rejects.toThrow(/not let agents/)
     expect((await asAgent('deck_overview', {})).modules.live.readings).toEqual([])
     expect((await data(reading)).body).toContain('list')
+    // Agents write custom HTML, and it can send away what it is given.
+    await refused('live_data', { reading, forHtml: true }, 409, /agents can read/)
+  })
+
+  it('hides a key however the service repeats it', async () => {
+    const key = 'pa+ss/wo="rd'
+    const repeats = [key, encodeURIComponent(key), new URLSearchParams({ key }).toString()]
+    for (const signIn of [
+      { kind: 'bearer', secret: ` ${key}\n` },
+      { kind: 'query', name: 'key', secret: key },
+    ]) {
+      site(() => new Response(JSON.stringify({ repeats }).replaceAll('/', '\\/')))
+      const { reading } = await connect({ signIn })
+      const { body } = await data(reading)
+      expect(JSON.parse(body!)).toEqual({ repeats: ['•••', '•••', 'key=•••'] })
+      vi.restoreAllMocks()
+    }
   })
 
   it('works with replies like those from Home Assistant', async () => {

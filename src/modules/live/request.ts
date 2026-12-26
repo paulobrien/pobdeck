@@ -89,6 +89,19 @@ export const fillPath = (path: string, today: string) =>
 
 const base64 = (text: string) => btoa(String.fromCharCode(...new TextEncoder().encode(text)))
 
+/** A secret as it is sent, and as a reply could repeat it: in an address, or inside JSON. */
+function waysToWrite(secret: string): string[] {
+  const trimmed = secret.trim()
+  const plain = [secret, trimmed, encodeURIComponent(trimmed)]
+  const inAddress = new URLSearchParams({ k: trimmed }).toString().slice(2)
+  const all = [...plain, inAddress].flatMap((text) => {
+    const inJson = JSON.stringify(text).slice(1, -1)
+    return [text, inJson, inJson.replaceAll('/', '\\/')]
+  })
+  // The longest first, so that no end of one is left behind.
+  return [...new Set(all)].sort((a, b) => b.length - a.length)
+}
+
 /** Asks a service for some JSON. Neither the address nor the sign-in is in any error. */
 export async function requestJson(
   source: { address: string; signIn: SignIn },
@@ -123,7 +136,7 @@ export async function requestJson(
   })
   let body = new TextDecoder().decode(bytes ?? new Uint8Array())
   // Some services repeat the request in the reply, and agents can read replies.
-  for (const text of hidden) {
+  for (const text of hidden.flatMap(waysToWrite)) {
     if (text.length >= HIDDEN_FROM) body = body.replaceAll(text, '•••')
   }
   try {
