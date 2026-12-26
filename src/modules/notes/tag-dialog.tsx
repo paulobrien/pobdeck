@@ -14,7 +14,7 @@ export function TagDialog({ tag, onClose }: { tag: Tag; onClose: () => void }) {
   const [path, setPath] = useState(tag.path)
   const [colour, setColour] = useState(tag.colour)
   return (
-    <Dialog title={`Tag: ${tag.path}`} onClose={onClose}>
+    <Dialog title={t('Tag: {name}', { name: tag.path })} onClose={onClose}>
       {(close) => {
         const send = (input: object, then?: () => void) =>
           run(async () => {

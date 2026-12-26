@@ -8,7 +8,7 @@ const src = path.join(import.meta.dirname, '..', 'src')
 const folder = path.join(src, 'app', 'languages')
 const load = (file) => import(pathToFileURL(file).href)
 
-const { LANGUAGES } = await load(path.join(src, 'shared', 'language.ts'))
+const { LANGUAGES, isUnfinished } = await load(path.join(src, 'shared', 'language.ts'))
 const files = readdirSync(folder)
 const code = readdirSync(src, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name) && entry.parentPath !== folder)
@@ -31,9 +31,20 @@ test('every language but English has a file, and every file is in the list', () 
   assert.deepEqual(files.map((file) => path.basename(file, '.ts')).sort(), listed.sort())
 })
 
+const { default: french } = await load(path.join(folder, 'fr.ts'))
+
 for (const file of files) {
   const language = path.basename(file, '.ts')
   const { default: messages } = await load(path.join(folder, file))
+
+  // New words do not compile without French. This keeps the other languages from falling behind.
+  test(`${language}: every message is there, unless the language is unfinished`, () => {
+    if (isUnfinished(language)) return
+    assert.deepEqual(
+      Object.keys(french).filter((english) => !(english in messages)),
+      [],
+    )
+  })
 
   test(`${language}: every message keeps its values`, () => {
     for (const [english, translated] of Object.entries(messages)) {
@@ -69,8 +80,7 @@ for (const file of files) {
   })
 }
 
-test('fr: no line can break before : ; ? ! or inside « »', async () => {
-  const { default: french } = await load(path.join(folder, 'fr.ts'))
+test('fr: no line can break before : ; ? ! or inside « »', () => {
   const texts = Object.values(french).flatMap((translated) => Object.values(formsOf(translated)))
   assert.deepEqual(
     texts.filter((text) => / [:;?!»]|« |[\w}][;?!]/.test(text)),

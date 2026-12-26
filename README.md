@@ -69,7 +69,7 @@ Everything in these pictures is made up.
 - **Habits:** check-ins, streaks and a year of history.
 - **Tracker:** what agents are following for you, and what needs you. You can email a request to an agent that has its own address.
 - **Search:** finds anything on the deck, offers what you opened last, and adds things, from the keyboard.
-- **Languages:** the page is in English or French.
+- **Languages:** the page is in English, French, German or Spanish.
 - **Agents:** Claude, Microsoft 365 Copilot and Muse have all been tested reading and writing. An OpenAI dot has connected, but has not been seen making a change yet. Every change is logged and can be undone.
 
 **Status:** working and in everyday use, but not yet version 1, so expect changes between releases. The deploy button has been tried on a new Cloudflare account. See [what has been tested and what is still open](docs/design.md#what-was-tested).
@@ -379,7 +379,7 @@ The side bar lists your dashboards and the pages, and folds to icons. On a phone
 
 The deck is called My Deck until you change its name under **Settings > General**. The name is at the top of every page and in the browser tab, and is used when you install the deck as an app. An app that is already installed may keep its old name.
 
-The page is in English or French, and follows your browser unless you choose one under **Settings > General**. A few things stay in English: the names that a new deck starts with, such as the To do column, which you can rename; dates filled in by a note template; the email around a request to your agent; and what agents read. No French speaker has checked the wording yet, so corrections are welcome. [Contributing](CONTRIBUTING.md#translations) says how to help or add a language.
+The page is in English, French, German or Spanish, and follows your browser unless you choose one under **Settings > General**. A few things stay in English: the names that a new deck starts with, such as the To do column, which you can rename; dates filled in by a note template; the email around a request to your agent; and what agents read. The translations were written with AI, and nobody who speaks the languages every day has checked them yet, so corrections are welcome. This guide is in English and, in a shorter form, [French](README.fr.md). [Contributing](CONTRIBUTING.md#translations) says how to help or add a language.
 
 Two themes come with the deck, Fun and Corporate. To make your own, open **Settings > Look and theme** and choose **New theme**. Light or dark is chosen there too. It starts from the one in use, with colours for light and dark, and shows a sample as you change them. It cannot be saved while any text or button would be too hard to see, going by the WCAG AA contrast ratios. Agents can make themes too, with the same check.
 

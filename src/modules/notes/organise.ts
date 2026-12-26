@@ -118,7 +118,8 @@ export const notesOrganise = defineWrite({
       if (all.length > MAX_TRASHED) {
         throw new CommandError(
           'conflict',
-          `That is ${all.length} notes with those inside. Delete up to ${MAX_TRASHED} at a time.`,
+          'That is {count} notes with those inside. Delete up to {max} at a time.',
+          { count: all.length, max: MAX_TRASHED },
         )
       }
       const inside = await findRecords(

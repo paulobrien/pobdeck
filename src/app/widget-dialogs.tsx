@@ -15,7 +15,7 @@ import { useCommand, useDeck } from './deck.js'
 import { Dialog } from './dialog.js'
 import { ColourPicker, Field } from './fields.js'
 import { Segments } from './filter-group.js'
-import { t, type Message } from './language.js'
+import { inSentence, t, type Message } from './language.js'
 import { gallery, isModuleOff, moduleOfWidget, moduleTitle } from './modules.js'
 import { IconSelect } from './page-icon.js'
 import { initialValue, isComplete, SettingsFields, withoutBlanks } from './settings-form.js'
@@ -58,7 +58,7 @@ export function AddWidgetDialog({
   return (
     <Dialog
       title={
-        chosen ? t('Add {widget}', { widget: titleOf(chosen).toLowerCase() }) : t('Add a widget')
+        chosen ? t('Add {widget}', { widget: inSentence(titleOf(chosen)) }) : t('Add a widget')
       }
       size="xl"
       onBack={chosen ? () => setChosen(null) : undefined}

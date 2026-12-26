@@ -36,7 +36,7 @@ export function unzip(bytes: Uint8Array<ArrayBuffer>): ZipEntry[] {
     entries.push({
       name,
       async read() {
-        if (flags & 1) throw new Error(`${name} has a password, so it cannot be read.`)
+        if (flags & 1) throw new Error('This ZIP has a password, so it cannot be read.')
         if (start + 30 > bytes.length) throw new Error(NOT_ZIP)
         const from =
           start + 30 + view.getUint16(start + 26, true) + view.getUint16(start + 28, true)

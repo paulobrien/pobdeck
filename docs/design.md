@@ -148,7 +148,7 @@ With our conversion, the differences were in form only and no words were lost. `
 
 The deck has a language setting. `LANGUAGES` in `src/shared/language.ts` lists them, and each has a file of words. The page loads the file before it draws, so people who use English download nothing extra. Whatever is missing shows in English. Dates and numbers follow the browser, unless the deck is set to a different language.
 
-French covers the whole page, including the setup guide. A language can be marked `unfinished`, so that a browser set to it does not switch by itself. The Worker does not know the language: errors, history and widget descriptions reach the page in English, the history is saved that way, and the page looks up the translation. Agents always get English. Names that a new deck starts with, dates in note templates and the email to an agent also stay in English. No French speaker has checked the wording yet.
+French, German and Spanish cover the whole page, including the setup guide. French says “vous”; German and Spanish say “du” and “tú”. French is the list of what there is to translate, and a test keeps the others complete. A language can be marked `unfinished`, so that a browser set to it does not switch by itself. The Worker does not know the language: errors, history and widget descriptions reach the page in English, the history is saved that way, and the page looks up the translation. Agents always get English. Names that a new deck starts with, dates in note templates and the email to an agent also stay in English. No everyday speaker of any of the three has checked the wording yet.
 
 ## Installed on a phone
 
@@ -211,6 +211,6 @@ All browser tests were in Chromium.
 - Try Safari, Firefox, a screen reader, and typing on a real phone keyboard.
 - Check one work and one home calendar against their sources for a month, including repeats and a clock change.
 - Update a live deck to a release that changes the database.
-- Have a French speaker check the translation.
+- Have French, German and Spanish speakers check the translations.
 - Import a deck's own export, which would make it a backup that can be restored.
 - A compact layout, module settings, and switching a module off.

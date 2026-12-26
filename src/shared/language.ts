@@ -4,6 +4,8 @@
  */
 export const LANGUAGES = {
   en: { name: 'English', locale: 'en-GB' },
+  de: { name: 'Deutsch', locale: 'de-DE', capitalNouns: true },
+  es: { name: 'Español', locale: 'es-ES' },
   fr: { name: 'Français', locale: 'fr-FR' },
 } satisfies Record<string, LanguageInfo>
 
@@ -12,6 +14,8 @@ interface LanguageInfo {
   name: string
   /** For dates and numbers, if the browser has none for this language. */
   locale: string
+  /** Its nouns start with a capital wherever they are. */
+  capitalNouns?: true
   /** Not translated throughout yet, so only used by those who choose it. */
   unfinished?: boolean
 }

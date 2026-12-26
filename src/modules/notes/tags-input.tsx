@@ -53,7 +53,7 @@ export function NoteTags({
               </ColourLabel>
               <button
                 type="button"
-                aria-label={`Remove the tag ${path}`}
+                aria-label={t('Remove the tag {name}', { name: path })}
                 disabled={busy}
                 onClick={() =>
                   void change(

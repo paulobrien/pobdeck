@@ -50,22 +50,23 @@ For text with formatting, show it with `Markdown` from `src/app/markdown.tsx` an
 
 ## Words on the page
 
-The page can be translated. Wrap its own words in `t` from `src/app/language.tsx`, as in `t('Add to {column}', { column: name })`. The English is the key, and it does not compile until `src/app/languages/fr.ts` has the French.
+The page can be translated. Wrap its own words in `t` from `src/app/language.tsx`, as in `t('Add to {column}', { column: name })`. The English is the key, and it does not compile until `src/app/languages/fr.ts` has the French. A test then asks for the other languages.
 
 - Write whole sentences. Do not join pieces, because other languages order them differently.
-- For a count, use `plural(count, '{count} step', '{count} steps')`. The second is the key, and `fr.ts` lists the forms that French has. The first is only for exactly one in English.
+- For a count, use `plural(count, '{count} step', '{count} steps')`. The second is the key, and the file of each language lists the forms that it has. The first is only for exactly one in English.
 - If the same English needs two translations, add a note after a bar, as in `t('None|priority')`. It is not shown.
 - To put a link or other element in a sentence, use `rich`.
+- To put a name such as a widget's inside a sentence, use `inSentence` instead of `toLowerCase`, because German nouns keep their capitals.
 - Call these while drawing, not when the file loads, because the language can change. A list at the top of a file can hold the English, typed as `Message`.
 - Give `locale()` to `toLocaleString` and `Intl`.
 
-Some words come from the Worker, which always writes English. The page looks up their French when it shows them:
+Some words come from the Worker, which always writes English. The page looks up their translation when it shows them:
 
 - **Widgets:** the titles, descriptions and labels in `module.ts`. For a second meaning of a setting's title or label, use a key ending in `|setting`, as in `Open|setting`.
 - **Summaries in the activity log:** write each in full, with at most one number, as in `counted(count, 'Added a task', `Added ${count} tasks`)`. The key has `{count}` in place of the number.
 - **Field names in the history:** the key is the field's name and `|field`, as in `due|field`.
 
-The code compiles without these. A test finds missing words for widgets, but not for the other two, so look at them in French.
+The code compiles without these. Tests find missing words for widgets and field names, but not for summaries or errors, so look at those in another language.
 
 In a command, give `CommandError` anything that varies as a value, as in `new CommandError('conflict', 'It holds up to {max}.', { max })`. Agents get it in English, and the page translates it if it can. Tool descriptions stay in English.
 

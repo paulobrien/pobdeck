@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import {
   chooseLanguage,
   chooseLocale,
@@ -7,8 +8,11 @@ import {
   pickForm,
   withoutNote,
 } from '../src/shared/language.js'
-import { setWords, translate, translateSummary } from '../src/app/language.js'
+import { inSentence, setWords, translate, translateSummary } from '../src/app/language.js'
+import de from '../src/app/languages/de.js'
+import es from '../src/app/languages/es.js'
 import fr from '../src/app/languages/fr.js'
+import { recordTypes } from '../src/worker/commands/types.js'
 import { ok, refused, command } from './helpers.js'
 
 it('uses the language that was chosen, whatever the browser prefers', () => {
@@ -18,8 +22,10 @@ it('uses the language that was chosen, whatever the browser prefers', () => {
 
 it('follows the browser to the first language it has', () => {
   expect(chooseLanguage('system', ['fr-CA', 'en-GB'])).toBe('fr')
-  expect(chooseLanguage('system', ['de', 'en-GB', 'fr-FR'])).toBe('en')
-  expect(chooseLanguage('system', ['de'])).toBe('en')
+  expect(chooseLanguage('system', ['nl', 'de-AT', 'fr-FR'])).toBe('de')
+  expect(chooseLanguage('system', ['es-MX'])).toBe('es')
+  expect(chooseLanguage('system', ['nl', 'en-GB', 'fr-FR'])).toBe('en')
+  expect(chooseLanguage('system', ['nl'])).toBe('en')
   expect(chooseLanguage('system', [])).toBe('en')
 })
 
@@ -48,7 +54,8 @@ it('leaves the note about a meaning out of the English', () => {
 })
 
 it('knows its languages, and nothing else', () => {
-  expect(['en', 'fr', 'system', 'toString', null].filter(isLanguage)).toEqual(['en', 'fr'])
+  const known = ['en', 'de', 'es', 'fr']
+  expect([...known, 'system', 'toString', null].filter(isLanguage)).toEqual(known)
 })
 
 it('keeps the language with the settings', async () => {
@@ -130,5 +137,49 @@ describe('in French', () => {
     )
     const missing = types.flatMap((type) => [...wordsOf(type), ...wordsOf(type.settings)])
     expect(missing.filter((text) => !(text in fr) && !(`${text}|setting` in fr))).toEqual([])
+  })
+
+  it('has a name for every field that History shows', () => {
+    const PLAIN = ['id', 'x', 'y']
+    const missing = recordTypes.flatMap(({ name, schema }) =>
+      namesIn(z.toJSONSchema(schema, { io: 'output', unrepresentable: 'any' }) as Shape)
+        .filter((field) => !PLAIN.includes(field) && !(`${field}|field` in fr))
+        .map((field) => `${name}: ${field}`),
+    )
+    expect(missing).toEqual([])
+  })
+})
+
+interface Shape {
+  properties?: Record<string, Shape>
+  items?: Shape
+  anyOf?: Shape[]
+}
+
+const namesIn = ({ properties = {}, items, anyOf = [] }: Shape): string[] => [
+  ...Object.keys(properties),
+  ...[...Object.values(properties), ...(items ? [items] : []), ...anyOf].flatMap(namesIn),
+]
+
+describe('in other languages', () => {
+  afterEach(() => setWords('en', 'en-GB', {}))
+
+  it('translates into Spanish', () => {
+    setWords('es', 'es-ES', es)
+    expect(translate('Added 3 tasks')).toBe('3 tareas añadidas')
+    expect(translateSummary('Undid: Edited a note')).toBe('Deshecho: Nota editada')
+  })
+
+  it('translates into German', () => {
+    setWords('de', 'de-DE', de)
+    expect(translate('Added 3 tasks')).toBe('3 Aufgaben hinzugefügt')
+    expect(translateSummary('Restored a habit')).toBe('Eintrag wiederhergestellt')
+  })
+
+  it('makes a name fit inside a sentence, but keeps the capitals of German nouns', () => {
+    setWords('fr', 'fr-FR', fr)
+    expect(inSentence('Écran')).toBe('écran')
+    setWords('de', 'de-DE', de)
+    expect(inSentence('Hintergrund')).toBe('Hintergrund')
   })
 })

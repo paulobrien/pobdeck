@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { translate } from './language.js'
 
 /** Runs one command at a time and keeps its error, for buttons and forms. */
 export function useAction() {
@@ -13,7 +14,8 @@ export function useAction() {
       await action()
       return true
     } catch (failure) {
-      setError((failure as Error).message)
+      // Whatever came from the deck is translated already, which this leaves as it is.
+      setError(translate((failure as Error).message))
       return false
     } finally {
       setBusy(false)

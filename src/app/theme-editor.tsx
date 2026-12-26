@@ -1,4 +1,4 @@
-import { plural, t, translate, type Message } from './language.js'
+import { inSentence, plural, t, translate, type Message } from './language.js'
 import { FilterGroup } from './filter-group.js'
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import {
@@ -105,7 +105,7 @@ export function ThemeEditor({
     return contrastProblems(values).map(({ front, back, ratio, needed }) =>
       t('{front} is hard to see on {back}. The contrast is {ratio}, and needs to be {needed}.', {
         front: t(NAMES[front]),
-        back: t(NAMES[back]).toLowerCase(),
+        back: inSentence(t(NAMES[back])),
         ratio,
         needed,
       }),
@@ -189,7 +189,7 @@ export function ThemeEditor({
                         <input
                           type="color"
                           className="deck-colour-input"
-                          aria-label={t('Pick {colour}', { colour: t(NAMES[name]).toLowerCase() })}
+                          aria-label={t('Pick {colour}', { colour: inSentence(t(NAMES[name])) })}
                           value={isColour(colours[name]) ? colours[name] : start[mode][name]}
                           onChange={({ target }) => setColour(name, target.value)}
                         />

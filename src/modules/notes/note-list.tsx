@@ -1,4 +1,4 @@
-import { plural, t, type Message } from '../../app/language.js'
+import { inSentence, plural, t, type Message } from '../../app/language.js'
 import { ArrowUpDown, LayoutGrid, ListChecks, Settings2 } from 'lucide-react'
 import { useDeferredValue, useEffect, useState, type ReactNode } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
@@ -132,7 +132,7 @@ export function NoteList({
           <input
             type="search"
             className="pds-input"
-            aria-label={t('Search {title}', { title: tag ? title : title.toLowerCase() })}
+            aria-label={t('Search {title}', { title: tag ? title : inSentence(title) })}
             placeholder={t('Search')}
             maxLength={200}
             value={query}

@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import {
   fillMessage,
+  LANGUAGES,
   pickForm,
   withoutNote,
   type Language,
@@ -10,7 +11,7 @@ import {
 import type french from './languages/fr.js'
 
 type French = typeof french
-/** What the file of a language holds. Only French has to be complete. */
+/** What the file of a language holds. The types ask for all of French, and a test for the rest. */
 export type Translation = {
   [English in keyof French]?: French[English] extends string ? string : PluralForms
 }
@@ -68,6 +69,10 @@ export const translateSetting = (text: string) => lookUp(`${text}|setting`) ?? t
 /** Words in the language of the page. Call it while drawing, not when a file loads. */
 export const t = (message: Message, values?: MessageValues) =>
   fill(lookUp(message) ?? withoutNote(message), values)
+
+/** A name such as a widget's, to go inside a sentence. German keeps the capitals of its nouns. */
+export const inSentence = (name: string) =>
+  'capitalNouns' in LANGUAGES[language] ? name : name.toLocaleLowerCase(language)
 
 /** Like `t`, for words that go with a count. `one` is the English for exactly one. */
 export function plural(count: number, one: string, other: PluralMessage, values?: MessageValues) {

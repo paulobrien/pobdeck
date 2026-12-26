@@ -53,10 +53,10 @@ export function ThemeChooser({ settings }: { settings: Settings }) {
         {data?.themes.map((theme) => {
           const inUse = settings.theme === theme.id
           return (
-            <li key={theme.id} className="flex items-center gap-2">
+            <li key={theme.id} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
               <button
                 type="button"
-                className="deck-choice"
+                className="deck-choice basis-full sm:basis-auto"
                 aria-pressed={inUse}
                 onClick={() => {
                   if (busy || inUse) return
