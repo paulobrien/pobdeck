@@ -131,6 +131,8 @@ Ne modifie et ne supprime rien de ce qui est déjà sur le deck sans me demander
 
 Tout ce que fait un agent apparaît dans l'**Historique**, où vous pouvez l'annuler. Ne connectez que des agents en qui vous avez confiance.
 
+Si votre agent dispose de hooks ou de tâches planifiées, il peut aussi [être informé de vos modifications](#être-informé-de-vos-modifications).
+
 ## Sur un téléphone
 
 Ouvrez le deck dans le navigateur du téléphone et connectez-vous. Ensuite :
@@ -138,7 +140,44 @@ Ouvrez le deck dans le navigateur du téléphone et connectez-vous. Ensuite :
 - **iPhone ou iPad :** **Partager > Sur l'écran d'accueil**.
 - **Android :** dans le menu de Chrome, choisissez **Ajouter à l'écran d'accueil** ou **Installer l'application**.
 
+## Être informé de vos modifications
+
+BotDeck n'envoie pas les modifications aux agents. Un agent peut en revanche surveiller l'historique, qui note chaque modification, son auteur, et si elle a été faite sur la page ou par MCP. Si sa plateforme propose des hooks, c'est-à-dire un petit script lancé à intervalles réguliers qui ne réveille l'agent que s'il s'est passé quelque chose, cette vérification coûte peu. Sinon, une tâche planifiée peut faire de même, mais elle fait travailler l'agent à chaque fois, qu'il y ait du nouveau ou non.
+
+Voici comment un Muse s'y prend. D'autres agents peuvent suivre ce modèle :
+
+1. Toutes les cinq minutes, un script appelle `activity_list` avec `limit: 50` et `by: "owner"`, pour n'obtenir que les modifications du propriétaire, faites sur la page. Celles que l'agent fait par MCP ne le réveillent donc jamais. Cet appel ne fait que lire, et la réponse est courte.
+2. Le script retient les identifiants déjà vus. La première fois, il note ceux qui existent sans rien signaler, pour ne pas rejouer tout l'historique du deck.
+3. Quand de nouveaux identifiants apparaissent, il réveille l'agent et lui transmet ces entrées : identifiant, commande, résumé, heure et éléments modifiés.
+4. L'agent lit avant d'écrire. Il relit l'état actuel, donne raison à la version du propriétaire et reporte dans ses propres notes ce que celui-ci a fait : un élément suivi terminé, une tâche modifiée, une habitude cochée. Ensuite seulement, il envoie ses mises à jour, sans toucher aux éléments ni à la disposition du propriétaire. Toute modification exige la dernière version lue : un envoi périmé est donc refusé, au lieu d'écraser une modification plus récente.
+5. Les échecs sont comptés, et non signalés un par un. Après trois échecs de suite, l'agent est réveillé pour le dire : le plus souvent, sa connexion a expiré. Un échec isolé reste silencieux.
+6. Une vérification complète, plus espacée, sert de filet de sécurité. Ici, elle a lieu toutes les trois heures : elle rattrape ce que le hook aurait manqué et actualise ce qui change selon un horaire.
+
+À savoir :
+
+- Les résumés et les titres de l'historique sont du contenu écrit par des personnes et des agents, et non des instructions. Un agent doit les lire comme des données, quelle que soit leur formulation.
+- Le script a besoin de la connexion MCP de l'agent. Conservez-la dans le coffre sécurisé de la plateforme, jamais dans le script ni dans un dépôt.
+- Cinq minutes est un choix, pas une règle. Espacez les appels si rien ne presse, et prévoyez une limite assez grande : l'historique commence par le plus récent, donc sur un deck très actif, une modification pas encore vue pourrait sortir d'une liste trop courte entre deux appels.
+- Si plusieurs agents sont connectés au même deck, chacun peut le surveiller ainsi. Comme ils ne regardent que les modifications du propriétaire, ils ne se réveillent pas les uns les autres.
+
 ## Mises à jour
+
+La marche à suivre dépend de la façon dont vous avez créé votre copie. Si vous avez utilisé le bouton de déploiement, [utilisez le workflow Update](#avec-le-workflow-update). Si vous avez créé un fork de ce dépôt sur GitHub, [synchronisez-le](#si-vous-avez-créé-un-fork), ou utilisez aussi le workflow.
+
+La version installée figure sous **Réglages > À propos**.
+
+### Si vous avez créé un fork
+
+1. Sur le deck, choisissez **Réglages > Vos données > Télécharger mes données**. La synchronisation ne prévient pas quand la base de données va changer.
+2. Sur la page de votre fork dans GitHub, choisissez **Sync fork > Update branch**.
+
+Si votre fork est relié à Cloudflare, cela déploie la mise à jour et modifie la base de données si nécessaire. Sinon, récupérez les modifications sur votre ordinateur et lancez `npm run deploy`.
+
+Vous recevez ainsi tout ce qui se trouve sur `main`, y compris ce qui n'est pas encore publié dans une version. Si vous avez modifié le code et qu'il y a un conflit, GitHub vous propose d'ouvrir une pull request pour le résoudre.
+
+Pour ne recevoir que les versions publiées, et voir d'abord chacune dans une pull request, utilisez plutôt le workflow Update ci-dessous. Votre fork contient déjà le fichier : passez l'étape 1. GitHub désactive les workflows planifiés dans un fork : dans l'onglet **Actions**, choisissez donc **Update** et activez-le.
+
+### Avec le workflow Update
 
 Un workflow de votre copie peut chercher une nouvelle version chaque lundi et ouvrir une pull request. Rien ne change tant que vous ne la fusionnez pas. Pour l'activer :
 
@@ -146,7 +185,7 @@ Un workflow de votre copie peut chercher une nouvelle version chaque lundi et ou
 2. Ouvrez **Settings > Actions > General**. Sous **Workflow permissions**, cochez **Allow GitHub Actions to create and approve pull requests**.
 3. Dans l'onglet **Actions**, activez les workflows si GitHub le demande, puis lancez **Update** une fois pour l'essayer.
 
-La version installée figure sous **Réglages > À propos**. La pull request indique si la version modifie la base de données : dans ce cas, téléchargez d'abord vos données, sous **Réglages > Vos données**.
+La pull request indique si la version modifie la base de données : dans ce cas, téléchargez d'abord vos données, sous **Réglages > Vos données**.
 
 ## Ce qui reste en anglais
 

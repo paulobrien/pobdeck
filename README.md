@@ -430,6 +430,23 @@ To go back in time, use D1's [Time Travel](https://developers.cloudflare.com/d1/
 
 ## Updates
 
+How you update depends on how you made your copy. If you used the deploy button, [use the Update workflow](#with-the-update-workflow). If you forked this repo on GitHub, [sync your fork](#if-you-forked-this-repo), or use the workflow as well.
+
+**Settings > About** shows the version you have, with a link to all the releases. A page that was already open when a new version was deployed offers to refresh within a few minutes.
+
+### If you forked this repo
+
+1. On the deck, choose **Settings > Your data > Download my data**. Syncing does not warn you when the database is about to change.
+2. On your fork's page on GitHub, choose **Sync fork > Update branch**.
+
+If your fork is connected to Cloudflare, that deploys the update and changes the database if it needs to. If not, pull the changes to your computer and run `npm run deploy`.
+
+This brings in everything on `main`, including work that has not been released yet. If you have changed the code and it clashes, GitHub asks you to open a pull request and settle it there.
+
+To take only finished releases, and see each one as a pull request first, use the Update workflow below instead. Your fork already has the file, so skip step 1. GitHub turns scheduled workflows off in a fork, so on the **Actions** tab, choose **Update** and enable it.
+
+### With the Update workflow
+
 A workflow in your copy of this repo can look for a new release each Monday and open a pull request for it. Nothing changes until you merge it, and merging deploys it if your repo is connected to Cloudflare. To turn it on:
 
 1. The deploy button leaves the workflow out of your copy, so add it. In your repo on GitHub, choose **Add file > Create new file** and name it `.github/workflows/update.yml`. Paste in all of [the original](https://raw.githubusercontent.com/paulobrien/pobdeck/main/.github/workflows/update.yml) and commit it to `main`. If your repo already has that file, skip this.
@@ -438,9 +455,7 @@ A workflow in your copy of this repo can look for a new release each Monday and 
 
 It keeps your own changes to the code and to `wrangler.jsonc`. If one clashes with the release, it changes nothing and says which file. It cannot update the workflow itself, so the pull request tells you when to copy that by hand. `npm run update` does the same on your computer, on a new branch, and is the way to do it on GitLab.
 
-**Settings > About** shows the version you have, with a link to all the releases. The pull request says whether the release changes the database. If it does, download your data first.
-
-A page that was already open when a new version was deployed offers to refresh within a few minutes.
+The pull request says whether the release changes the database. If it does, download your data first.
 
 ## Install it on a phone
 
