@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useDeck } from '../../app/deck.js'
 import { useHasPanel } from '../../app/detail-panel.js'
+import { WaitingComments } from '../../app/comments.js'
 import { describeDate } from '../../app/format.js'
 import { addRecent } from '../../app/recent.js'
 import { ItemDialog, ItemPanel } from './item-dialog.js'
@@ -52,6 +53,7 @@ export function ItemList({
             <span className="pds-hint deck-item-status">
               <StatusLabel status={item.status} />
               {item.date && <span>{describeDate(item.date, today)}</span>}
+              <WaitingComments type="tracked item" id={item.id} />
             </span>
           </button>
         </li>

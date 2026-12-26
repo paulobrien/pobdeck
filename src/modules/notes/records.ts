@@ -40,6 +40,7 @@ export const NOTE_ROOM = { max: MAX_PAGES, message: `A deck holds up to ${MAX_PA
 
 export const NOTE: RecordType<NoteData> = {
   name: 'note',
+  commentable: true,
   table: 'notes',
   schema: noteData,
   nested: true,

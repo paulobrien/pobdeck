@@ -169,11 +169,11 @@ function ActivityEntry({ entry }: { entry: Activity }) {
     details
       ? setDetails(null)
       : void run(async () => {
-          const result = await runCommand<{ activity: { changes: ChangeDetail[] } }>(
-            'activity_get',
+          const result = await runCommand<{ activity: { changes: ChangeDetail[] }[] }>(
+            'activity_list',
             { id: entry.id },
           )
-          setDetails(result.activity.changes)
+          setDetails(result.activity[0]!.changes)
         })
 
   return (

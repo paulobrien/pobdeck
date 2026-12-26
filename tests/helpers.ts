@@ -101,7 +101,7 @@ export async function countSaved(): Promise<number> {
        + (SELECT COUNT(*) FROM habits) + (SELECT COUNT(*) FROM habit_check_ins) + (SELECT COUNT(*) FROM tracked_items) + (SELECT COUNT(*) FROM images)
        + (SELECT COUNT(*) FROM calendar_events) + (SELECT COUNT(*) FROM calendar_feeds) + (SELECT COUNT(*) FROM calendar_sources)
        + (SELECT COUNT(*) FROM live_sources) + (SELECT COUNT(*) FROM live_secrets)
-       + (SELECT COUNT(*) FROM changes) AS total`,
+       + (SELECT COUNT(*) FROM comments) + (SELECT COUNT(*) FROM changes) AS total`,
   ).first<number>('total')
   return total!
 }

@@ -5,7 +5,7 @@ import { runCommand } from '../../app/api.js'
 import { useDeck } from '../../app/deck.js'
 import { DetailPanel } from '../../app/detail-panel.js'
 import { Dialog } from '../../app/dialog.js'
-import { AskAgent } from '../../app/ask-agent.js'
+import { Comments } from '../../app/comments.js'
 import { Field } from '../../app/fields.js'
 import { MarkdownInput } from '../../app/markdown-input.js'
 import { Markdown } from '../../app/markdown.js'
@@ -103,9 +103,6 @@ function ItemView({ item, edit, close }: { item: Item; edit: () => void; close: 
           )}
         </section>
       )}
-      {item.request && (
-        <AskAgent key={item.request} request={item.request} about={{ type: 'tracked item', id }} />
-      )}
       <p className="pds-hint break-words">
         {t('Updated {time} by {name}', {
           time: formatTime(item.updatedAt),
@@ -138,6 +135,7 @@ function ItemView({ item, edit, close }: { item: Item; edit: () => void; close: 
           {t('Delete')}
         </button>
       </div>
+      <Comments type="tracked item" id={id} request={item.request} />
     </div>
   )
 }

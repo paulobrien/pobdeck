@@ -197,7 +197,7 @@ describe('a connection', () => {
       await asAgent('live_read', { reading }),
       await asAgent('deck_overview', {}),
       await asAgent('record_read', { type: 'connection', id }),
-      await asAgent('activity_get', { id: activity[0]!.id }),
+      await asAgent('activity_list', { id: activity[0]!.id }),
       await asAgent('search', { query: 'house' }),
       await ok('export_read', { type: 'connection' }),
     ]

@@ -2,6 +2,7 @@ import { t } from '../../app/language.js'
 import { useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
+import { Comments } from '../../app/comments.js'
 import { useDeck } from '../../app/deck.js'
 import { Dialog } from '../../app/dialog.js'
 import { ColourSelect, Field } from '../../app/fields.js'
@@ -79,168 +80,171 @@ export function EventDialog({
   return (
     <Dialog title={t(event ? 'Edit event' : 'Add an event')} onClose={onClose}>
       {(close) => (
-        <form onSubmit={(submitted) => submit(submitted, close)} className="grid gap-4">
-          <Field label={t('Title')}>
-            {(id) => (
-              <input
-                id={id}
-                className="pds-input"
-                required
-                maxLength={200}
-                value={form.title}
-                onChange={({ target }) => set({ title: target.value })}
-              />
-            )}
-          </Field>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              className="deck-checkbox"
-              checked={!timed}
-              onChange={({ target }) => setTimed(!target.checked)}
-            />
-            {t('All day')}
-          </label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t(form.repeat ? 'First date' : 'Date')}>
+        <>
+          <form onSubmit={(submitted) => submit(submitted, close)} className="grid gap-4">
+            <Field label={t('Title')}>
               {(id) => (
                 <input
                   id={id}
-                  type="date"
                   className="pds-input"
                   required
-                  value={form.date}
-                  onChange={({ target }) => {
-                    if (!target.value) return
-                    // It stays as long as it was.
-                    const days = Math.max(0, daysBetween(form.date, form.endDate))
-                    set({ date: target.value, endDate: addDays(target.value, days) })
-                  }}
+                  maxLength={200}
+                  value={form.title}
+                  onChange={({ target }) => set({ title: target.value })}
                 />
               )}
             </Field>
-            {timed && (
-              <Field label={t('Starts')}>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                className="deck-checkbox"
+                checked={!timed}
+                onChange={({ target }) => setTimed(!target.checked)}
+              />
+              {t('All day')}
+            </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t(form.repeat ? 'First date' : 'Date')}>
                 {(id) => (
                   <input
                     id={id}
-                    type="time"
+                    type="date"
                     className="pds-input"
                     required
-                    value={form.time}
-                    onChange={({ target }) => set({ time: target.value })}
+                    value={form.date}
+                    onChange={({ target }) => {
+                      if (!target.value) return
+                      // It stays as long as it was.
+                      const days = Math.max(0, daysBetween(form.date, form.endDate))
+                      set({ date: target.value, endDate: addDays(target.value, days) })
+                    }}
                   />
                 )}
               </Field>
-            )}
-            <Field label={t('Last date')}>
-              {(id) => (
-                <input
-                  id={id}
-                  type="date"
-                  className="pds-input"
-                  required
-                  min={form.date}
-                  value={form.endDate}
-                  onChange={({ target }) => target.value && set({ endDate: target.value })}
-                />
+              {timed && (
+                <Field label={t('Starts')}>
+                  {(id) => (
+                    <input
+                      id={id}
+                      type="time"
+                      className="pds-input"
+                      required
+                      value={form.time}
+                      onChange={({ target }) => set({ time: target.value })}
+                    />
+                  )}
+                </Field>
               )}
-            </Field>
-            {timed && (
-              <Field label={t('Ends')}>
+              <Field label={t('Last date')}>
                 {(id) => (
                   <input
                     id={id}
-                    type="time"
+                    type="date"
                     className="pds-input"
-                    value={form.endTime}
-                    onChange={({ target }) => set({ endTime: target.value })}
+                    required
+                    min={form.date}
+                    value={form.endDate}
+                    onChange={({ target }) => target.value && set({ endDate: target.value })}
+                  />
+                )}
+              </Field>
+              {timed && (
+                <Field label={t('Ends')}>
+                  {(id) => (
+                    <input
+                      id={id}
+                      type="time"
+                      className="pds-input"
+                      value={form.endTime}
+                      onChange={({ target }) => set({ endTime: target.value })}
+                    />
+                  )}
+                </Field>
+              )}
+            </div>
+            <RepeatFields
+              repeat={form.repeat}
+              onChange={(repeat) =>
+                set({ repeat: repeat && { ...repeat, until: form.repeat?.until ?? null } })
+              }
+            />
+            {form.repeat && (
+              <Field label={t('Stop repeating after')}>
+                {(id) => (
+                  <input
+                    id={id}
+                    type="date"
+                    className="pds-input"
+                    min={form.date}
+                    value={form.repeat!.until ?? ''}
+                    onChange={({ target }) =>
+                      set({ repeat: { ...form.repeat!, until: target.value || null } })
+                    }
                   />
                 )}
               </Field>
             )}
-          </div>
-          <RepeatFields
-            repeat={form.repeat}
-            onChange={(repeat) =>
-              set({ repeat: repeat && { ...repeat, until: form.repeat?.until ?? null } })
-            }
-          />
-          {form.repeat && (
-            <Field label={t('Stop repeating after')}>
+            <Field label={t('Place')}>
               {(id) => (
                 <input
                   id={id}
-                  type="date"
                   className="pds-input"
-                  min={form.date}
-                  value={form.repeat!.until ?? ''}
-                  onChange={({ target }) =>
-                    set({ repeat: { ...form.repeat!, until: target.value || null } })
-                  }
+                  maxLength={200}
+                  value={form.place}
+                  onChange={({ target }) => set({ place: target.value })}
                 />
               )}
             </Field>
-          )}
-          <Field label={t('Place')}>
-            {(id) => (
-              <input
-                id={id}
-                className="pds-input"
-                maxLength={200}
-                value={form.place}
-                onChange={({ target }) => set({ place: target.value })}
-              />
-            )}
-          </Field>
-          <Field label={t('Colour')}>
-            {(id) => (
-              <ColourSelect id={id} value={form.colour} onChange={(colour) => set({ colour })} />
-            )}
-          </Field>
-          <Field label={t('Note')}>
-            {(id) => (
-              <MarkdownInput
-                id={id}
-                rows={3}
-                maxLength={4000}
-                value={form.note}
-                onChange={(note) => set({ note })}
-                startWithPreview
-              />
-            )}
-          </Field>
-          <ErrorMessage error={error} />
-          <div className="flex flex-wrap gap-2">
-            <button type="submit" className="pds-button pds-button-primary" disabled={busy}>
-              {t(busy ? 'Saving…' : 'Save')}
-            </button>
-            {event && occurrence && start.repeat && (
-              <button
-                type="button"
-                className="pds-button"
-                disabled={busy}
-                onClick={() =>
-                  void save({ action: 'update', skip: [...start.skip, occurrence] }, close)
-                }
-              >
-                {t('Skip {date} only', {
-                  date: datePart(occurrence, { day: 'numeric', month: 'short' }),
-                })}
+            <Field label={t('Colour')}>
+              {(id) => (
+                <ColourSelect id={id} value={form.colour} onChange={(colour) => set({ colour })} />
+              )}
+            </Field>
+            <Field label={t('Note')}>
+              {(id) => (
+                <MarkdownInput
+                  id={id}
+                  rows={3}
+                  maxLength={4000}
+                  value={form.note}
+                  onChange={(note) => set({ note })}
+                  startWithPreview
+                />
+              )}
+            </Field>
+            <ErrorMessage error={error} />
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" className="pds-button pds-button-primary" disabled={busy}>
+                {t(busy ? 'Saving…' : 'Save')}
               </button>
-            )}
-            {event && (
-              <button
-                type="button"
-                className="pds-button"
-                disabled={busy}
-                onClick={() => void save({ action: 'delete' }, close)}
-              >
-                {t(start.repeat ? 'Delete every one' : 'Delete')}
-              </button>
-            )}
-          </div>
-        </form>
+              {event && occurrence && start.repeat && (
+                <button
+                  type="button"
+                  className="pds-button"
+                  disabled={busy}
+                  onClick={() =>
+                    void save({ action: 'update', skip: [...start.skip, occurrence] }, close)
+                  }
+                >
+                  {t('Skip {date} only', {
+                    date: datePart(occurrence, { day: 'numeric', month: 'short' }),
+                  })}
+                </button>
+              )}
+              {event && (
+                <button
+                  type="button"
+                  className="pds-button"
+                  disabled={busy}
+                  onClick={() => void save({ action: 'delete' }, close)}
+                >
+                  {t(start.repeat ? 'Delete every one' : 'Delete')}
+                </button>
+              )}
+            </div>
+          </form>
+          {event && <Comments type="event" id={event.id} />}
+        </>
       )}
     </Dialog>
   )

@@ -2,6 +2,7 @@ import { t } from '../../app/language.js'
 import { useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
+import { Comments } from '../../app/comments.js'
 import { useDeck } from '../../app/deck.js'
 import { Dialog } from '../../app/dialog.js'
 import { ColourSelect, Field, WeekdayPicker } from '../../app/fields.js'
@@ -48,100 +49,103 @@ export function HabitDialog({
   return (
     <Dialog title={t(habit ? 'Edit habit' : 'Add a habit')} onClose={onClose}>
       {(close) => (
-        <form onSubmit={(event) => submit(event, close)} className="grid gap-4">
-          <Field label={t('Name')}>
-            {(id) => (
-              <input
-                id={id}
-                className="pds-input"
-                required
-                maxLength={100}
-                value={form.name}
-                onChange={(event) => set({ name: event.target.value })}
-              />
-            )}
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('How many times')}>
+        <>
+          <form onSubmit={(event) => submit(event, close)} className="grid gap-4">
+            <Field label={t('Name')}>
               {(id) => (
                 <input
                   id={id}
-                  type="number"
                   className="pds-input"
                   required
-                  min={1}
-                  max={100}
-                  value={form.target || ''}
-                  onChange={(event) => set({ target: Number(event.target.value) })}
+                  maxLength={100}
+                  value={form.name}
+                  onChange={(event) => set({ name: event.target.value })}
                 />
               )}
             </Field>
-            <Field label={t('Every')}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t('How many times')}>
+                {(id) => (
+                  <input
+                    id={id}
+                    type="number"
+                    className="pds-input"
+                    required
+                    min={1}
+                    max={100}
+                    value={form.target || ''}
+                    onChange={(event) => set({ target: Number(event.target.value) })}
+                  />
+                )}
+              </Field>
+              <Field label={t('Every')}>
+                {(id) => (
+                  <select
+                    id={id}
+                    className="pds-input"
+                    value={form.every}
+                    onChange={(event) => set({ every: event.target.value as HabitFields['every'] })}
+                  >
+                    <option value="day">{t('Day')}</option>
+                    <option value="week">{t('Week')}</option>
+                  </select>
+                )}
+              </Field>
+            </div>
+            {form.every === 'day' && (
+              <fieldset>
+                <legend className="pds-label mb-2">{t('On these days')}</legend>
+                <WeekdayPicker chosen={form.weekdays} onChange={(weekdays) => set({ weekdays })} />
+                <p className="pds-hint mt-2">{t('Choose none for every day.')}</p>
+              </fieldset>
+            )}
+            <Field label={t('Colour')}>
               {(id) => (
-                <select
-                  id={id}
-                  className="pds-input"
-                  value={form.every}
-                  onChange={(event) => set({ every: event.target.value as HabitFields['every'] })}
-                >
-                  <option value="day">{t('Day')}</option>
-                  <option value="week">{t('Week')}</option>
-                </select>
+                <ColourSelect id={id} value={form.colour} onChange={(colour) => set({ colour })} />
               )}
             </Field>
-          </div>
-          {form.every === 'day' && (
-            <fieldset>
-              <legend className="pds-label mb-2">{t('On these days')}</legend>
-              <WeekdayPicker chosen={form.weekdays} onChange={(weekdays) => set({ weekdays })} />
-              <p className="pds-hint mt-2">{t('Choose none for every day.')}</p>
-            </fieldset>
-          )}
-          <Field label={t('Colour')}>
-            {(id) => (
-              <ColourSelect id={id} value={form.colour} onChange={(colour) => set({ colour })} />
-            )}
-          </Field>
-          <div className="grid gap-2">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                className="deck-checkbox"
-                checked={established}
-                onChange={(event) => setEstablished(event.target.checked)}
-              />
-              {t('Established')}
-            </label>
-            <p className="pds-hint">
-              {t(
-                'Checked every two weeks instead. This happens by itself after 30 days without breaking a streak.',
-              )}
-            </p>
-          </div>
-          {habit && (
-            <p className="pds-hint">
-              {t('Streaks follow the current schedule, so changing it can change past ones.')}
-            </p>
-          )}
-          <ErrorMessage error={error} />
-          <div className="flex gap-2">
-            <button type="submit" className="pds-button pds-button-primary" disabled={busy}>
-              {busy ? t('Saving…') : t(habit ? 'Save' : 'Add habit')}
-            </button>
+            <div className="grid gap-2">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="deck-checkbox"
+                  checked={established}
+                  onChange={(event) => setEstablished(event.target.checked)}
+                />
+                {t('Established')}
+              </label>
+              <p className="pds-hint">
+                {t(
+                  'Checked every two weeks instead. This happens by itself after 30 days without breaking a streak.',
+                )}
+              </p>
+            </div>
             {habit && (
-              <button
-                type="button"
-                className="pds-button"
-                disabled={busy}
-                onClick={() =>
-                  finish('habits_delete', { id: habit.id, version: habit.version }, close)
-                }
-              >
-                {t('Delete')}
-              </button>
+              <p className="pds-hint">
+                {t('Streaks follow the current schedule, so changing it can change past ones.')}
+              </p>
             )}
-          </div>
-        </form>
+            <ErrorMessage error={error} />
+            <div className="flex gap-2">
+              <button type="submit" className="pds-button pds-button-primary" disabled={busy}>
+                {busy ? t('Saving…') : t(habit ? 'Save' : 'Add habit')}
+              </button>
+              {habit && (
+                <button
+                  type="button"
+                  className="pds-button"
+                  disabled={busy}
+                  onClick={() =>
+                    finish('habits_delete', { id: habit.id, version: habit.version }, close)
+                  }
+                >
+                  {t('Delete')}
+                </button>
+              )}
+            </div>
+          </form>
+          {habit && <Comments type="habit" id={habit.id} />}
+        </>
       )}
     </Dialog>
   )

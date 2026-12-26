@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { useHasPanel } from '../../app/detail-panel.js'
 import { runCommand } from '../../app/api.js'
+import { WaitingComments } from '../../app/comments.js'
 import { useDeck } from '../../app/deck.js'
 import { ColourLabel } from '../../app/fields.js'
 import { describeDate } from '../../app/format.js'
@@ -88,6 +89,7 @@ function Extras({ task }: { task: Task }) {
           })}
         </span>
       )}
+      <WaitingComments type="task" id={task.id} />
     </>
   )
 }

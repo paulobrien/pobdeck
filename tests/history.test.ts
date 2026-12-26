@@ -173,20 +173,22 @@ describe('history', () => {
   it('shows what a change replaced', async () => {
     const added = await add('First')
     const edited = await edit(added, 'Second')
-    expect(await ok('activity_get', { id: edited.activityId })).toMatchObject({
-      activity: {
-        changes: [
-          {
-            version: 2,
-            title: 'Second',
-            before: { data: { text: 'First' }, inTrash: false },
-            after: { data: { text: 'Second' }, inTrash: false },
-          },
-        ],
-      },
+    expect(await ok('activity_list', { id: edited.activityId })).toMatchObject({
+      activity: [
+        {
+          changes: [
+            {
+              version: 2,
+              title: 'Second',
+              before: { data: { text: 'First' }, inTrash: false },
+              after: { data: { text: 'Second' }, inTrash: false },
+            },
+          ],
+        },
+      ],
     })
-    expect(await ok('activity_get', { id: added.activityId })).toMatchObject({
-      activity: { changes: [{ before: null }] },
+    expect(await ok('activity_list', { id: added.activityId })).toMatchObject({
+      activity: [{ changes: [{ before: null }] }],
     })
   })
 })

@@ -90,12 +90,12 @@ function Version({
   isCurrent: boolean
   onBringBack: (content: Content) => Promise<void>
 }) {
-  const { data, error } = useCommand<{ activity: { changes: ChangeDetail[] } }>('activity_get', {
+  const { data, error } = useCommand<{ activity: { changes: ChangeDetail[] }[] }>('activity_list', {
     id: entry,
   })
   const { busy, error: failed, run } = useAction()
   const [whole, setWhole] = useState(false)
-  const change = data?.activity.changes.find(({ id }) => id === note)
+  const change = data?.activity[0]?.changes.find(({ id }) => id === note)
   if (!change) return <ErrorMessage error={error} />
   const before = change.before && contentOf(change.before.data)
   const after = contentOf(change.after.data)

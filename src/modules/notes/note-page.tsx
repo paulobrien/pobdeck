@@ -3,6 +3,7 @@ import { ChevronLeft, Ellipsis, Maximize2, Minimize2, PanelRight, Presentation }
 import { useEffect, useRef, useState } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
+import { Comments } from '../../app/comments.js'
 import { useCommand, useDeck } from '../../app/deck.js'
 import type { RichTextHandle } from '../../app/editor/rich-text.js'
 import { Dialog } from '../../app/dialog.js'
@@ -315,6 +316,7 @@ function OpenNote({
             </ul>
           </section>
         )}
+        {saved && <Comments type="note" id={id} />}
       </article>
       {details && !phone && (
         <aside className="deck-note-details" aria-label={t('Details')}>

@@ -24,7 +24,16 @@ export interface Settings {
   modulesOff: ModuleName[]
   /** Ids of those the owner has placed. The deck's list is already in order. */
   dashboardOrder: string[]
+  /** Whether items have comments. */
+  comments: boolean
   version: number
+}
+/** A comment that waits for an agent. */
+export interface WaitingComment {
+  id: string
+  type: string
+  /** The id of what it is about. */
+  item: string
 }
 export interface Theme {
   id: string

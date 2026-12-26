@@ -3,6 +3,7 @@ import { ArrowUpDown, LayoutGrid, ListChecks, Settings2 } from 'lucide-react'
 import { useDeferredValue, useEffect, useState, type ReactNode } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
+import { WaitingComments } from '../../app/comments.js'
 import { useCommand, useDeck } from '../../app/deck.js'
 import { ColourLabel } from '../../app/fields.js'
 import { describeWhen } from '../../app/format.js'
@@ -353,6 +354,7 @@ function NoteRow({ note, tags, today, current, selected, onSelect }: Shown) {
         )}
         <PageIcon icon={note.icon || 'note'} />
         <span className="pds-list-row-title">{name}</span>
+        <WaitingComments type="note" id={note.id} />
         <span className="pds-list-row-meta">{describeWhen(note.updatedAt, today)}</span>
       </span>
       <span className="pds-list-row-text">
@@ -401,6 +403,7 @@ function NoteCard({ note, tags, today, selected, onSelect }: Shown) {
             {path}
           </ColourLabel>
         ))}
+        <WaitingComments type="note" id={note.id} />
         <span className="pds-hint">{describeWhen(note.updatedAt, today)}</span>
       </span>
     </>

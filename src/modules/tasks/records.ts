@@ -54,6 +54,7 @@ export type StoredTask = StoredRecord<TaskData>
 
 export const taskType: RecordType<TaskData> = {
   name: 'task',
+  commentable: true,
   table: 'tasks',
   schema: taskData,
   title: ({ title }) => title,

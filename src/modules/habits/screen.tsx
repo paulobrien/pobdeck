@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ErrorMessage } from '../../app/action.js'
+import { Comments } from '../../app/comments.js'
 import { Empty } from '../../app/empty.js'
 import { plural, t } from '../../app/language.js'
 import { PageHeader } from '../../app/page-header.js'
@@ -92,6 +93,7 @@ export function HabitsScreen() {
             />
           </header>
           <Heatmap key={current.id} habit={current} today={today} weeks={WEEKS} />
+          <Comments type="habit" id={current.id} />
         </section>
       )}
       {editing && (

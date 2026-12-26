@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { t } from './language.js'
 import { useDeck } from './deck.js'
 import type { LabelColour } from '../shared/colours.js'
@@ -12,6 +13,8 @@ export interface AgendaItem {
   endTime?: string
   note: string
   colour: LabelColour
+  /** Goes after the note. */
+  extra?: ReactNode
   onOpen?: () => void
 }
 
@@ -48,6 +51,7 @@ export function AgendaEvent({
   endTime = '',
   note,
   colour,
+  extra,
   onOpen,
 }: Omit<AgendaItem, 'key' | 'date'>) {
   return (
@@ -62,7 +66,7 @@ export function AgendaEvent({
         )}
       </p>
       <p className="pds-agenda-note">
-        {[describeTimes(time, endTime), note].filter(Boolean).join(' · ')}
+        {[describeTimes(time, endTime), note].filter(Boolean).join(' · ')} {extra}
       </p>
     </li>
   )

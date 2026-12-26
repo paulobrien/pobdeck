@@ -6,6 +6,7 @@ const CORE_TYPES: Record<string, Message> = {
   widget: 'Widget',
   theme: 'Theme',
   settings: 'Settings',
+  comment: 'Comment',
 }
 
 /** What the page calls a kind of record. Some have no name, such as a day of a habit. */

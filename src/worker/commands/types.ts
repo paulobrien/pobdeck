@@ -1,5 +1,6 @@
 import { anyRecord } from '../modules.js'
 import { modules } from '../registry.js'
+import { commentType } from './comments.js'
 import { dashboardType } from './dashboards.js'
 import { CommandError } from './errors.js'
 import { agentEmailType, settingsType } from './settings.js'
@@ -14,6 +15,7 @@ export const recordTypes: readonly RecordType[] = [
   anyRecord(dashboardType),
   anyRecord(widgetType),
   anyRecord(themeType),
+  anyRecord(commentType),
   ...modules.flatMap((module) => module.recordTypes ?? []),
 ]
 

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from './action.js'
-import { runCommand } from './api.js'
+import { runCommand, type Settings } from './api.js'
 import { useCommand, useDeck } from './deck.js'
 import { Field } from './fields.js'
 import { t } from './language.js'
@@ -10,34 +10,119 @@ export interface AgentEmailSettings {
   name: string
   to: string
   from: string
+  /** False keeps the addresses and sends nothing. */
+  on: boolean
   version: number
   /** False if this deployment has no email binding. */
   canSend: boolean
 }
 
-const GUIDE = 'https://github.com/paulobrien/pobdeck#email-your-agent'
+const README = 'https://github.com/paulobrien/pobdeck'
 
-/** Where messages to the agent go, for one that takes instructions by email. */
-export function AgentEmail() {
+/** The ways to tell an agent something from an item: a comment that it looks for, or an email. */
+export function AgentMessages() {
+  const { settings } = useDeck()
   const { data, error } = useCommand<AgentEmailSettings>('agent_email_read')
   return (
+    <>
+      {settings && <CommentsSwitch settings={settings} />}
+      <ErrorMessage error={error} />
+      {data && <AgentEmail key={data.version} saved={data} />}
+    </>
+  )
+}
+
+const Guide = ({ to }: { to: string }) => (
+  <a className="deck-link" href={`${README}#${to}`} target="_blank" rel="noopener noreferrer">
+    {t('How to set it up')}
+  </a>
+)
+
+function Switch({
+  label,
+  on,
+  busy,
+  turn,
+}: {
+  label: string
+  on: boolean
+  busy: boolean
+  turn: (on: boolean) => void
+}) {
+  return (
+    <label className="flex items-center gap-3">
+      <input
+        type="checkbox"
+        className="deck-checkbox"
+        checked={on}
+        disabled={busy}
+        onChange={(event) => turn(event.target.checked)}
+      />
+      {label}
+    </label>
+  )
+}
+
+function CommentsSwitch({ settings: { version, comments } }: { settings: Settings }) {
+  const { refresh } = useDeck()
+  const { busy, error, run } = useAction()
+  const turn = (on: boolean) =>
+    void run(async () => {
+      await runCommand('settings_update', { version, comments: on })
+      await refresh()
+    })
+  return (
     <section className="pds-card pds-card-lg grid gap-3">
-      <h2 className="pds-card-title">{t('Email your agent')}</h2>
+      <h2 className="pds-card-title">{t('Comments')}</h2>
+      <Switch label={t('Comments on items')} on={comments} busy={busy} turn={turn} />
       <p className="pds-hint">
         {t(
-          'If your agent has its own email address, the deck can send it the requests on tracked items. They must come from an address the agent accepts as yours, on a domain you have set up for sending in Cloudflare.',
+          'Leave a comment on a task, event, habit, note or tracked item. Your agent finds it the next time it checks the deck, and can answer there.',
+        )}
+      </p>
+      <p className="pds-hint">
+        {t(
+          'The deck does not wake your agent. It needs a hook or a scheduled task that looks for changes.',
         )}{' '}
-        <a className="deck-link" href={GUIDE} target="_blank" rel="noopener noreferrer">
-          {t('How to set it up')}
-        </a>
+        <Guide to="hooks-hearing-about-your-changes" />
       </p>
       <ErrorMessage error={error} />
-      {data && !data.canSend && (
+    </section>
+  )
+}
+
+/** For an agent that takes instructions by email. */
+function AgentEmail({ saved }: { saved: AgentEmailSettings }) {
+  const { refresh } = useDeck()
+  const { busy, error, run } = useAction()
+  const { version, name, to, from } = saved
+  const [on, setOn] = useState(saved.on && to !== '')
+  const turn = (next: boolean) => {
+    setOn(next)
+    // Without addresses there is nothing to save yet.
+    if (to === '') return
+    void run(async () => {
+      await runCommand('agent_email_update', { version, name, to, from, on: next })
+      await refresh()
+    })
+  }
+  return (
+    <section className="pds-card pds-card-lg grid gap-3">
+      <h2 className="pds-card-title">{t('Email')}</h2>
+      <Switch label={t('Email your agent')} on={on} busy={busy} turn={turn} />
+      <p className="pds-hint">
+        {t(
+          'For an agent that cannot check the deck by itself, but has its own email address. It adds a button beside the box for comments, and to the requests on tracked items. The emails must come from an address the agent accepts as yours, on a domain you have set up for sending in Cloudflare.',
+        )}{' '}
+        <Guide to="email-your-agent" />
+      </p>
+      <ErrorMessage error={error} />
+      {on && !saved.canSend && (
         <p className="pds-hint">
           {t('This deployment cannot send email yet. Deploy the newest version first.')}
         </p>
       )}
-      {data?.canSend && <AgentEmailForm key={data.version} saved={data} />}
+      {on && saved.canSend && <AgentEmailForm saved={saved} />}
     </section>
   )
 }

@@ -55,6 +55,16 @@ it('sends nothing until both addresses are set, and stops when they are cleared'
   expect(send).not.toHaveBeenCalled()
 })
 
+it('keeps the addresses while it is off, and stays on for a deck from before the switch', async () => {
+  await setUp()
+  await ok('agent_email_update', { version: 2, ...MUSE, on: false })
+  expect(await ok('agent_email_read', {})).toMatchObject({ ...MUSE, on: false })
+  await refused('agent_email_send', { text: 'Hello' }, 409, /under Settings/)
+  await testEnv.DB.prepare(`UPDATE agent_email SET data = json_remove(data, '$.on')`).run()
+  await ok('agent_email_send', { text: 'Hello' })
+  expect(send).toHaveBeenCalledOnce()
+})
+
 it('says what to do when Cloudflare refuses, and never repeats its message', async () => {
   await setUp()
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})

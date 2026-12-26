@@ -2,6 +2,7 @@ import { Ellipsis } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
+import { WaitingComments } from '../../app/comments.js'
 import { useDeck } from '../../app/deck.js'
 import { t } from '../../app/language.js'
 import { Menu } from '../../app/menu.js'
@@ -143,7 +144,8 @@ function HabitRow({
                 t('{done} of {target} this week', { done: habit.progress, target: habit.target }),
             ]
               .filter(Boolean)
-              .join(' · ')}
+              .join(' · ')}{' '}
+            <WaitingComments type="habit" id={habit.id} />
           </span>
           {dailyGoal(habit) > 1 && !established && (
             <span className="flex flex-wrap items-center gap-2">

@@ -54,6 +54,7 @@ describe.each<[Era, string]>([
           'dashboard_arrange',
           'dashboard_edit',
           'events_edit',
+          'comment_edit',
           'theme_edit',
           'image_edit',
           'tasks_update',

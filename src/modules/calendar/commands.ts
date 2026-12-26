@@ -50,6 +50,7 @@ const ROOM = { max: MAX_EVENTS, message: `A deck holds up to ${MAX_EVENTS} event
 
 export const EVENT: RecordType<OwnEvent> = {
   name: 'event',
+  commentable: true,
   table: 'calendar_events',
   schema: eventData,
   title: ({ title }) => title,

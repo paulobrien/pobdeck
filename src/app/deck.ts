@@ -8,6 +8,7 @@ import {
   runCommand,
   type DashboardInfo,
   type Settings,
+  type WaitingComment,
   type Widget,
 } from './api.js'
 
@@ -21,6 +22,8 @@ interface DeckState {
   /** Null until the deck has loaded. */
   settings: Settings | null
   dashboards: DashboardInfo[]
+  /** None while comments are off. */
+  waitingComments: WaitingComment[]
   /** Opens search. */
   search: () => void
 }
@@ -31,6 +34,7 @@ export const DeckContext = createContext<DeckState>({
   refresh: async () => {},
   settings: null,
   dashboards: [],
+  waitingComments: [],
   search: () => {},
 })
 export const useDeck = () => useContext(DeckContext)

@@ -98,7 +98,7 @@ export const widgetType: RecordType<WidgetData> = {
     title || findWidgetType(type)?.label?.(settings) || findWidgetType(type)?.title || type,
   notSearched: ['$.type', '$.dashboard', '$.height', '$.style', '$.icon', '$.colour'],
   visible: `${DASHBOARD_ID} IN (SELECT id FROM dashboards WHERE deleted_at IS NULL)`,
-  belongsTo: { type: 'dashboard', id: DASHBOARD_ID, of: ({ dashboard }) => dashboard },
+  belongsTo: { types: ['dashboard'], id: () => DASHBOARD_ID, of: ({ dashboard }) => dashboard },
   async checkRestore(db, back) {
     const groups = Map.groupBy(back, ({ data }) => data.dashboard)
     const [dashboards, widgets] = await Promise.all([

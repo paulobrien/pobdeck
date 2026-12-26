@@ -128,6 +128,17 @@ With our conversion, the differences were in form only and no words were lost. `
 - A new deck fills itself when the page first opens it, not in a migration, because only the page knows the owner's language. It happens only while the activity log is empty, so a deck in use never gets examples. Clearing them is an action of `dashboard_edit`, so there are still 39 tools.
 - Merging the two board tools into `task_board_edit` made room for `live_read`, so there are still 39.
 
+## Comments
+
+- Comments are the main way to ask an agent for something from an item, because one that watches the history already sees them. Email is for agents that cannot. Both are off until the owner turns them on. A deck that had email addresses before there was a switch keeps sending.
+- They are one core record type, `comment`, and not a part of each module. A module sets `commentable` on a record type and puts `Comments` after its form.
+- Agents are told that a comment from the owner is a request, unlike all other text on the deck. So `from` is worked out from who created it, over the page or over MCP, and the words can never be changed. Marking one as dealt with, undo and restore all keep its author.
+- “Waiting” is what the deck can know. It cannot tell if an agent has read something.
+- They stay live when their item goes to the trash, and are left out until it comes back.
+- Search leaves them out. `record_read` gives them with their item, and `deck_overview` lists those that wait.
+- `comment_edit` is always offered and refuses while comments are off, so turning them on does not need agents to reload their tools.
+- Merging `activity_get` into `activity_list` made room for `comment_edit`, so there are still 39 tools.
+
 ## Email to an agent
 
 - An agent with its own address acts on email from addresses its owner has approved. So whoever can send from the deck can pass as the owner, and `agent_email_send` and `agent_email_update` are for the page only. Agents cannot undo a change to the addresses either.
@@ -143,7 +154,7 @@ With our conversion, the differences were in form only and no words were lost. `
 - The ZIP is put together in the browser, so a deck with many pictures does not run into the free plan's processing limit.
 - A copy made by the deploy button may share no history with this repo, so the updater applies a difference instead of merging. The button copies the newest code, not the last release, so the updater first finds the published commit whose files match the copy best, and starts from that. `wrangler.jsonc` is combined setting by setting, because Cloudflare writes ids into every copy.
 - The updater was tried on a copy at an older release with a history of its own, a database id and a note in its database. It ended up the same as the new one, apart from its id, and the note was still there after the migrations. In December 2026 the workflow opened a pull request on GitHub, from 0.6.0 to 0.6.1, in a deck made with the deploy button.
-- `export_read`, `connection_check` and the three email commands are for the page only, so the number of tools is still 39.
+- `export_read`, `connection_check`, `comments_read` and the three email commands are for the page only, so the number of tools is still 39.
 
 ## Languages
 
@@ -207,6 +218,7 @@ All browser tests were in Chromium.
 
 - Set up a deck with an agent, using the prompt in the README. It has been read through by one agent, but not used.
 - Have a dot make a change. Record its name in the log, which callback address it used, and that it stays connected after its token is renewed.
+- Have an agent's hook find a comment and answer it.
 - Send an email from a live deck to an agent, and see it acted on.
 - Connect a real Home Assistant, and see how long a chart of recorded values takes on the free plan.
 - Try Safari, Firefox, a screen reader, and typing on a real phone keyboard.

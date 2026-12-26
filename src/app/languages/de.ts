@@ -186,8 +186,6 @@ export default {
 
   // Settings: email your agent
   'Email your agent': 'E-Mail an deinen Agenten',
-  'If your agent has its own email address, the deck can send it the requests on tracked items. They must come from an address the agent accepts as yours, on a domain you have set up for sending in Cloudflare.':
-    'Wenn dein Agent eine eigene E-Mail-Adresse hat, kann das Deck ihm die Anfragen zu verfolgten Einträgen schicken. Sie müssen von einer Adresse kommen, die der Agent als deine akzeptiert, und von einer Domain, die du in Cloudflare für den Versand eingerichtet hast.',
   'How to set it up': 'So richtest du es ein',
   'This deployment cannot send email yet. Deploy the newest version first.':
     'Diese Installation kann noch keine E-Mails senden. Stelle zuerst die neueste Version bereit.',
@@ -201,8 +199,6 @@ export default {
     'Gesendet. Frage deinen Agenten, ob die Nachricht angekommen ist.',
   'This is a test from my deck. There is nothing to do. Please tell me that it arrived.':
     'Das ist ein Test von meinem Deck. Es gibt nichts zu tun. Bitte sag mir, dass er angekommen ist.',
-  'Give both addresses, or neither to turn this off.':
-    'Gib beide Adressen an, oder keine, um den Versand auszuschalten.',
   'This deployment cannot send email. Deploy it again.':
     'Diese Installation kann keine E-Mails senden. Stelle sie erneut bereit.',
   'Cloudflare is not set up to send from this address’s domain. Turn on Email Sending for the domain first. The README says how.':
@@ -1273,8 +1269,6 @@ addresses and keys of your connections for live data.
     'Dein Browser hat das Kopieren nicht erlaubt. Markiere den Text und kopiere ihn selbst.',
   'The email also says which item this is about, and asks {agent} to delete it afterwards.':
     'Die E-Mail nennt auch den Eintrag, um den es geht, und enthält für {agent} die Bitte, sie danach zu löschen.',
-  'To send it from here, set up email to your agent in Settings.':
-    'Um sie von hier zu senden, richte in den Einstellungen E-Mail an deinen Agenten ein.',
 
   // Calendar
   Calendars: 'Kalender',
@@ -1811,4 +1805,58 @@ addresses and keys of your connections for live data.
   'Cleared the examples': 'Beispiele entfernt',
   'Filled the new deck with examples': 'Neues Deck mit Beispielen gefüllt',
   'There are no examples on this deck.': 'In diesem Deck gibt es keine Beispiele.',
+
+  // Comments, and other messages to an agent
+  'Messages to your agent': 'Nachrichten an deinen Agenten',
+  Comments: 'Kommentare',
+  Comment: 'Kommentar',
+  'Comments on items': 'Kommentare zu Einträgen',
+  'Leave a comment on a task, event, habit, note or tracked item. Your agent finds it the next time it checks the deck, and can answer there.':
+    'Hinterlasse einen Kommentar zu einer Aufgabe, einem Termin, einer Gewohnheit, einer Notiz oder einem verfolgten Eintrag. Dein Agent findet ihn, wenn er das nächste Mal im Deck nachsieht, und kann dort antworten.',
+  'The deck does not wake your agent. It needs a hook or a scheduled task that looks for changes.':
+    'Das Deck weckt deinen Agenten nicht. Er braucht einen Hook oder eine geplante Aufgabe, die nach Änderungen sucht.',
+  Email: 'E-Mail',
+  'For an agent that cannot check the deck by itself, but has its own email address. It adds a button beside the box for comments, and to the requests on tracked items. The emails must come from an address the agent accepts as yours, on a domain you have set up for sending in Cloudflare.':
+    'Für einen Agenten, der nicht selbst im Deck nachsehen kann, aber eine eigene E-Mail-Adresse hat. Neben dem Kommentarfeld und bei den Anfragen zu verfolgten Einträgen erscheint dann ein Knopf. Die E-Mails müssen von einer Adresse kommen, die der Agent als deine akzeptiert, und von einer Domain, die du in Cloudflare für den Versand eingerichtet hast.',
+  'Waiting|comment': 'Wartet',
+  'More for this comment': 'Mehr zu diesem Kommentar',
+  'Mark as dealt with': 'Als erledigt markieren',
+  'Set to waiting': 'Wieder auf wartend setzen',
+  'Add comment': 'Kommentar hinzufügen',
+  'To send it from here, turn on comments or email in Settings.':
+    'Um sie von hier zu senden, schalte in den Einstellungen Kommentare oder E-Mail ein.',
+  '{count} comments waiting': {
+    one: '{count} wartender Kommentar',
+    other: '{count} wartende Kommentare',
+  },
+  'Give both addresses, or neither.': 'Gib beide Adressen an oder keine.',
+  'Added a comment': 'Kommentar hinzugefügt',
+  'Dealt with a comment': 'Kommentar erledigt',
+  'Dealt with {count} comments': {
+    one: '{count} Kommentar erledigt',
+    other: '{count} Kommentare erledigt',
+  },
+  'Set a comment to waiting': 'Kommentar wieder auf wartend gesetzt',
+  'Set {count} comments to waiting': {
+    one: '{count} Kommentar wieder auf wartend gesetzt',
+    other: '{count} Kommentare wieder auf wartend gesetzt',
+  },
+  'Deleted a comment': 'Kommentar gelöscht',
+  'Deleted {count} comments': {
+    one: '{count} Kommentar gelöscht',
+    other: '{count} Kommentare gelöscht',
+  },
+  'Comments are turned off. The owner can turn them on in Settings, under Messages to your agent.':
+    'Kommentare sind ausgeschaltet. Du kannst sie in den Einstellungen unter „Nachrichten an deinen Agenten“ einschalten.',
+  'What it is about is in the trash. Restore that first.':
+    'Der zugehörige Eintrag ist im Papierkorb. Stelle ihn zuerst wieder her.',
+  'Write a comment first.': 'Schreibe zuerst einen Kommentar.',
+  'An item holds up to {count} comments.': {
+    one: 'Ein Eintrag hat höchstens {count} Kommentar.',
+    other: 'Ein Eintrag hat höchstens {count} Kommentare.',
+  },
+  'comments|field': 'Kommentare',
+  'on|field': 'eingeschaltet',
+  'item|field': 'Eintrag',
+  'waiting|field': 'wartet',
 } satisfies Translation

@@ -35,6 +35,7 @@ type ItemData = z.infer<typeof itemData>
 
 export const itemType: RecordType<ItemData> = {
   name: 'tracked item',
+  commentable: true,
   table: 'tracked_items',
   schema: itemData,
   title: ({ title }) => title,
@@ -160,7 +161,7 @@ const fields = {
     .trim()
     .max(1000)
     .describe(
-      'A message the owner can send you to move it on, by email or by copying it, or empty.',
+      'A message the owner can send you to move it on, as a comment, by email or by copying it, or empty. Change or empty it once you have dealt with it.',
     ),
 }
 const EMPTY = {

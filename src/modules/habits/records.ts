@@ -51,6 +51,7 @@ export const HABIT_ROOM = {
 
 export const habitType: RecordType<HabitData> = {
   name: 'habit',
+  commentable: true,
   table: 'habits',
   schema: habitData,
   title: ({ name }) => name,
@@ -74,7 +75,7 @@ export const checkInType: RecordType<CheckInData> = {
   schema: checkInData,
   title: ({ name, date, count }) => `${name}, ${date}: ${count}`,
   notSearched: ['$'],
-  belongsTo: { type: 'habit', id: `data ->> 'habit'`, of: ({ habit }) => habit },
+  belongsTo: { types: ['habit'], id: () => `data ->> 'habit'`, of: ({ habit }) => habit },
   async checkRestore(db, back) {
     const habits = [...new Set(back.map(({ data }) => data.habit))]
     if ((await findRecords(db, habitType, habits)).some(({ deletedAt }) => deletedAt !== null)) {

@@ -17,7 +17,14 @@ import {
 } from 'react'
 import { todayIn } from '../shared/dates.js'
 import { ErrorMessage } from './action.js'
-import { runCommand, SignedOutError, type DashboardData, type Settings, type Theme } from './api.js'
+import {
+  runCommand,
+  SignedOutError,
+  type DashboardData,
+  type Settings,
+  type Theme,
+  type WaitingComment,
+} from './api.js'
 import { applyLook, CHOICES, saveAppearance } from './appearance.js'
 import { applyLanguage } from './apply-language.js'
 import { Boundary } from './boundary.js'
@@ -55,10 +62,12 @@ const allScreens = [...screens, ...CORE_SCREENS]
 
 const REFRESH_MS = 3000
 const NONE: DashboardData[] = []
+const NONE_WAITING: WaitingComment[] = []
 
 interface Overview {
   examples: 'waiting' | 'here' | 'none'
   dashboards: DashboardData[]
+  waitingComments: WaitingComment[]
   settings: Settings
   theme: Theme
 }
@@ -158,6 +167,7 @@ function App() {
 
   const saved = deck?.settings ?? null
   const dashboards = deck?.dashboards ?? NONE
+  const waitingComments = deck?.waitingComments ?? NONE_WAITING
   const context = useMemo(
     () => ({
       revision,
@@ -165,9 +175,10 @@ function App() {
       refresh,
       settings: saved,
       dashboards,
+      waitingComments,
       search: () => setOpen('palette'),
     }),
-    [revision, today, refresh, saved, dashboards],
+    [revision, today, refresh, saved, dashboards, waitingComments],
   )
   const close = () => setOpen(null)
   const targetShown = useCallback(() => setTarget(null), [])

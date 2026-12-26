@@ -36,6 +36,8 @@ const settingsData = z.object({
   // Neither is in settings saved before modules could be turned off and dashboards moved.
   modulesOff: z.array(z.string()).default([]),
   dashboardOrder: z.array(z.string()).default([]),
+  // Settings saved before there were comments have none.
+  comments: z.boolean().default(false),
 })
 type SettingsData = z.infer<typeof settingsData>
 
@@ -46,7 +48,13 @@ export const settingsType: RecordType<SettingsData> = {
   title: ({ name }) => name,
 }
 
-export const agentEmailData = z.object({ name: z.string(), to: z.string(), from: z.string() })
+export const agentEmailData = z.object({
+  name: z.string(),
+  to: z.string(),
+  from: z.string(),
+  // A deck that had addresses before there was a switch keeps sending.
+  on: z.boolean().default(true),
+})
 
 export const agentEmailType: RecordType<z.infer<typeof agentEmailData>> = {
   name: 'agent_email',
@@ -160,6 +168,12 @@ export const settingsUpdate = defineWrite({
       .describe(
         'Ids of dashboards to put first, in this order. Any left out follow as they were. The first opens with the deck, and is always in reach on a phone.',
       ),
+    comments: settingsData.shape.comments
+      .unwrap()
+      .optional()
+      .describe(
+        'Whether the owner and agents can comment on items. Do this only if the owner asks. Turning it off hides the comments and keeps them.',
+      ),
   }),
   output: z.object({ settings: settingsSchema }),
   destructive: true,
@@ -175,6 +189,7 @@ export const settingsUpdate = defineWrite({
       pages,
       modulesOff,
       dashboardOrder,
+      comments,
     },
     { db },
     draft,
@@ -201,6 +216,7 @@ export const settingsUpdate = defineWrite({
       dashboardOrder: dashboardOrder
         ? [...new Set([...dashboardOrder, ...before.data.dashboardOrder])].slice(0, MAX_ORDER)
         : before.data.dashboardOrder,
+      comments: comments ?? before.data.comments,
     }
     return {
       summary: 'Changed the settings',

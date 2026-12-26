@@ -494,6 +494,47 @@
 
   /* Takes the place of the page's header while a dashboard is being arranged. */
   /* Says that a new deck has examples, with the way to clear them. */
+  .deck-comments {
+    display: grid;
+    gap: var(--pds-space-3);
+    margin-top: var(--pds-space-4);
+    padding-top: var(--pds-space-4);
+    border-top: 1px solid var(--pds-border);
+  }
+  .deck-comment {
+    display: grid;
+    gap: var(--pds-space-1);
+    padding: var(--pds-space-2) var(--pds-space-3);
+    background: var(--pds-muted);
+    border-radius: var(--pds-radius-panel);
+  }
+  .deck-comment[data-from='agent'] {
+    margin-inline-start: var(--pds-space-6);
+  }
+  .deck-comment > header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+  }
+  .deck-comment-by {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--pds-space-3);
+    min-width: 0;
+    min-height: var(--pds-control-sm);
+  }
+  .deck-comment-count {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--pds-space-1);
+    color: var(--pds-warning);
+  }
+  .deck-comment-count > svg {
+    width: var(--pds-space-4);
+    height: var(--pds-space-4);
+  }
   .deck-examples {
     display: flex;
     flex-wrap: wrap;

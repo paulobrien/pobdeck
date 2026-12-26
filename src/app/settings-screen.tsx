@@ -4,7 +4,7 @@ import {
   Bot,
   Database,
   Info,
-  Mail,
+  MessageSquare,
   Palette as PaletteIcon,
   Settings2,
 } from 'lucide-react'
@@ -18,7 +18,7 @@ import {
 } from '../shared/language.js'
 import { About } from './about.js'
 import { ErrorMessage, useAction } from './action.js'
-import { AgentEmail } from './agent-email.js'
+import { AgentMessages } from './agent-messages.js'
 import { runCommand, type Settings } from './api.js'
 import { CHOICES, saveAppearance } from './appearance.js'
 import { Connect } from './connect.js'
@@ -38,7 +38,12 @@ const sections = (): SettingsSection[] => [
   { name: 'general', title: 'General', icon: Settings2, component: General },
   { name: 'look', title: 'Look and theme', icon: PaletteIcon, component: Look },
   { name: 'agents', title: 'Agents', icon: Bot, component: Connect },
-  { name: 'email', title: 'Email your agent', icon: Mail, component: AgentEmail },
+  {
+    name: 'messages',
+    title: 'Messages to your agent',
+    icon: MessageSquare,
+    component: AgentMessages,
+  },
   ...settingsSections(),
   { name: 'data', title: 'Your data', icon: Database, component: ExportData },
   { name: 'about', title: 'About', icon: Info, component: About },

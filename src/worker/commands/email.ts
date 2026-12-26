@@ -42,11 +42,12 @@ export const agentEmailUpdate = definePageOnly({
     name: z.string().trim().max(40),
     to: z.string().trim().pipe(address),
     from: z.string().trim().pipe(address),
+    on: z.boolean().default(true).describe('False keeps the addresses and sends nothing.'),
   }),
   output: z.object({ version: z.number().int() }),
   async run({ version, ...data }, { db, files, now, actor }) {
     if ((data.to === '') !== (data.from === '')) {
-      throw new CommandError('invalid_input', 'Give both addresses, or neither to turn this off.')
+      throw new CommandError('invalid_input', 'Give both addresses, or neither.')
     }
     const before = await findRecord(db, agentEmailType, RECORD_ID)
     const draft = new Draft(actor, now)
@@ -104,8 +105,8 @@ export const agentEmailSend = definePageOnly({
     if (!mail) {
       throw new CommandError('conflict', 'This deployment cannot send email. Deploy it again.')
     }
-    const { to, from, name } = (await findRecord(db, agentEmailType, RECORD_ID)).data
-    if (!to || !from) {
+    const { to, from, name, on } = (await findRecord(db, agentEmailType, RECORD_ID)).data
+    if (!on || !to || !from) {
       throw new CommandError('conflict', 'Set up email to your agent under Settings first.')
     }
     const deck = (await readSettings(db)).name

@@ -119,7 +119,7 @@ describe('calendar feeds', () => {
       await ok('deck_overview', {}),
       await ok('record_read', { type: 'calendar_feed', id }),
       await ok('search', { query: 'work' }),
-      await ok('activity_get', { id: activity[0]!.id }),
+      await ok('activity_list', { id: activity[0]!.id }),
     ]
     expect(JSON.stringify(seen)).toContain('403')
     expect(JSON.stringify(seen)).not.toContain('a1b2c3')

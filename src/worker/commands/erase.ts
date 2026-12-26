@@ -63,8 +63,8 @@ export const trashErase = definePageOnly({
       ...groups.flatMap(({ type, ids }) => {
         const list = JSON.stringify(ids)
         const contents = recordTypes.flatMap((child) =>
-          child.belongsTo?.type === type.name
-            ? erase(db, child.name, child.table, child.belongsTo.id, list)
+          child.belongsTo?.types.includes(type.name)
+            ? erase(db, child.name, child.table, child.belongsTo.id(type.name), list)
             : [],
         )
         const companions = (type.companions ?? []).map((table) =>

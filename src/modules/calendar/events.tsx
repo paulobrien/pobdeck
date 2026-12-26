@@ -1,5 +1,6 @@
 import { t } from '../../app/language.js'
 import { useEffect, useState } from 'react'
+import { WaitingComments } from '../../app/comments.js'
 import { useCommand } from '../../app/deck.js'
 import type { AgendaItem } from '../../app/agenda.js'
 import { datePart } from '../../app/times.js'
@@ -79,6 +80,7 @@ export function toItem(
     endTime: until ? '' : event.endTime,
     note: [until, place.split('\n')[0], from].filter(Boolean).join(' · '),
     colour,
+    ...(event.id && { extra: <WaitingComments type="event" id={event.id} /> }),
     ...(onOpen && { onOpen: () => onOpen(event) }),
   }
 }

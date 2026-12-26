@@ -38,8 +38,13 @@ export interface RecordType<Data extends object = object> {
   visible?: string
   /** Starts of the JSON paths of text that is not content, such as ids. Search ignores it. */
   notSearched?: string[]
-  /** What it is part of, and SQL for that record's id. Deleting that for good deletes this too. */
-  belongsTo?: { type: string; id: string; of(data: Data): string }
+  /**
+   * The kinds of record it can be part of, and SQL for the id of the one it is in, if that is of the
+   * kind given. Deleting that for good deletes this too.
+   */
+  belongsTo?: { types: string[]; id: (type: string) => string; of(data: Data): string }
+  /** True if the owner and agents can comment on it. */
+  commentable?: boolean
   /** True if each record has a file, saved with `attach`. Deleting it for good deletes the file. */
   hasFile?: boolean
   /** Tables with more about each record, by `record_id`, that history must not keep. */
@@ -356,6 +361,11 @@ export class Draft {
     private readonly actor: Actor,
     private readonly now: string,
   ) {}
+
+  /** True for a change made on the page. */
+  get byOwner(): boolean {
+    return this.actor.via === 'ui'
+  }
 
   get isEmpty(): boolean {
     return this.#changes.length === 0

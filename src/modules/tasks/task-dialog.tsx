@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
+import { Comments } from '../../app/comments.js'
 import { useDeck } from '../../app/deck.js'
 import { DetailPanel } from '../../app/detail-panel.js'
 import { Dialog } from '../../app/dialog.js'
@@ -76,37 +77,42 @@ export function TaskDialog({
   return (
     <Dialog title={t('Edit task')} onClose={onClose}>
       {(close) => (
-        <form onSubmit={(event) => submit(event, close)} className="grid gap-4">
-          <TaskFields
-            form={form}
-            set={set}
-            columns={columns}
-            categories={categories}
-            done={task.done}
-            step={step}
-            setStep={setStep}
-          />
-          <ErrorMessage error={error} />
-          <div className="flex gap-2">
-            <button type="submit" className="pds-button pds-button-primary" disabled={busy}>
-              {t(busy ? 'Saving…' : 'Save')}
-            </button>
-            <button
-              type="button"
-              className="pds-button"
-              disabled={busy}
-              onClick={() =>
-                void finish(
-                  () =>
-                    runCommand('tasks_delete', { tasks: [{ id: task.id, version: task.version }] }),
-                  close,
-                )
-              }
-            >
-              {t('Delete')}
-            </button>
-          </div>
-        </form>
+        <>
+          <form onSubmit={(event) => submit(event, close)} className="grid gap-4">
+            <TaskFields
+              form={form}
+              set={set}
+              columns={columns}
+              categories={categories}
+              done={task.done}
+              step={step}
+              setStep={setStep}
+            />
+            <ErrorMessage error={error} />
+            <div className="flex gap-2">
+              <button type="submit" className="pds-button pds-button-primary" disabled={busy}>
+                {t(busy ? 'Saving…' : 'Save')}
+              </button>
+              <button
+                type="button"
+                className="pds-button"
+                disabled={busy}
+                onClick={() =>
+                  void finish(
+                    () =>
+                      runCommand('tasks_delete', {
+                        tasks: [{ id: task.id, version: task.version }],
+                      }),
+                    close,
+                  )
+                }
+              >
+                {t('Delete')}
+              </button>
+            </div>
+          </form>
+          <Comments type="task" id={task.id} />
+        </>
       )}
     </Dialog>
   )
@@ -362,6 +368,7 @@ export function TaskPanel({
           {t('Delete')}
         </button>
       </div>
+      <Comments type="task" id={id} />
     </DetailPanel>
   )
 }
