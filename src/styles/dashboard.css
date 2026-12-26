@@ -755,6 +755,8 @@
   /* Notes: a list, the note, and details about it when they are wanted. */
   :is(.deck-notes-sidebar, .deck-note-details, .deck-notes-list) {
     display: grid;
+    /* No wider than the pane, however long a title is. */
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--pds-space-4);
     min-width: 0;

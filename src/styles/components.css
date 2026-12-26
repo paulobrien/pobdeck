@@ -686,6 +686,7 @@
 
   .pds-list-row {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
     padding: var(--pds-space-2) var(--pds-space-3);
     border-radius: var(--pds-radius-tile);
