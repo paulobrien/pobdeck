@@ -209,7 +209,7 @@ All are live. The parts of “done when” that need someone else, or time, are 
 ### Open questions
 
 - [x] Where does the Fun design system live? In POB’s own `design-system` repo. The deck copies its tokens and styles.
-- [x] Is one owner per deployment right, or should a partner or family member sign in? One owner.
+- [x] Is one owner per deployment right, or should a partner or family member sign in? One owner. One account can host a deck for each person.
 - [ ] Are read-only calendar feeds enough for version 1, or is two-way sync essential? Built as read-only.
 - [ ] Does “images and icons” mean a library and widgets, or something else? Built as a library and widgets.
 - [x] Which Microsoft 365 tenant will Copilot use: personal project or work? Work.

@@ -182,6 +182,15 @@ In December 2026 the button deployed the deck on a new Cloudflare account, and t
 
 The button always makes a copy, so a fork is connected to Cloudflare directly, or deployed from a computer. Migrations run before `wrangler deploy`, which would otherwise make the database, so `npm run deploy` first makes it if it is missing (`scripts/ensure-database.mjs`). Wrangler makes the bucket itself. The token that Cloudflare makes for builds [cannot edit D1](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token), so the script says how to allow it. A first deployment from a fork has not been tried.
 
+### More decks in one account
+
+- **One Worker, database and bucket for each person,** instead of many owners in one database. A forgotten filter cannot show one person's things to another, and the app needs no change. Decks cannot share things.
+- **The list is a build variable,** `DECKS`, because the repo is public and the names may be people's.
+- **It is a step of its own, after the main deck is deployed.** Without the list it does nothing, so other copies deploy just as they did.
+- **A Cloudflare build overrides the name of the Worker.** Wrangler takes it from `WRANGLER_CI_OVERRIDE_NAME`, whatever its settings say, which would put another deck's database on the main deck. `scripts/deploy-decks.mjs` replaces it, and a test fails if Wrangler stops working that way.
+- Only known settings are copied, so a custom domain or added binding stays with the main deck. A Worker that has the name already must be connected to that deck's own database and bucket, or it is left alone.
+- In December 2026 a second deck was deployed twice from a computer, with that variable set as a build would set it. The live deck did not change, and the second kept its secret. It has not been tried in a Cloudflare build.
+
 ### Speed, accessibility and security
 
 - **2,000 notes of 10,000 characters:** on a local copy, a search took about a quarter of a second, and opening a note under a tenth. Typing took 10 to 44 ms a key with 2,000 notes in the sidebar. D1 has a full-text index, but it makes a database harder to export, so it is not used.

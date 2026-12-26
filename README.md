@@ -286,6 +286,7 @@ Everything an agent does is under **History** on the deck, where you can undo it
 - [Email requests to your agent](#email-your-agent), if it has an address of its own.
 - [Hear about changes with a hook](#hooks-hearing-about-your-changes), if your agent has hooks or scheduled tasks.
 - [Get new releases](#updates) as pull requests. This needs a file that the deploy button leaves out.
+- [Host decks for your family](#more-decks) in the same Cloudflare account.
 
 ## Tasks
 
@@ -493,6 +494,31 @@ A workflow in your copy of this repo can look for a new release each Monday and 
 It keeps your own changes to the code and to `wrangler.jsonc`. If one clashes with the release, it changes nothing and says which file. It cannot update the workflow itself, so the pull request tells you when to copy that by hand. `npm run update` does the same on your computer, on a new branch, and is the way to do it on GitLab.
 
 The pull request says whether the release changes the database. If it does, download your data first.
+
+<a id="more-decks"></a>
+
+## More decks, for family or friends
+
+A deck has one owner. Someone who is happy to set things up can deploy their own. For someone who is not, you can host a deck for them in your Cloudflare account. Each one has its own address, database, pictures and sign-in, and is updated whenever yours is.
+
+**You could read what is in a deck that you host,** because it is in your account. Tell the person before they use it.
+
+To add decks:
+
+1. In the Cloudflare dashboard, open your deck's Worker, then **Settings > Builds**. Under the build variables, add `DECKS` with a short name for each new deck, such as `alex, sam`. Use only letters without accents, numbers and hyphens. Do not include your own deck.
+2. Open **Deployments > View build history** and retry the latest build. It deploys your deck as usual and then the others, at addresses such as `pobdeck-alex.your-name.workers.dev`. Each shows only the setup guide for now.
+3. Do [step 3 of Get started](#access) for each new Worker, with one difference: **the Access policy should allow only that person's email address,** and not **Cloudflare account**. The team domain is the same as yours. The Audience tag is different for each deck.
+4. Send them the address. They sign in with that email address, and can connect their own agents as in [step 4](#4-connect-your-agent).
+
+If you deploy from your computer, set `DECKS` in the same terminal before `npm run deploy`. In PowerShell that is `$env:DECKS = "alex, sam"`, and on a Mac or Linux `export DECKS="alex, sam"`.
+
+- **How many:** the Workers free plan allows 5 scheduled jobs in an account, and each deck uses one. So it allows five decks with yours, or fewer if your other Workers have scheduled jobs. The decks also share the account's [other limits](https://developers.cloudflare.com/workers/platform/limits/), such as 100,000 requests a day.
+- **If one fails,** the rest are still updated, and the build is marked as failed. Its log says which deck it was and why. If your own deck fails, the others are not started.
+- **To stop updating a deck,** take its name off the list. Nothing is deleted. To remove it for good, delete its Worker, database and bucket in the dashboard. Save its data first, under **Settings > Your data**.
+- **Names cannot be changed here.** A new name makes a new, empty deck. A Worker that already has the name, and was not made this way, is left alone.
+- **Your own additions stay with your deck.** A custom domain, or anything else that you added to `wrangler.jsonc`, is not copied to the others.
+
+Decks cannot share things with each other, such as a calendar.
 
 ## Install it on a phone
 

@@ -242,6 +242,21 @@ Un workflow de votre copie peut chercher une nouvelle version chaque lundi et ou
 
 La pull request indique si la version modifie la base de données : dans ce cas, téléchargez d'abord vos données, sous **Réglages > Vos données**.
 
+<a id="more-decks"></a>
+
+## D'autres decks, pour la famille ou les amis
+
+Un deck a un seul propriétaire. Vous pouvez héberger celui d'un proche dans votre compte Cloudflare. Chacun a sa propre adresse, sa base de données, ses images et sa connexion, et se met à jour en même temps que le vôtre.
+
+**Vous pourriez lire le contenu d'un deck que vous hébergez,** puisqu'il est dans votre compte. Prévenez la personne avant qu'elle ne s'en serve.
+
+1. Dans le tableau de bord Cloudflare, ouvrez le Worker de votre deck, puis **Settings > Builds**. Parmi les variables de build, ajoutez `DECKS` avec un nom court pour chaque nouveau deck, par exemple `alex, sam`. N'utilisez que des lettres sans accent, des chiffres et des traits d'union. N'y mettez pas votre propre deck.
+2. Ouvrez **Deployments > View build history** et relancez le dernier build. Il déploie votre deck, puis les autres, à des adresses comme `pobdeck-alex.votre-nom.workers.dev`.
+3. Pour chaque nouveau Worker, suivez l'étape [Le réserver à vous seul](#3-le-réserver-à-vous-seul), à une différence près : **la règle Access ne doit autoriser que l'adresse e-mail de cette personne,** et non **Cloudflare account**. Le domaine d'équipe est le même que le vôtre. L'Audience tag est différent pour chaque deck.
+4. Envoyez-lui l'adresse. Elle se connecte avec cette adresse e-mail.
+
+L'offre gratuite de Workers autorise cinq decks au total, le vôtre compris, et moins si vos autres Workers ont des tâches planifiées. Retirer un nom de la liste arrête les mises à jour de ce deck, sans rien supprimer. La [version anglaise](README.md#more-decks) donne les autres détails.
+
 ## Ce qui reste en anglais
 
 - Les noms donnés à un nouveau deck, comme la colonne « To do ». Vous pouvez les renommer.
