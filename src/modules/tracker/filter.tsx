@@ -20,7 +20,7 @@ const subscribe = (notify: () => void) => {
   return () => void listeners.delete(notify)
 }
 
-export function setFilter(dashboard: string, filter: Filter) {
+function setFilter(dashboard: string, filter: Filter) {
   chosen.set(dashboard, filter)
   changed()
 }

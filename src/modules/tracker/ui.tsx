@@ -6,7 +6,7 @@ import type { Widget } from '../../app/api.js'
 import type { ModuleUi } from '../../app/deck.js'
 import { Heading, Icon } from '../../app/icons.js'
 import { LoadRecord } from '../../app/record.js'
-import { FilterWidget, setFilter, useFilter } from './filter.js'
+import { FilterWidget, useFilter } from './filter.js'
 import { ItemDialog } from './item-dialog.js'
 import { groupItems, ItemList, useItemDialog } from './item-list.js'
 import { groupLook, MAX_OPEN, saveItem, useTracker, type ItemFields } from './items.js'
@@ -14,15 +14,13 @@ import { TrackerScreen } from './screen.js'
 
 const NAMED = 2
 
-function AttentionWidget({ widget: { dashboard } }: { widget: Widget }) {
+function AttentionWidget() {
   const { data, error } = useTracker({ status: 'needs_you', limit: MAX_OPEN })
-  const filter = useFilter(dashboard)
   if (!data) return <ErrorMessage error={error} />
   const { items } = data
   if (items.length === 0) return <p>{t('Nothing needs your attention.')}</p>
   const names = items.slice(0, NAMED).map(({ title }) => title)
   if (items.length > NAMED) names.push(plural(items.length - NAMED, '{count} more', '{count} more'))
-  const label = t('Review {count}', { count: items.length })
   return (
     <div className="pds-banner">
       <span className="pds-banner-icon">
@@ -38,20 +36,9 @@ function AttentionWidget({ widget: { dashboard } }: { widget: Widget }) {
         </p>
         <p>{names.join(' · ')}</p>
       </div>
-      {filter === undefined ? (
-        <a href="#/tracker/needs_you" className="pds-button pds-banner-action">
-          {label}
-        </a>
-      ) : (
-        <button
-          type="button"
-          className="pds-button pds-banner-action"
-          aria-pressed={filter === 'needs_you'}
-          onClick={() => setFilter(dashboard, 'needs_you')}
-        >
-          {label}
-        </button>
-      )}
+      <a href="#/tracker/needs_you" className="pds-button pds-banner-action">
+        {t('Review {count}', { count: items.length })}
+      </a>
     </div>
   )
 }
