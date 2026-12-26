@@ -74,7 +74,57 @@ Dans le formulaire :
 - Laissez `npm run deploy` comme commande de déploiement.
 - Si on vous demande si votre copie doit être publique ou privée, choisissez privée.
 
-Ouvrez ensuite l'adresse du deck, qui se termine par `workers.dev`. Il n'affiche qu'un guide de configuration tant que l'étape suivante n'est pas terminée.
+Vous pouvez aussi déployer sans ce bouton :
+
+<details>
+<summary>Déployer votre propre fork, dans le navigateur</summary>
+
+Un fork vous convient si vous voulez les dernières modifications tout de suite, ou si vous comptez modifier le code. Le bouton ne sait pas utiliser un fork : il crée toujours une copie à part. Un fork de ce dépôt est public. Vos données et vos secrets n'y figurent pas, mais tout le monde peut voir le code que vous modifiez.
+
+Il n'y a rien à installer. **Personne n'a encore suivi ces étapes du début à la fin** : [signalez-nous](https://github.com/paulobrien/pobdeck/issues) toute erreur.
+
+1. Suivez [l'étape 1](#1-préparer-cloudflare), si ce n'est pas déjà fait.
+2. En haut de [ce dépôt sur GitHub](https://github.com/paulobrien/pobdeck), choisissez **Fork**, puis **Create fork**. Gardez le nom `pobdeck`.
+3. Dans le tableau de bord Cloudflare, ouvrez **Workers & Pages** et choisissez **Create application**, puis **GitHub**. Connectez-vous à GitHub si on vous le demande, et autorisez Cloudflare à voir votre fork.
+4. Choisissez votre fork dans la liste et remplissez le formulaire :
+   - **Nom :** `pobdeck`. Il doit être identique à celui du code. Si ce compte Cloudflare contient déjà un deck de ce nom, arrêtez-vous là : vous remplaceriez son code et utiliseriez ses données.
+   - **Build command :** laissez ce champ vide.
+   - **Deploy command :** `npm run deploy`.
+   - **Builds des autres branches :** désactivez-les, si le formulaire le propose.
+5. Choisissez **Save and Deploy**. Le premier build s'arrêtera sans doute en indiquant qu'il n'a pas pu lire ou créer votre base de données (_could not read or make your database_), car Cloudflare ne le permet pas aux builds sans votre accord.
+6. Pour l'autoriser, ouvrez **My Profile > API Tokens**. Modifiez le jeton utilisé par le build, dont le nom figure dans votre Worker sous **Settings > Builds**. Ajoutez **Account > D1 > Edit** et enregistrez.
+7. De retour dans votre Worker, ouvrez **Deployments > View build history**, choisissez le build et relancez-le. Il crée la base de données et l'espace de stockage, puis déploie le deck.
+
+Passez ensuite à [l'étape 3](#3-le-réserver-à-vous-seul). Pour les versions suivantes, voyez [Si vous avez créé un fork](#si-vous-avez-créé-un-fork).
+
+</details>
+
+<details>
+<summary>Déployer depuis votre ordinateur</summary>
+
+Cela fonctionne avec un fork ou une simple copie de ce dépôt. Suivez d'abord [l'étape 1](#1-préparer-cloudflare).
+
+1. Installez [Node.js](https://nodejs.org/en/download), version 22.18 ou ultérieure, et [Git](https://git-scm.com/downloads). Les choix habituels des deux programmes d'installation conviennent. Inutile d'installer Wrangler, l'outil de Cloudflare : il est fourni avec le deck.
+2. Ouvrez un nouveau terminal : **PowerShell** sous Windows, ou **Terminal** sur un Mac. Lancez `node --version` pour vérifier que Node.js est bien là.
+3. Lancez ces commandes une par une. Si vous avez un fork, remplacez `paulobrien` par votre nom GitHub.
+
+   ```sh
+   git clone https://github.com/paulobrien/pobdeck.git
+   cd pobdeck
+   npm install
+   npx wrangler login
+   npm run deploy
+   ```
+
+   `npx wrangler login` ouvre votre navigateur, où vous autorisez Wrangler à utiliser votre compte Cloudflare. `npm run deploy` crée la base de données et l'espace de stockage la première fois, puis construit et déploie le deck. L'adresse du deck s'affiche à la fin.
+
+Si PowerShell indique que l'exécution de scripts est désactivée, tapez `npm.cmd` et `npx.cmd` au lieu de `npm` et `npx`.
+
+Pour mettre à jour plus tard, lancez `git pull`, `npm install` et `npm run deploy` dans le même dossier.
+
+</details>
+
+Une fois le deck déployé, ouvrez son adresse, qui se termine par `workers.dev`. Il n'affiche qu'un guide de configuration tant que l'étape suivante n'est pas terminée.
 
 ### 3. Le réserver à vous seul
 
@@ -171,7 +221,7 @@ La version installée figure sous **Réglages > À propos**.
 1. Sur le deck, choisissez **Réglages > Vos données > Télécharger mes données**. La synchronisation ne prévient pas quand la base de données va changer.
 2. Sur la page de votre fork dans GitHub, choisissez **Sync fork > Update branch**.
 
-Si votre fork est relié à Cloudflare, cela déploie la mise à jour et modifie la base de données si nécessaire. Sinon, récupérez les modifications sur votre ordinateur et lancez `npm run deploy`.
+Si votre fork est relié à Cloudflare, cela déploie la mise à jour et modifie la base de données si nécessaire. Sinon, lancez `git pull`, `npm install` et `npm run deploy` dans la copie qui se trouve sur votre ordinateur.
 
 Vous recevez ainsi tout ce qui se trouve sur `main`, y compris ce qui n'est pas encore publié dans une version. Si vous avez modifié le code et qu'il y a un conflit, GitHub vous propose d'ouvrir une pull request pour le résoudre.
 

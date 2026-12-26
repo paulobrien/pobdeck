@@ -151,19 +151,50 @@ This worked on a new account in December 2026. If it fails while applying migrat
 When it finishes, open the deck's address, which ends in `workers.dev`. It shows a setup guide and nothing else until the next step is done.
 
 <details>
+<summary>Deploy your own fork instead, in the browser</summary>
+
+A fork suits you if you want the newest changes straight away, or plan to change the code. The deploy button cannot use a fork: it always makes a separate copy. A fork of this repo is public. Your data and secrets are not kept in it, but any code you change is there for all to see.
+
+There is nothing to install. **Nobody has tried these steps from start to finish yet**, so please [say so](https://github.com/paulobrien/pobdeck/issues) if one is wrong.
+
+1. Do [step 1](#1-prepare-cloudflare) if you have not yet.
+2. At the top of [this repo on GitHub](https://github.com/paulobrien/pobdeck), choose **Fork**, then **Create fork**. Keep the name `pobdeck`.
+3. In the Cloudflare dashboard, open **Workers & Pages** and choose **Create application**, then **GitHub**. Sign in to GitHub if asked, and let Cloudflare see your fork.
+4. Choose your fork from the list and fill in the form:
+   - **Name:** `pobdeck`. It has to match the name in the code. If this Cloudflare account already has a deck with that name, stop here, because this would replace its code and use its data.
+   - **Build command:** leave it empty.
+   - **Deploy command:** `npm run deploy`.
+   - **Builds for other branches:** turn them off, if the form offers it.
+5. Choose **Save and Deploy**. The first build will probably stop and say that it could not read or make your database, because Cloudflare does not let builds do that unless you say so.
+6. To allow it, open **My Profile > API Tokens**. Edit the token that the build uses, which is named in your Worker under **Settings > Builds**. Add **Account > D1 > Edit** and save.
+7. Back in your Worker, open **Deployments > View build history**, choose the build and retry it. It makes the database and the file storage, then deploys the deck.
+
+Now carry on with [step 3](#access). To get new versions later, see [If you forked this repo](#if-you-forked-this-repo).
+
+</details>
+
+<details>
 <summary>Deploy from your own computer instead</summary>
 
-You need Node 22.18 or later. In a copy of this repo:
+This works with a fork, or with a plain copy of this repo. Do [step 1](#1-prepare-cloudflare) first.
 
-```sh
-npm install
-npx wrangler login
-npx wrangler d1 create pobdeck
-npx wrangler r2 bucket create pobdeck-files
-npm run deploy
-```
+1. Install [Node.js](https://nodejs.org/en/download), version 22.18 or later, and [Git](https://git-scm.com/downloads). The usual choices in both installers are fine. You do not need to install Wrangler, Cloudflare's own tool, because it comes with the deck.
+2. Open a new terminal: **PowerShell** on Windows, or **Terminal** on a Mac. Run `node --version` to check that Node.js is there.
+3. Run these one at a time. If you have a fork, put your GitHub name in place of `paulobrien`.
 
-`npm run deploy` builds the app, applies database migrations and deploys. To deploy on every push, connect the repo under the Worker's **Settings > Builds**. Leave the build command empty, set the deploy command to `npm run deploy`, and give the build's API token D1 edit permission.
+   ```sh
+   git clone https://github.com/paulobrien/pobdeck.git
+   cd pobdeck
+   npm install
+   npx wrangler login
+   npm run deploy
+   ```
+
+   `npx wrangler login` opens your browser, where you let Wrangler use your Cloudflare account. `npm run deploy` makes the database and the file storage the first time, then builds and deploys the deck. It ends by showing the deck's address.
+
+If PowerShell says that running scripts is disabled, type `npm.cmd` and `npx.cmd` instead of `npm` and `npx`.
+
+To update later, run `git pull`, `npm install` and `npm run deploy` in the same folder. To deploy on every push to your fork instead, connect it under the Worker's **Settings > Builds**. Leave the build command empty, set the deploy command to `npm run deploy`, and give the build's API token D1 edit permission, as in step 6 for a fork.
 
 </details>
 
@@ -439,7 +470,7 @@ How you update depends on how you made your copy. If you used the deploy button,
 1. On the deck, choose **Settings > Your data > Download my data**. Syncing does not warn you when the database is about to change.
 2. On your fork's page on GitHub, choose **Sync fork > Update branch**.
 
-If your fork is connected to Cloudflare, that deploys the update and changes the database if it needs to. If not, pull the changes to your computer and run `npm run deploy`.
+If your fork is connected to Cloudflare, that deploys the update and changes the database if it needs to. If not, run `git pull`, `npm install` and `npm run deploy` in the copy on your computer.
 
 This brings in everything on `main`, including work that has not been released yet. If you have changed the code and it clashes, GitHub asks you to open a pull request and settle it there.
 

@@ -22,9 +22,10 @@
     "check": "npm run db:check && npm run typecheck && npm test && npm run build && npm run check:bundle",
     "db:gather": "node scripts/gather-migrations.mjs",
     "db:check": "node scripts/gather-migrations.mjs --check",
+    "db:ensure": "node scripts/ensure-database.mjs",
     "db:migrate:local": "wrangler d1 migrations apply DB --local -c wrangler.dev.jsonc",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "deploy": "npm run db:check && npm run build && npm run check:bundle && npm run db:migrate:remote && wrangler deploy"
+    "deploy": "npm run db:check && npm run db:ensure && npm run build && npm run check:bundle && npm run db:migrate:remote && wrangler deploy"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
