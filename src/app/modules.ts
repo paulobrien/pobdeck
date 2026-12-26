@@ -40,6 +40,8 @@ export const addPicture = modules.find((ui) => ui.addPicture)?.addPicture
 
 export const makeTask = modules.find((ui) => ui.makeTask)?.makeTask
 
+export const dayItems = modules.flatMap(({ dayItems }) => dayItems ?? [])
+
 export const dayPages = modules.flatMap(({ dayPage }) => dayPage ?? [])
 
 export const exporters = modules.flatMap(({ exportFiles }) => exportFiles ?? [])

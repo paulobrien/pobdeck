@@ -9,6 +9,7 @@ import { addDays } from '../../shared/dates.js'
 import { TasksScreen } from './screen.js'
 import { AddTask, columnName, TaskItems, useTaskEditor } from './task-items.js'
 import { TaskResult } from './task-result.js'
+import { MAX_OPEN } from './limits.js'
 import { addressOf, useTasks, type NewTask, type Task, type TaskList } from './tasks.js'
 
 const SHOWN = 50
@@ -16,6 +17,21 @@ const SHOWN = 50
 const lacks = (data: TaskList | null, category: string) =>
   data !== null && category !== '' && !data.categories.some(({ id }) => id === category)
 const NoCategory = () => <p className="pds-hint">{t('This category is no longer on the deck.')}</p>
+
+/** The tasks due on a date, beside the calendar. */
+function DueOn({ date }: { date: string }) {
+  const { data } = useTasks({ dueBy: date, limit: MAX_OPEN })
+  const { edit, dialog } = useTaskEditor(data)
+  const tasks = data?.tasks.filter(({ due }) => due === date) ?? []
+  if (!data || tasks.length === 0) return dialog
+  return (
+    <section className="grid gap-3">
+      <h3 className="pds-label">{t('Tasks due')}</h3>
+      <TaskItems tasks={tasks} categories={data.categories} edit={edit} />
+      {dialog}
+    </section>
+  )
+}
 
 function DueWidget({ widget }: { widget: Widget<{ days: number; category: string }> }) {
   const { today } = useDeck()
@@ -135,6 +151,7 @@ function useBadge() {
 }
 
 export default {
+  dayItems: DueOn,
   gallery,
   widgets: { tasks_due: DueWidget, tasks_column: ColumnWidget, tasks_count: CountWidget },
   screen: { name: 'tasks', title: 'Tasks', icon: ListChecks, component: TasksScreen, useBadge },

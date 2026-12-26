@@ -1,30 +1,47 @@
 import { useState } from 'react'
 import { useDeck } from '../../app/deck.js'
+import { useHasPanel } from '../../app/detail-panel.js'
 import { describeDate } from '../../app/format.js'
-import { ItemDialog } from './item-dialog.js'
+import { ItemDialog, ItemPanel } from './item-dialog.js'
 import { StatusLabel, type Item } from './items.js'
 
 /** Opens one item at a time, from any list of them. */
-export function useItemDialog(items: Item[]) {
+export function useItemDialog(items: Item[], hasSide = false) {
+  const hasPanel = useHasPanel() && hasSide
   const [opened, setOpened] = useState<Item | 'new' | null>(null)
+  const groups = [...new Set(items.map(({ group }) => group))]
   const current = opened === 'new' ? undefined : items.find(({ id }) => id === opened?.id)
-  const dialog = opened && (
-    <ItemDialog
-      item={opened === 'new' ? undefined : (current ?? opened)}
-      groups={[...new Set(items.map(({ group }) => group))]}
-      onClose={() => setOpened(null)}
-    />
+  const shown = opened === 'new' ? undefined : (current ?? opened ?? undefined)
+  const panel = hasPanel && shown && (
+    <ItemPanel key={shown.id} item={shown} groups={groups} onClose={() => setOpened(null)} />
   )
-  return { open: setOpened, dialog }
+  const dialog = opened && !panel && (
+    <ItemDialog item={shown} groups={groups} onClose={() => setOpened(null)} />
+  )
+  return { open: setOpened, dialog, panel, current: shown?.id }
 }
 
-export function ItemList({ items, open }: { items: Item[]; open: (item: Item) => void }) {
+export function ItemList({
+  items,
+  current,
+  open,
+}: {
+  items: Item[]
+  /** The id of the one open beside the list. */
+  current?: string | undefined
+  open: (item: Item) => void
+}) {
   const { today } = useDeck()
   return (
     <ul className="deck-items">
       {items.map((item) => (
         <li key={item.id}>
-          <button type="button" className="deck-item" onClick={() => open(item)}>
+          <button
+            type="button"
+            className="deck-item"
+            aria-current={item.id === current || undefined}
+            onClick={() => open(item)}
+          >
             <span className="deck-link-title">{item.title}</span>
             {item.headline && <span className="deck-item-text">{item.headline}</span>}
             <span className="pds-hint deck-item-status">

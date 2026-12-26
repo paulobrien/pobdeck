@@ -17,12 +17,17 @@ export function Month({
   day,
   events,
   small = false,
+  chosen,
+  dayAddress = (date) => `#/calendar/agenda-${date}`,
   onOpen,
 }: {
   /** Any day in the month. */
   day: string
   events: Shown[]
   small?: boolean
+  /** The day shown beside it. */
+  chosen?: string | undefined
+  dayAddress?: (date: string) => string
   onOpen?: (event: Shown) => void
 }) {
   const { today } = useDeck()
@@ -47,9 +52,10 @@ export function Month({
               key={date}
               data-other={!date.startsWith(month) || undefined}
               data-today={date === today || undefined}
+              data-chosen={date === chosen || undefined}
             >
               <a
-                href={`#/calendar/agenda-${date}`}
+                href={dayAddress(date)}
                 aria-label={found.length > 0 ? `${label}, ${count}` : label}
                 aria-current={date === today ? 'date' : undefined}
               >
@@ -74,7 +80,7 @@ export function Month({
                   ))}
                   {found.length > SHOWN + 1 && (
                     <li>
-                      <a href={`#/calendar/agenda-${date}`}>
+                      <a href={dayAddress(date)}>
                         {plural(found.length - SHOWN, '{count} more', '{count} more')}
                       </a>
                     </li>

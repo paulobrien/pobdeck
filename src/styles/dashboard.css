@@ -412,6 +412,28 @@
     .deck-page-header:has(.pds-segments, .pds-filter-group, select) {
       flex-wrap: wrap;
     }
+    .deck-page-header:has(.pds-segments) .pds-segment > svg {
+      display: none;
+    }
+    .deck-page-header .deck-add {
+      width: var(--pds-control-md);
+      padding: 0;
+    }
+    .deck-page-header .deck-add > span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+    /* On a line of its own, below the buttons. */
+    .deck-page-header:has(.deck-add) .pds-segments {
+      order: 1;
+      width: 100%;
+    }
+    .deck-page-header:has(.deck-add) .pds-segment {
+      flex: 1;
+    }
+    .deck-page-header .deck-filter:is(select) {
+      width: 7.5rem;
+    }
     .deck-new-version {
       bottom: calc(var(--pds-space-16) + var(--pds-space-2) + env(safe-area-inset-bottom));
     }
@@ -1427,6 +1449,167 @@
   .deck-month[data-small] .deck-month-days > li > a {
     min-height: var(--pds-control-md);
   }
+  .deck-month-card,
+  .deck-week-card {
+    padding: 0;
+    overflow: hidden;
+  }
+  .deck-month-card .deck-month-names {
+    padding: var(--pds-space-3) 0 var(--pds-space-2);
+  }
+  @media (min-width: 48rem) {
+    /* As tall as the window leaves, and taller if the events need it. */
+    .deck-month-card > .deck-month {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: calc(100dvh - var(--pds-space-16) * 2);
+    }
+    .deck-month-card .deck-month-names {
+      text-align: start;
+    }
+    .deck-month-card .deck-month-names > li {
+      padding-inline-start: var(--pds-space-3);
+    }
+    .deck-month-card .deck-month-days {
+      grid-auto-rows: minmax(min-content, 1fr);
+    }
+    .deck-month-card .deck-month-days > li {
+      min-height: calc(var(--pds-space-8) * 2.5);
+    }
+    .deck-month-card .deck-month-days > li:not(:nth-child(7n)) {
+      border-inline-end: 1px solid var(--pds-border);
+    }
+    .deck-month-card .deck-month-days > li > a {
+      width: var(--pds-space-8);
+      border-radius: var(--pds-radius-pill);
+    }
+    .deck-month-card .deck-month-days > [data-other] {
+      background: var(--pds-disabled);
+    }
+    .deck-month-card .deck-month-days > [data-chosen] {
+      background: var(--pds-selected);
+    }
+  }
+  .deck-calendar-side {
+    display: grid;
+    gap: var(--pds-space-4);
+    min-width: 0;
+  }
+  .deck-calendar-choice {
+    display: flex;
+    align-items: center;
+    gap: var(--pds-space-3);
+    min-height: var(--pds-space-8);
+    cursor: pointer;
+  }
+  .deck-calendar-choice[data-colour] > .deck-checkbox:checked {
+    background: var(--deck-colour);
+    border-color: var(--deck-colour);
+  }
+  .deck-calendar-choice[data-colour] > .deck-checkbox:checked::before {
+    background: var(--pds-surface);
+  }
+  /* A week against the hours. The names of the days stay at the top. */
+  .deck-hours {
+    display: grid;
+    grid-template: auto auto / auto minmax(0, 1fr);
+    max-height: calc(100dvh - var(--pds-space-16) * 2);
+    overflow-y: auto;
+    outline-offset: -2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pds-scrollbar) transparent;
+  }
+  .deck-hours:focus-visible {
+    outline: 2px solid var(--pds-ring);
+  }
+  .deck-hours > ol {
+    display: grid;
+    grid-row: 1 / 3;
+    grid-column: 2;
+    grid-template: subgrid / repeat(7, minmax(0, 1fr));
+  }
+  .deck-hours-names,
+  .deck-hours > ol > li {
+    display: grid;
+    grid-row: 1 / 3;
+    grid-template: subgrid / minmax(0, 1fr);
+  }
+  .deck-hours > ol > li {
+    border-inline-start: 1px solid var(--pds-border);
+  }
+  .deck-hours-names {
+    grid-column: 1;
+    width: calc(var(--pds-space-16) + var(--pds-space-1));
+    font: var(--pds-type-caption);
+    color: var(--pds-muted-foreground);
+  }
+  .deck-hours-names span {
+    position: absolute;
+    inset-inline-end: var(--pds-space-2);
+    translate: 0 -50%;
+  }
+  .deck-hours-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    align-content: start;
+    padding: var(--pds-space-2);
+    background: var(--pds-surface);
+    border-bottom: 1px solid var(--pds-border);
+  }
+  .deck-hours [data-today] > .deck-hours-head {
+    background: var(--pds-selected);
+  }
+  .deck-hours [data-today] h2 {
+    color: var(--pds-primary);
+  }
+  .deck-hours-body {
+    position: relative;
+    height: calc(var(--pds-space-12) * 24);
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--pds-space-12) - 1px),
+      var(--pds-border) calc(var(--pds-space-12) - 1px) var(--pds-space-12)
+    );
+  }
+  .deck-hours [data-today] > .deck-hours-body {
+    background-color: color-mix(in srgb, var(--pds-selected) 45%, transparent);
+  }
+  .deck-hours-body > li {
+    position: absolute;
+    padding: 1px 2px;
+  }
+  .deck-hours-body > li > button {
+    width: 100%;
+    height: 100%;
+    padding: 2px var(--pds-space-2);
+    overflow: hidden;
+    display: flex;
+    flex-flow: row wrap;
+    align-content: flex-start;
+    column-gap: var(--pds-space-1);
+    background: color-mix(in srgb, var(--pds-tone) 14%, var(--pds-surface));
+    border-inline-start: 3px solid var(--pds-tone);
+    border-radius: var(--pds-radius-xs);
+    font: var(--pds-type-caption);
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .deck-hours-body > li > button:hover {
+    background: color-mix(in srgb, var(--pds-tone) 24%, var(--pds-surface));
+  }
+  .deck-hours-body > li > button:focus-visible {
+    outline: 2px solid var(--pds-ring);
+  }
+  .deck-hours-body > .deck-hours-now {
+    inset-inline: 0;
+    z-index: 1;
+    padding: 0;
+    border-top: 2px solid var(--pds-destructive);
+    pointer-events: none;
+  }
   .deck-week {
     display: grid;
     gap: var(--pds-space-4);
@@ -1441,18 +1624,15 @@
   .deck-week > [data-today] {
     border-color: var(--pds-primary);
   }
-  .deck-week > [data-today] > h3 {
+  .deck-week > [data-today] > h2 {
     color: var(--pds-primary);
   }
   .deck-week-events {
     display: grid;
     gap: var(--pds-space-3);
   }
-  @media (min-width: 48rem) {
-    .deck-week {
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: var(--pds-space-3);
-    }
+  .deck-week-card > .deck-week {
+    padding: var(--pds-space-4);
   }
   /* Names do not fit in a phone's month, so it has dots and each day opens its list. */
   @media (max-width: 47.99rem) {
@@ -1907,10 +2087,18 @@
   }
 
   .deck-groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--pds-space-16) * 5)), 1fr));
-    align-items: start;
-    gap: var(--pds-space-4);
+    /* Columns, so that a short group leaves no gap below it. */
+    columns: calc(var(--pds-space-16) * 5);
+    column-gap: var(--pds-space-4);
+  }
+  .deck-groups > * {
+    margin-bottom: var(--pds-space-4);
+    break-inside: avoid;
+  }
+  .deck-item[aria-current] {
+    background: var(--pds-selected);
+    border-radius: var(--pds-radius-tile);
+    box-shadow: 0 0 0 var(--pds-space-2) var(--pds-selected);
   }
   .deck-items > li + li {
     border-top: 1px solid var(--pds-border);
@@ -1980,6 +2168,65 @@
     gap: var(--pds-space-1);
     max-width: calc(var(--pds-space-16) * 6);
   }
+  .deck-habits-card {
+    padding: var(--pds-space-2) 0;
+    overflow-x: auto;
+  }
+  .deck-habits-about {
+    display: grid;
+    gap: var(--pds-space-1);
+    padding: var(--pds-space-3) var(--pds-space-4);
+  }
+  .deck-habits {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .deck-habits thead th {
+    padding: var(--pds-space-2) var(--pds-space-1);
+    font: var(--pds-type-caption);
+    color: var(--pds-muted-foreground);
+    text-align: center;
+  }
+  .deck-habits thead [data-today] {
+    font-weight: 700;
+    color: var(--pds-primary);
+  }
+  .deck-habits :is(th, td):first-child {
+    width: 34%;
+    padding-inline-start: var(--pds-space-4);
+    text-align: start;
+  }
+  .deck-habits td {
+    padding: var(--pds-space-1);
+    text-align: center;
+  }
+  .deck-habits tbody th {
+    padding-block: var(--pds-space-3);
+    font: var(--pds-type-body);
+  }
+  .deck-habit-name {
+    display: grid;
+    justify-items: start;
+    gap: var(--pds-space-1);
+    overflow-wrap: anywhere;
+  }
+  .deck-habits tbody th .deck-task-title {
+    font: var(--pds-type-label);
+    font-weight: 600;
+  }
+  .deck-habits tbody tr {
+    border-top: 1px solid var(--pds-border);
+  }
+  .deck-habits [data-current] {
+    background: var(--pds-selected);
+  }
+  .deck-habits [data-current] .deck-day-mark:not([data-level='2']) {
+    background: var(--pds-surface);
+  }
+  .deck-habits .deck-day {
+    margin-inline: auto;
+    padding: var(--pds-space-1);
+  }
   .deck-day {
     display: grid;
     justify-items: center;
@@ -2046,6 +2293,113 @@
     stroke: var(--deck-colour);
   }
 
+  /* A list with one of its things open at the side. */
+  .deck-beside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--pds-space-4);
+  }
+  .deck-beside[data-panel] {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+  }
+  .deck-beside[data-panel]:has(> .deck-calendar-side) {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+  }
+  .deck-panel-beside {
+    position: sticky;
+    top: var(--pds-space-4);
+    max-height: calc(100dvh - var(--pds-space-8));
+    overflow-y: auto;
+    outline: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pds-scrollbar) transparent;
+  }
+  .deck-task-list {
+    display: grid;
+    gap: var(--pds-space-4);
+    container-type: inline-size;
+  }
+  .deck-task-group {
+    padding-bottom: var(--pds-space-2);
+    border-bottom: 1px solid var(--pds-input-border);
+  }
+  .deck-task-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 var(--pds-space-3);
+    padding: var(--pds-space-2);
+  }
+  li.deck-task-row {
+    position: relative;
+    border-bottom: 1px solid var(--pds-border);
+  }
+  li.deck-task-row:hover {
+    background: var(--pds-hover);
+  }
+  li.deck-task-row[data-current] {
+    background: var(--pds-selected);
+  }
+  /* The whole row opens the task, apart from its tick box. */
+  .deck-task-row .deck-task-title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .deck-task-row > .deck-checkbox {
+    z-index: 1;
+    margin-block: 0;
+  }
+  .deck-task-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--pds-space-3);
+    min-width: 0;
+  }
+  .deck-task-facts {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--pds-space-3);
+    font: var(--pds-type-caption);
+    color: var(--pds-muted-foreground);
+  }
+  .deck-task-facts > span:empty {
+    display: none;
+  }
+  .deck-task-row > .pds-alert {
+    grid-column: 1 / -1;
+  }
+  .deck-task-head {
+    display: none;
+  }
+  @container (min-width: 40rem) {
+    .deck-task-row {
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 7rem) minmax(0, 8rem) minmax(0, 7rem);
+    }
+    .deck-task-facts {
+      grid-column: 3 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      font: var(--pds-type-body);
+    }
+    .deck-task-facts > span:empty {
+      display: block;
+    }
+    .deck-task-head {
+      display: grid;
+      padding-block: 0;
+    }
+    .deck-task-head > span {
+      grid-column: 1 / 3;
+      padding-inline-start: calc(var(--pds-space-6) + var(--pds-space-3));
+    }
+    .deck-task-head > .deck-task-facts {
+      font: inherit;
+    }
+  }
   .deck-board {
     display: grid;
     grid-auto-flow: column;

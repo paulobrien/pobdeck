@@ -239,6 +239,11 @@ les clés de vos connexions n’y sont pas.
 `,
 
   // Tasks
+  'Not done after all': 'Remettre à faire',
+  'A task needs a title.': 'Une tâche a besoin d’un titre.',
+  'Changes save by themselves.': 'Les modifications s’enregistrent toutes seules.',
+  '{count} overdue': '{count} en retard',
+  '{count} open': '{count} en cours',
   Task: 'Tâche',
   'New task': 'Nouvelle tâche',
   'Edit task': 'Modifier la tâche',
@@ -1160,6 +1165,14 @@ les clés de vos connexions n’y sont pas.
     '{name} est trop long. Une note contient au maximum {max} caractères : rien n’a été ajouté.',
 
   // Habits
+  '{count} done today': { one: '{count} faite aujourd’hui', other: '{count} faites aujourd’hui' },
+  '{name}, the last year': '{name}, la dernière année',
+  '{name}, {date}': '{name}, {date}',
+  'More for {name}': 'Plus pour {name}',
+  'Show the last year': 'Afficher la dernière année',
+  Actions: 'Actions',
+  Best: 'Record',
+  'In a row': 'D’affilée',
   'Add habit': 'Ajouter une habitude',
   'Add a habit': 'Ajouter une habitude',
   'Edit habit': 'Modifier l’habitude',
@@ -1208,9 +1221,6 @@ les clés de vos connexions n’y sont pas.
     other: '{name} : semaines d’affilée',
   },
   'Best in the last year: {length}': 'Meilleure série sur un an : {length}',
-  '{name}, last {count} days': '{name}, {count} derniers jours',
-  'Today|short': 'Auj.',
-  'Today, {date}': 'Aujourd’hui, {date}',
   'Done on {count} days in the last {weeks} weeks.': {
     one: 'Fait {count} jour sur les {weeks} dernières semaines.',
     other: 'Fait {count} jours sur les {weeks} dernières semaines.',
@@ -1262,6 +1272,10 @@ les clés de vos connexions n’y sont pas.
     'Pour l’envoyer d’ici, configurez l’envoi à votre agent dans les Réglages.',
 
   // Calendar
+  Calendars: 'Calendriers',
+  'No events.': 'Aucun événement.',
+  'Add an event on this day': 'Ajouter un événement ce jour-là',
+  'My events': 'Mes événements',
   'Calendar views': 'Vues du calendrier',
   'Add event': 'Ajouter un événement',
   'Add an event': 'Ajouter un événement',

@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
 import { useDeck } from '../../app/deck.js'
+import { DetailPanel } from '../../app/detail-panel.js'
 import { Dialog } from '../../app/dialog.js'
 import { AskAgent } from '../../app/ask-agent.js'
 import { Field } from '../../app/fields.js'
@@ -34,6 +35,29 @@ export function ItemDialog({
         )
       }
     </Dialog>
+  )
+}
+
+/** An item beside the list of them. Its form still opens over the page. */
+export function ItemPanel({
+  item,
+  groups,
+  onClose,
+}: {
+  item: Item
+  groups: string[]
+  onClose: () => void
+}) {
+  const [editing, setEditing] = useState(false)
+  return (
+    <DetailPanel title={item.title} onClose={onClose}>
+      <ItemView item={item} edit={() => setEditing(true)} close={onClose} />
+      {editing && (
+        <Dialog title={t('Edit item')} onClose={() => setEditing(false)}>
+          {(close) => <ItemForm item={item} groups={groups} close={close} />}
+        </Dialog>
+      )}
+    </DetailPanel>
   )
 }
 

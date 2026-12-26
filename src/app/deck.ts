@@ -162,6 +162,8 @@ export interface ModuleUi {
   addPicture?: (file: File) => Promise<string>
   /** Makes a task of some words in a text, and says where it is. */
   makeTask?: (title: string, notes: string) => Promise<string>
+  /** What it has for a date, shown beside the calendar. Nothing when there is nothing. */
+  dayItems?: ComponentType<{ date: string }>
   /** Its page for a date, linked from the calendar. */
   dayPage?: { label: Message; address: (date: string) => string }
   /** Files for the download of everything, in a form that other apps can use. */

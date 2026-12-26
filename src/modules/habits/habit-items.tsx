@@ -37,7 +37,7 @@ export function useCheckIn(habit: Habit) {
 }
 
 /** Asks whether an established habit is still kept. */
-function HabitCheck({ habit, name }: { habit: Habit; name: ReactNode }) {
+export function HabitCheck({ habit, name }: { habit: Habit; name?: ReactNode }) {
   const { busy, error, answer } = useCheckIn(habit)
   return (
     <div className="grid gap-2" role="group" aria-label={habit.name}>
@@ -69,30 +69,44 @@ function HabitCheck({ habit, name }: { habit: Habit; name: ReactNode }) {
 }
 
 /** Ticks a habit off for today, counts up to its target, or checks an established one. */
-export function HabitToday({
-  habit,
-  today,
-  heading,
-}: {
-  habit: Habit
-  today: string
-  /** The level of heading for its name, if that is the title of a card. */
-  heading?: 'h2' | 'h3'
-}) {
-  const Name = heading ?? 'p'
+export function HabitToday({ habit, today }: { habit: Habit; today: string }) {
   const name = (
-    <Name
-      className={heading ? 'pds-card-title break-words' : 'break-words'}
-      data-habit={habit.id}
-      tabIndex={-1}
-    >
+    <p className="break-words" data-habit={habit.id} tabIndex={-1}>
       {habit.name}
-    </Name>
+    </p>
   )
   return habit.checkDue ? (
     <HabitCheck habit={habit} name={name} />
   ) : (
     <HabitTick habit={habit} today={today} name={name} />
+  )
+}
+
+/** Counts up and down for today, for something done several times a day. */
+export function HabitCounter({ habit, today }: { habit: Habit; today: string }) {
+  const { busy, error, set } = useCheckIn(habit)
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      <button
+        type="button"
+        className="pds-button pds-button-sm pds-button-outline pds-icon-button"
+        aria-label={t('One fewer: {name}', { name: habit.name })}
+        disabled={busy || habit.today === 0}
+        onClick={() => set(today, habit.today - 1)}
+      >
+        <Minus aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="pds-button pds-button-sm pds-button-outline pds-icon-button"
+        aria-label={t('One more: {name}', { name: habit.name })}
+        disabled={busy}
+        onClick={() => set(today, habit.today + 1)}
+      >
+        <Plus aria-hidden="true" />
+      </button>
+      <ErrorMessage error={error} />
+    </div>
   )
 }
 
@@ -129,28 +143,7 @@ function HabitTick({ habit, today, name }: { habit: Habit; today: string; name: 
           {name}
           <p className="pds-hint empty:hidden">{status.join(' · ')}</p>
         </div>
-        {ticks && counted && (
-          <div className="flex gap-1">
-            <button
-              type="button"
-              className="pds-button pds-button-sm pds-button-outline pds-icon-button"
-              aria-label={t('One fewer: {name}', { name: habit.name })}
-              disabled={busy || habit.today === 0}
-              onClick={() => set(today, habit.today - 1)}
-            >
-              <Minus aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="pds-button pds-button-sm pds-button-outline pds-icon-button"
-              aria-label={t('One more: {name}', { name: habit.name })}
-              disabled={busy}
-              onClick={() => set(today, habit.today + 1)}
-            >
-              <Plus aria-hidden="true" />
-            </button>
-          </div>
-        )}
+        {ticks && counted && <HabitCounter habit={habit} today={today} />}
       </div>
       <ErrorMessage error={error} />
     </div>

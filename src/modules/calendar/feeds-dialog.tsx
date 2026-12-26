@@ -1,5 +1,5 @@
 import { rich, t, translate } from '../../app/language.js'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { ErrorMessage, useAction } from '../../app/action.js'
 import { runCommand } from '../../app/api.js'
 import { useDeck } from '../../app/deck.js'
@@ -9,11 +9,21 @@ import { formatTime } from '../../app/format.js'
 import type { LabelColour } from '../../shared/colours.js'
 import type { Feed } from './events.js'
 
-export function FeedsDialog({ feeds, onClose }: { feeds: Feed[]; onClose: () => void }) {
+export function FeedsDialog({
+  feeds,
+  choices,
+  onClose,
+}: {
+  feeds: Feed[]
+  /** Which calendars to show, where the page has no room for that. */
+  choices?: ReactNode
+  onClose: () => void
+}) {
   return (
     <Dialog title={t('Other calendars')} onClose={onClose}>
       {() => (
         <div className="grid gap-6">
+          {choices}
           {feeds.length > 0 && (
             <ul className="grid gap-3">
               {feeds.map((feed) => (

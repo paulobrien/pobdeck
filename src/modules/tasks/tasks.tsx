@@ -66,7 +66,7 @@ export const addressOf = (id: string) => `#/tasks/${id}`
 
 export const useTasks = (input: object) => useCommand<TaskList>('tasks_list', input)
 
-export const updateTask = ({ id, version }: Task, values: object) =>
+export const updateTask = ({ id, version }: Pick<Task, 'id' | 'version'>, values: object) =>
   runCommand('tasks_update', { tasks: [{ id, version, ...values }] })
 
 const REPEATS: Record<Unit, [each: Message, several: PluralMessage]> = {

@@ -117,6 +117,13 @@ export function Board({
                 {column.name}
                 {!column.done && <span className="pds-hint">{items.length}</span>}
               </h2>
+              {!column.done && (
+                <AddTask
+                  label={t('Add to {column}', { column: column.name })}
+                  start={{ column: column.id, category }}
+                  categories={categories}
+                />
+              )}
               <ul className="grid gap-2">
                 {items.map((task) => (
                   <li
@@ -156,13 +163,6 @@ export function Board({
                   </li>
                 ))}
               </ul>
-              {!column.done && (
-                <AddTask
-                  label={t('Add to {column}', { column: column.name })}
-                  start={{ column: column.id, category }}
-                  categories={categories}
-                />
-              )}
             </section>
           )
         })}
