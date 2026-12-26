@@ -15,6 +15,7 @@ import { Empty } from './empty.js'
 import { Segments } from './filter-group.js'
 import { describe, describeDay, formatClock, formatTime } from './format.js'
 import { locale, plural, t, translate, translateSummary } from './language.js'
+import { withoutMarks } from '../shared/markdown.js'
 import { PageHeader } from './page-header.js'
 import { kinds, typeLabel } from './record-types.js'
 
@@ -148,7 +149,7 @@ function ActivityEntry({ entry }: { entry: Activity }) {
   const [details, setDetails] = useState<ChangeDetail[] | null>(null)
   const { busy, error, run } = useAction()
   const more = useRef<HTMLButtonElement>(null)
-  const titles = entry.changes.map((change) => change.title)
+  const titles = entry.changes.map((change) => withoutMarks(change.title))
   const title = [
     ...titles.slice(0, NAMED),
     ...(titles.length > NAMED
@@ -213,7 +214,9 @@ function ActivityEntry({ entry }: { entry: Activity }) {
           <ErrorMessage error={error} />
           {details?.map((change) => (
             <div key={change.id} className="deck-panel grid gap-3">
-              {details.length > 1 && <p className="pds-label break-words">{change.title}</p>}
+              {details.length > 1 && (
+                <p className="pds-label break-words">{withoutMarks(change.title)}</p>
+              )}
               <dl className="grid gap-3">
                 {differences(change).map(({ name, before, after }) => (
                   <div key={name}>
@@ -393,7 +396,7 @@ function TrashEntry({ item, onGone }: { item: TrashItem; onGone: () => void }) {
   return (
     <li className="deck-history-entry" data-trash>
       <span className="pds-hint">{kind ? t(kind) : ''}</span>
-      <span className="pds-label break-words">{item.title}</span>
+      <span className="pds-label break-words">{withoutMarks(item.title)}</span>
       <span className="pds-hint break-words deck-history-title">
         {t('Deleted by {name}', { name: describe(item.deletedBy) })} · {formatTime(item.deletedAt)}
       </span>

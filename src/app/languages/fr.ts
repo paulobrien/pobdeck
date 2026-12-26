@@ -694,6 +694,7 @@ les clés de vos connexions n’y sont pas.
   'Tag|icon': 'Étiquette',
 
   // Search
+  'Opened lately': 'Ouvert récemment',
   'Search, go to a page or add something': 'Rechercher, ouvrir une page ou ajouter quelque chose',
   'Search, or type something to add': 'Recherchez, ou écrivez quelque chose à ajouter',
   Results: 'Résultats',

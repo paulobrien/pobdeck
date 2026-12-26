@@ -11,6 +11,7 @@ import { describe, formatTime } from '../../app/format.js'
 import { Menu } from '../../app/menu.js'
 import { settingEditors } from '../../app/modules.js'
 import { PageIconInput } from '../../app/page-icon.js'
+import { addRecent } from '../../app/recent.js'
 import { useRemembered } from '../../app/remembered.js'
 import { useIsPhone, useMedia } from '../../app/window.js'
 import { saveFile } from '../../app/save-file.js'
@@ -120,6 +121,11 @@ function OpenNote({
   const text = useRef<RichTextHandle>(null)
   const { error, run } = useAction()
   const { error: failed, organise } = useOrganise()
+  const isSaved = saved !== null
+  const name = mine.title || withoutMarks(mine.text).split('\n')[0]!
+  useEffect(() => {
+    if (isSaved) addRecent({ type: 'note', id, title: name })
+  }, [isSaved, id, name])
   const day = dayOf(id)
   const around = pagesAround(pages, id)
   const inside = pages.filter(({ parent }) => parent === id)
@@ -143,10 +149,7 @@ function OpenNote({
   const move = (by: -1 | 1) =>
     void organise([id], { before: beside[by < 0 ? place - 1 : place + 2]?.id ?? null })
   const download = () =>
-    saveFile(
-      fileName(mine.title || withoutMarks(mine.text).split('\n')[0]!),
-      new Blob([writeFile(mine)], { type: 'text/markdown' }),
-    )
+    saveFile(fileName(name), new Blob([writeFile(mine)], { type: 'text/markdown' }))
 
   const about = (
     <Details

@@ -1,4 +1,4 @@
-import type { ModuleUi } from './deck.js'
+import type { ModuleScreen, ModuleUi } from './deck.js'
 
 const modules = Object.values(
   import.meta.glob<ModuleUi>('../modules/*/ui.tsx', { eager: true, import: 'default' }),
@@ -19,6 +19,13 @@ export const screens = modules.flatMap(({ screen }) => screen ?? [])
 export const resultTypes: NonNullable<ModuleUi['results']> = Object.assign(
   {},
   ...modules.map(({ results }) => results),
+)
+
+/** The picture of the page that each type of record belongs to. */
+export const typeIcons: Record<string, ModuleScreen['icon']> = Object.fromEntries(
+  modules.flatMap(({ results, screen }) =>
+    screen ? Object.keys(results ?? {}).map((type) => [type, screen.icon]) : [],
+  ),
 )
 
 export const quickAdds = modules

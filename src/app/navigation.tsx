@@ -158,7 +158,7 @@ export function SideBar({
       <button
         type="button"
         className="pds-side-nav-search"
-        aria-label={t('Search or add')}
+        aria-label={collapsed ? t('Search or add') : undefined}
         aria-keyshortcuts="Control+K Meta+K"
         title={t('Search (Ctrl+K or ⌘K)')}
         onClick={onSearch}

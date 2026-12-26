@@ -1,4 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
+import {
+  History,
+  LayoutDashboard,
+  Palette as PaletteIcon,
+  Settings2,
+  Trash2,
+  Zap,
+} from 'lucide-react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react'
 import { todayIn } from '../shared/dates.js'
 import { ErrorMessage } from './action.js'
 import { runCommand, SignedOutError, type DashboardData, type Settings, type Theme } from './api.js'
@@ -10,6 +26,7 @@ import { NameDialog } from './dashboard-dialogs.js'
 import { DashboardPage } from './dashboard-page.js'
 import { DeckContext } from './deck.js'
 import { HistoryScreen } from './history-screen.js'
+import { Icon } from './icons.js'
 import { t, type Message } from './language.js'
 import { resultTypes, screens } from './modules.js'
 import { mount } from './mount.js'
@@ -171,21 +188,25 @@ function App() {
     } else setResult(found)
   }
 
-  const page = (label: string, address: string): Destination => ({
+  const page = (label: string, address: string, icon: ReactNode): Destination => ({
     label,
+    icon,
     id: address,
     kind: 'Page',
     go: () => (window.location.hash = address),
   })
-  const action = (label: string, go: () => void): Destination => ({
+  const action = (label: string, go: () => void, icon: ReactNode = <Zap />): Destination => ({
+    icon,
     id: label,
     label,
     kind: 'Action',
     go,
   })
   const destinations = (deck: Overview): Destination[] => [
-    ...deck.dashboards.map(({ id, name }) => page(name, id)),
-    ...screens.map(({ name, title }) => page(t(title), `/${name}`)),
+    ...deck.dashboards.map(({ id, name, icon }) =>
+      page(name, id, icon ? <Icon name={icon} /> : <LayoutDashboard />),
+    ),
+    ...screens.map(({ name, title, icon: Drawing }) => page(t(title), `/${name}`, <Drawing />)),
     ...(dashboard
       ? [
           action(t('Add widget'), () => setOpen('add')),
@@ -195,10 +216,10 @@ function App() {
         ]
       : []),
     action(t('Add dashboard'), () => setOpen('dashboard')),
-    page(t('History'), '/history'),
-    page(t('Trash'), '/history/trash'),
-    page(t('Settings'), '/settings'),
-    page(t('Theme'), '/settings/look'),
+    page(t('History'), '/history', <History />),
+    page(t('Trash'), '/history/trash', <Trash2 />),
+    page(t('Settings'), '/settings', <Settings2 />),
+    page(t('Theme'), '/settings/look', <PaletteIcon />),
     ...CHOICES.filter(([value]) => value !== deck.settings.appearance).map(([value, label]) =>
       action(t('Appearance: {choice}', { choice: t(label) }), () => {
         saveAppearance(deck.settings, value).then(refresh, (failure: Error) =>

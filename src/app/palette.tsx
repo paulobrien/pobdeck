@@ -1,10 +1,12 @@
+import { LayoutDashboard, Palette as PaletteIcon, Plus, Settings2 } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { plural, t } from './language.js'
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { ErrorMessage, useAction } from './action.js'
 import { runCommand } from './api.js'
 import { useDeck } from './deck.js'
 import { Dialog } from './dialog.js'
-import { quickAdds } from './modules.js'
+import { quickAdds, typeIcons } from './modules.js'
+import { addRecent, readRecent } from './recent.js'
 import { typeLabel } from './record-types.js'
 
 const SEARCH_DELAY_MS = 150
@@ -20,6 +22,7 @@ export interface Destination {
   id: string
   label: string
   kind: 'Page' | 'Action'
+  icon: ReactNode
   go: () => void
 }
 export interface Result {
@@ -31,9 +34,16 @@ export interface Result {
 interface Option {
   key: string
   label: string
+  icon: ReactNode
   hint: string
   detail?: string
   choose: () => void
+}
+
+const CORE_ICONS: Record<string, typeof Plus> = { theme: PaletteIcon, settings: Settings2 }
+function TypeIcon({ type }: { type: string }) {
+  const Drawing = typeIcons[type] ?? CORE_ICONS[type] ?? LayoutDashboard
+  return <Drawing />
 }
 
 const wordsIn = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean)
@@ -126,6 +136,7 @@ function Search({
   const listId = useId()
   const box = useRef<HTMLInputElement>(null)
   const { refresh } = useDeck()
+  const [recent] = useState(() => readRecent().filter(({ type }) => typeLabel(type)))
   const [text, setText] = useState('')
   const [active, setActive] = useState<string | null>(null)
   const [entered, setEntered] = useState(false)
@@ -136,11 +147,19 @@ function Search({
   const typed = text.trim()
 
   const options: Option[] = [
+    ...(typed ? [] : recent).map((result) => ({
+      key: `recent ${result.type} ${result.id}`,
+      label: result.title,
+      icon: <TypeIcon type={result.type} />,
+      hint: t('Opened lately'),
+      choose: () => leave(() => openResult(result)),
+    })),
     ...destinations
       .filter(({ label }) => hasWords(label, words))
-      .map(({ id, label, kind, go }) => ({
+      .map(({ id, label, kind, icon, go }) => ({
         key: `${kind} ${id}`,
         label,
+        icon,
         hint: t(kind),
         choose: () => leave(go),
       })),
@@ -150,15 +169,21 @@ function Search({
       .map((result) => ({
         key: `${result.type} ${result.id}`,
         label: result.title,
+        icon: <TypeIcon type={result.type} />,
         hint: t(typeLabel(result.type)!),
         ...(!hasWords(result.title, words) && { detail: result.excerpt }),
-        choose: () => leave(() => openResult(result)),
+        choose: () =>
+          leave(() => {
+            addRecent(result)
+            openResult(result)
+          }),
       })),
     ...(typed ? quickAdds : [])
       .filter(({ maxLength }) => typed.length <= maxLength)
       .map(({ label, add }) => ({
         key: label,
         label: t('{action}: “{text}”', { action: t(label), text: typed }),
+        icon: <Plus />,
         hint: t('New'),
         choose: () =>
           void run(async () => {
@@ -244,7 +269,7 @@ function Search({
             : '')}
       </p>
       <ul id={listId} role="listbox" aria-label={t('Results')} className="deck-options">
-        {options.map(({ key, label, hint, detail, choose }, at) => (
+        {options.map(({ key, label, icon, hint, detail, choose }, at) => (
           <li
             key={key}
             id={optionId(at)}
@@ -255,6 +280,9 @@ function Search({
             onPointerDown={(event) => event.preventDefault()}
             onClick={() => !busy && choose()}
           >
+            <span aria-hidden="true" className="deck-option-icon">
+              {icon}
+            </span>
             <span className="deck-option-label">{label}</span>
             <span className="pds-hint">{hint}</span>
             {detail && <span className="deck-option-label pds-hint">{detail}</span>}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useDeck } from '../../app/deck.js'
 import { useHasPanel } from '../../app/detail-panel.js'
 import { describeDate } from '../../app/format.js'
+import { addRecent } from '../../app/recent.js'
 import { ItemDialog, ItemPanel } from './item-dialog.js'
 import { StatusLabel, type Item } from './items.js'
 
@@ -18,7 +19,11 @@ export function useItemDialog(items: Item[], hasSide = false) {
   const dialog = opened && !panel && (
     <ItemDialog item={shown} groups={groups} onClose={() => setOpened(null)} />
   )
-  return { open: setOpened, dialog, panel, current: shown?.id }
+  const open = (item: Item | 'new') => {
+    if (item !== 'new') addRecent({ type: 'tracked item', ...item })
+    setOpened(item)
+  }
+  return { open, dialog, panel, current: shown?.id }
 }
 
 export function ItemList({

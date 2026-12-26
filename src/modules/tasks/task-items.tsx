@@ -6,6 +6,7 @@ import { useDeck } from '../../app/deck.js'
 import { ColourLabel } from '../../app/fields.js'
 import { describeDate } from '../../app/format.js'
 import { plural, t } from '../../app/language.js'
+import { addRecent } from '../../app/recent.js'
 import { useRemembered } from '../../app/remembered.js'
 import { TaskDialog, TaskPanel } from './task-dialog.js'
 import {
@@ -44,7 +45,11 @@ export function useTaskEditor(
       onClose={() => setTask(null)}
     />
   )
-  return { edit: setTask, dialog, panel, current: task?.id ?? null }
+  const edit = (task: Task) => {
+    addRecent({ type: 'task', ...task })
+    setTask(task)
+  }
+  return { edit, dialog, panel, current: task?.id ?? null }
 }
 
 /** A tick box that finishes a task, or brings it back. */
