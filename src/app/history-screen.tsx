@@ -242,10 +242,13 @@ function ActivityEntry({ entry }: { entry: Activity }) {
 function Who({ actor }: { actor: Actor }) {
   const agent = actor.via === 'mcp'
   const Icon = agent ? Bot : User
+  // The deck filled itself when it was new.
+  const own = actor.name === 'BotDeck' ? actor.name : t('You')
+  const who = agent ? (actor.client ?? t('An agent')) : own
   return (
     <span className="deck-who" title={describe(actor)}>
       <Icon aria-hidden="true" />
-      <span className="deck-clip">{agent ? (actor.client ?? t('An agent')) : t('You')}</span>
+      <span className="deck-clip">{who}</span>
     </span>
   )
 }

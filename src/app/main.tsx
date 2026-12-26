@@ -27,6 +27,7 @@ import { DashboardPage } from './dashboard-page.js'
 import { DeckContext } from './deck.js'
 import { Empty } from './empty.js'
 import { HistoryScreen } from './history-screen.js'
+import { fillNewDeck } from './examples.js'
 import { Icon } from './icons.js'
 import { t, type Message } from './language.js'
 import { isModuleOff, moduleTitle, resultTypes, screens, setModulesOff } from './modules.js'
@@ -56,6 +57,7 @@ const REFRESH_MS = 3000
 const NONE: DashboardData[] = []
 
 interface Overview {
+  examples: 'waiting' | 'here' | 'none'
   dashboards: DashboardData[]
   settings: Settings
   theme: Theme
@@ -102,7 +104,11 @@ function App() {
       const fresh = ids.filter((id) => !seen.current?.has(id))
       if (fresh.some(isOwn)) behind.current = true
       if (!seen.current || !fresh.every(isOwn) || (behind.current && isQuiet())) {
-        const overview = await runCommand<Overview>('deck_overview')
+        let overview = await runCommand<Overview>('deck_overview')
+        if (overview.examples === 'waiting') {
+          await applyLanguage(overview.settings.language)
+          if (await fillNewDeck()) overview = await runCommand<Overview>('deck_overview')
+        }
         seen.current = new Set(ids)
         behind.current = false
         settings.current = overview.settings
@@ -304,6 +310,7 @@ function App() {
             <DashboardPage
               dashboard={dashboard}
               dashboards={deck.dashboards}
+              hasExamples={deck.examples === 'here'}
               editing={editing}
               setEditing={setEditing}
               onAdd={() => setOpen('add')}

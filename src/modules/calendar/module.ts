@@ -1,11 +1,13 @@
 import { z } from 'zod'
 import { anyRecord, defineModule } from '../../worker/modules.js'
+import { examples } from './examples.js'
 import { calendarList, EVENT, eventsEdit } from './commands.js'
 import { FEED, feedEdit, feedMarker, readFeeds, refreshNext } from './feeds.js'
 
 export default defineModule({
   name: 'calendar',
   title: 'Calendar',
+  examples,
   recordTypes: [anyRecord(EVENT), anyRecord(FEED)],
   commands: [calendarList, eventsEdit, feedEdit],
   widgets: [

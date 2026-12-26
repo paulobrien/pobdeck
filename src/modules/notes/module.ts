@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { anyRecord, defineModule } from '../../worker/modules.js'
+import { examples } from './examples.js'
 import { cutShort, noteCommands, readNotes } from './commands.js'
 import { NOTE, ORDER } from './records.js'
 import { readTags, TAG } from './tags.js'
@@ -9,6 +10,7 @@ const count = z.number().int().min(1).max(50).default(5).meta({ title: 'How many
 export default defineModule({
   name: 'notes',
   title: 'Notes',
+  examples,
   recordTypes: [anyRecord(NOTE), anyRecord(TAG), anyRecord(ORDER)],
   commands: noteCommands,
   widgets: [

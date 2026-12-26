@@ -3,11 +3,12 @@ import { version } from '../../../package.json'
 import { modules } from '../registry.js'
 import { activityGet, activityList, activityNewest, undo } from './activity.js'
 import { connectionCheck } from './connection.js'
-import { dashboardEdit } from './dashboards.js'
+import { dashboardEdit } from './dashboard-edit.js'
 import { agentEmailRead, agentEmailSend, agentEmailUpdate } from './email.js'
 import { defineRead, type Actor, type Command } from './define.js'
 import { trashErase } from './erase.js'
 import { CommandError } from './errors.js'
+import { examplesAdd, readExamples } from './examples.js'
 import { exportRead } from './export.js'
 import { recordRead, search } from './search.js'
 import { readSettings, settingsSchema, settingsUpdate } from './settings.js'
@@ -37,13 +38,18 @@ const deckOverview = defineRead({
     trashCount: z.number().int(),
     settings: settingsSchema,
     theme: themeSchema,
+    examples: z
+      .enum(['waiting', 'here', 'none'])
+      .describe(
+        'here if the deck still has made-up examples, with ids that start with example-. They are not about the owner. waiting if a new deck will get them when the owner first opens it.',
+      ),
     release: z.string().describe('The version of BotDeck that is running.'),
   }),
   async run(_input, context) {
     const { db } = context
     const settings = await readSettings(db)
     const off = new Set<string>(settings.modulesOff)
-    const [dashboards, summaries, trashCounts, theme] = await Promise.all([
+    const [dashboards, summaries, trashCounts, theme, examples] = await Promise.all([
       readDeck(db, settings.dashboardOrder),
       Promise.all(
         modules.flatMap((module) =>
@@ -54,6 +60,7 @@ const deckOverview = defineRead({
       ),
       Promise.all(listedTypes.map((type) => countRecords(db, type, 'trash'))),
       resolveTheme(db, settings.theme),
+      readExamples(db),
     ])
     return {
       dashboards,
@@ -61,6 +68,7 @@ const deckOverview = defineRead({
       trashCount: trashCounts.reduce((total, count) => total + count, 0),
       settings,
       theme,
+      examples,
       release: version,
     }
   },
@@ -93,6 +101,7 @@ export const commands: readonly Command[] = [
   agentEmailUpdate,
   agentEmailSend,
   exportRead,
+  examplesAdd,
 ]
 
 /**

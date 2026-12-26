@@ -1722,4 +1722,68 @@ addresses and keys of your connections for live data.
   'bytes|field': 'tamaño en bytes',
   'doneAt|field': 'terminado el',
   'task|field': 'tarea',
+
+  // What a new deck starts with.
+  'Home|dashboard': 'Inicio',
+  Doing: 'En curso',
+  'Get started': 'Primeros pasos',
+  '[Connect your agent](#/settings/agents)': '[Conecta tu agente](#/settings/agents)',
+  'Ask it to build a dashboard for you': 'Pídele que te prepare un panel',
+  '[Add a task](#/tasks) or [follow your calendar](#/calendar)':
+    '[Añade una tarea](#/tasks) o [sigue tu calendario](#/calendar)',
+  '[Choose a look](#/settings/look), or [turn off what you do not need](#/settings/general)':
+    '[Elige un aspecto](#/settings/look) o [desactiva lo que no necesites](#/settings/general)',
+  'Delete this list when you are done: press Edit, then the bin':
+    'Elimina esta lista al terminar: pulsa Editar y luego la papelera',
+  'Walked this month': 'Caminado este mes',
+  '6 km more than last month': '6 km más que el mes pasado',
+  'Books read this year': 'Libros leídos este año',
+  'Two more than last year': 'Dos más que el año pasado',
+  'Hours of sleep': 'Horas de sueño',
+  'Anything you like': 'Lo que quieras',
+  'days left this year': 'días restantes este año',
+  Shortcuts: 'Accesos directos',
+  'Book a dentist appointment': 'Pedir cita con el dentista',
+  'Return the library books': 'Devolver los libros a la biblioteca',
+  'Plan the weekend walk': 'Planear la caminata del fin de semana',
+  'Choose a route': 'Elegir una ruta',
+  'Check the weather': 'Mirar el tiempo',
+  'Sort the holiday photos': 'Ordenar las fotos de las vacaciones',
+  'Coffee with Sam': 'Café con Sam',
+  'Corner café': 'Cafetería de la esquina',
+  'Yoga class': 'Clase de yoga',
+  'Weekend away': 'Escapada de fin de semana',
+  'Go for a walk': 'Salir a caminar',
+  'Read for 20 minutes': 'Leer 20 minutos',
+  'Weekend pancakes': 'Tortitas de fin de semana',
+  Ingredients: 'Ingredientes',
+  '150 g plain flour': '150 g de harina',
+  '2 eggs': '2 huevos',
+  '300 ml milk': '300 ml de leche',
+  Method: 'Preparación',
+  'Whisk everything until smooth.': 'Bate todo hasta que quede sin grumos.',
+  'Rest for 20 minutes, then fry in a little butter.':
+    'Deja reposar 20 minutos y cocina con un poco de mantequilla.',
+  'Welcome to your notes': 'Te damos la bienvenida a tus notas',
+  'Notes can have **formatting**, lists, pictures and tags. Open one to change it.':
+    'Las notas pueden tener **formato**, listas, imágenes y etiquetas. Abre una para cambiarla.',
+  Travel: 'Viajes',
+  'Two dates offered. Which one suits you?': 'Dos fechas propuestas. ¿Cuál te viene bien?',
+  'New desk lamp': 'Nueva lámpara de escritorio',
+  'Out for delivery tomorrow': 'Se entrega mañana',
+  'Train tickets': 'Billetes de tren',
+  'Cheaper fares go on sale next week':
+    'Los billetes más baratos salen a la venta la próxima semana',
+  'Your deck has made-up examples, to show what it can do.':
+    'Tu deck tiene ejemplos inventados para mostrar lo que puede hacer.',
+  'Clear the examples': 'Quitar los ejemplos',
+  'Clear the examples?': '¿Quitar los ejemplos?',
+  'The example tasks, events, habits, notes, tracked items and widgets will move to the trash, with anything you changed in them. What you added yourself is kept.':
+    'Las tareas, los eventos, los hábitos, las notas, los elementos seguidos y los widgets de ejemplo irán a la papelera, con lo que hayas cambiado en ellos. Lo que hayas añadido tú se conserva.',
+  'Get started and the widgets for tasks, events, habits and notes stay. You can undo this from History.':
+    '«Primeros pasos» y los widgets de tareas, eventos, hábitos y notas se quedan. Puedes deshacerlo desde el Historial.',
+  'Clearing…': 'Quitando…',
+  'Cleared the examples': 'Ejemplos quitados',
+  'Filled the new deck with examples': 'Deck nuevo rellenado con ejemplos',
+  'There are no examples on this deck.': 'No hay ejemplos en este deck.',
 } satisfies Translation

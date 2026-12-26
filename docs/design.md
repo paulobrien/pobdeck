@@ -125,6 +125,7 @@ With our conversion, the differences were in form only and no words were lost. `
 - Replies are read when something shows them, not on the schedule, because the free plan allows 10 ms of processing for each run. The exception is recorded values: up to 5 readings a run, taken in turn. A deck that records more has points further apart.
 - Paths are our own small format, not JSONPath, which has several versions and filters that run expressions. The picker writes them, and prefers an item's id to its place in a list, because order often changes.
 - Custom HTML gets only the values named in its settings, passed in as messages through the outer frame. Its network access is unchanged: none.
+- A new deck fills itself when the page first opens it, not in a migration, because only the page knows the owner's language. It happens only while the activity log is empty, so a deck in use never gets examples. Clearing them is an action of `dashboard_edit`, so there are still 39 tools.
 - Merging the two board tools into `task_board_edit` made room for `live_read`, so there are still 39.
 
 ## Email to an agent

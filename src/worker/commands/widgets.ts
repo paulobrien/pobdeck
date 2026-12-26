@@ -85,7 +85,7 @@ const widgetData = z.object({
   icon: icon.optional(),
   colour: colour.optional(),
 })
-type WidgetData = z.infer<typeof widgetData>
+export type WidgetData = z.infer<typeof widgetData>
 type StoredWidget = StoredRecord<WidgetData>
 
 const DASHBOARD_ID = "COALESCE(data ->> 'dashboard', 'home')"
@@ -119,7 +119,8 @@ export const widgetType: RecordType<WidgetData> = {
 
 const widgetSchema = widgetData.extend(recordFields)
 
-const defaultHeight = (type: string): Height => (findWidgetType(type)?.fills ? 'fixed' : 'fit')
+export const defaultHeight = (type: string): Height =>
+  findWidgetType(type)?.fills ? 'fixed' : 'fit'
 
 const toWidget = ({ data, ...record }: StoredWidget) =>
   widgetSchema.parse({ ...record, height: defaultHeight(data.type), style: 'card', ...data })
@@ -207,7 +208,10 @@ function savePositions(
   return versions
 }
 
-function checkSettings(type: string, value: Record<string, unknown>): Record<string, unknown> {
+export function checkSettings(
+  type: string,
+  value: Record<string, unknown>,
+): Record<string, unknown> {
   const definition = findWidgetType(type)
   if (!definition) {
     throw new CommandError('invalid_input', `This deck has no ${type} widget.`)

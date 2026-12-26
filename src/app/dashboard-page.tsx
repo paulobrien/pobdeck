@@ -5,6 +5,7 @@ import { DeleteDialog, NameDialog } from './dashboard-dialogs.js'
 import { Dashboard } from './dashboard.js'
 import { useDeck } from './deck.js'
 import { Empty } from './empty.js'
+import { ClearExamplesDialog } from './examples.js'
 import { t } from './language.js'
 import { PageHeader } from './page-header.js'
 import { datePart } from './times.js'
@@ -13,6 +14,7 @@ import { useIsPhone } from './window.js'
 export function DashboardPage({
   dashboard,
   dashboards,
+  hasExamples,
   editing,
   setEditing,
   onAdd,
@@ -22,6 +24,7 @@ export function DashboardPage({
 }: {
   dashboard: DashboardData
   dashboards: DashboardInfo[]
+  hasExamples: boolean
   editing: boolean
   setEditing: (editing: boolean) => void
   onAdd: () => void
@@ -32,7 +35,7 @@ export function DashboardPage({
 }) {
   const { today } = useDeck()
   const phone = useIsPhone()
-  const [open, setOpen] = useState<'name' | 'delete' | null>(null)
+  const [open, setOpen] = useState<'name' | 'delete' | 'examples' | null>(null)
   const close = () => setOpen(null)
   return (
     <>
@@ -108,6 +111,18 @@ export function DashboardPage({
           </button>
         </PageHeader>
       )}
+      {hasExamples && (
+        <div className="deck-examples">
+          <p>{t('Your deck has made-up examples, to show what it can do.')}</p>
+          <button
+            type="button"
+            className="pds-button pds-button-outline pds-button-sm"
+            onClick={() => setOpen('examples')}
+          >
+            {t('Clear the examples')}
+          </button>
+        </div>
+      )}
       {dashboard.widgets.length === 0 && (
         <Empty title={t('This dashboard is empty')}>
           {t(
@@ -135,6 +150,7 @@ export function DashboardPage({
         onShown={onShown}
       />
       {open === 'name' && <NameDialog dashboard={dashboard} onClose={close} />}
+      {open === 'examples' && <ClearExamplesDialog onClose={close} />}
       {open === 'delete' && (
         <DeleteDialog dashboard={dashboard} isOnly={dashboards.length === 1} onClose={close} />
       )}

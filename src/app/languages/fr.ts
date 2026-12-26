@@ -1758,4 +1758,68 @@ les clés de vos connexions n’y sont pas.
   'bytes|field': 'taille en octets',
   'doneAt|field': 'terminé le',
   'task|field': 'tâche',
+
+  // What a new deck starts with.
+  'Home|dashboard': 'Accueil',
+  Doing: 'En cours',
+  'Get started': 'Pour commencer',
+  '[Connect your agent](#/settings/agents)': '[Connectez votre agent](#/settings/agents)',
+  'Ask it to build a dashboard for you': 'Demandez-lui de vous créer un tableau de bord',
+  '[Add a task](#/tasks) or [follow your calendar](#/calendar)':
+    '[Ajoutez une tâche](#/tasks) ou [suivez votre calendrier](#/calendar)',
+  '[Choose a look](#/settings/look), or [turn off what you do not need](#/settings/general)':
+    '[Choisissez une apparence](#/settings/look), ou [désactivez ce qui ne vous sert pas](#/settings/general)',
+  'Delete this list when you are done: press Edit, then the bin':
+    'Supprimez cette liste une fois terminée : Modifier, puis la corbeille',
+  'Walked this month': 'Marche ce mois-ci',
+  '6 km more than last month': '6 km de plus que le mois dernier',
+  'Books read this year': 'Livres lus cette année',
+  'Two more than last year': 'Deux de plus que l’année dernière',
+  'Hours of sleep': 'Heures de sommeil',
+  'Anything you like': 'Ce que vous voulez',
+  'days left this year': 'jours restants cette année',
+  Shortcuts: 'Raccourcis',
+  'Book a dentist appointment': 'Prendre rendez-vous chez le dentiste',
+  'Return the library books': 'Rendre les livres à la bibliothèque',
+  'Plan the weekend walk': 'Préparer la balade du week-end',
+  'Choose a route': 'Choisir un itinéraire',
+  'Check the weather': 'Regarder la météo',
+  'Sort the holiday photos': 'Trier les photos de vacances',
+  'Coffee with Sam': 'Café avec Sam',
+  'Corner café': 'Café du coin',
+  'Yoga class': 'Cours de yoga',
+  'Weekend away': 'Week-end en escapade',
+  'Go for a walk': 'Aller marcher',
+  'Read for 20 minutes': 'Lire 20 minutes',
+  'Weekend pancakes': 'Pancakes du week-end',
+  Ingredients: 'Ingrédients',
+  '150 g plain flour': '150 g de farine',
+  '2 eggs': '2 œufs',
+  '300 ml milk': '300 ml de lait',
+  Method: 'Préparation',
+  'Whisk everything until smooth.': 'Fouettez le tout jusqu’à obtenir une pâte lisse.',
+  'Rest for 20 minutes, then fry in a little butter.':
+    'Laissez reposer 20 minutes, puis faites cuire dans un peu de beurre.',
+  'Welcome to your notes': 'Bienvenue dans vos notes',
+  'Notes can have **formatting**, lists, pictures and tags. Open one to change it.':
+    'Les notes peuvent contenir de la **mise en forme**, des listes, des images et des tags. Ouvrez-en une pour la modifier.',
+  Travel: 'Voyages',
+  'Two dates offered. Which one suits you?': 'Deux dates proposées. Laquelle vous convient ?',
+  'New desk lamp': 'Nouvelle lampe de bureau',
+  'Out for delivery tomorrow': 'Livraison prévue demain',
+  'Train tickets': 'Billets de train',
+  'Cheaper fares go on sale next week':
+    'Les billets moins chers seront en vente la semaine prochaine',
+  'Your deck has made-up examples, to show what it can do.':
+    'Votre deck contient des exemples fictifs, pour montrer ce qu’il sait faire.',
+  'Clear the examples': 'Effacer les exemples',
+  'Clear the examples?': 'Effacer les exemples ?',
+  'The example tasks, events, habits, notes, tracked items and widgets will move to the trash, with anything you changed in them. What you added yourself is kept.':
+    'Les tâches, événements, habitudes, notes, éléments suivis et widgets d’exemple iront dans la corbeille, avec ce que vous y avez modifié. Ce que vous avez ajouté vous-même est conservé.',
+  'Get started and the widgets for tasks, events, habits and notes stay. You can undo this from History.':
+    '« Pour commencer » et les widgets des tâches, événements, habitudes et notes restent. Vous pouvez annuler depuis l’Historique.',
+  'Clearing…': 'Suppression…',
+  'Cleared the examples': 'Exemples effacés',
+  'Filled the new deck with examples': 'Nouveau deck rempli d’exemples',
+  'There are no examples on this deck.': 'Ce deck ne contient aucun exemple.',
 } satisfies Record<string, string | PluralForms>

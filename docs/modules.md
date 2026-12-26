@@ -98,6 +98,10 @@ The owner can turn off every module but `deck`. Add the name of its folder to `S
 
 What a module gives to others goes too, so call `addPicture()` and the like when you need them, do not keep what they return, and expect none.
 
+## Examples on a new deck
+
+`examples` in `module.ts` returns records that show the module off on a new deck, made with `example(type, id, data)`. Start each id with `example-`, so that **Clear the examples** finds it. Write the words in `src/shared/examples.ts` and get them with `say`, because the page sends them in its language. Work dates out from `today`. The widgets are in `src/worker/commands/examples.ts`: an id that starts with `example-` goes when the examples are cleared, and one that starts with `starter-` stays.
+
 ## Abilities other modules can use
 
 Modules do not import each other. One that can do something useful to others exports it in `ui.tsx`, and the rest find it through `src/app/modules.ts`:

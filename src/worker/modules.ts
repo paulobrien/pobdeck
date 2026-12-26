@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import type { Command, CommandContext } from './commands/define.js'
+import type { Say } from '../shared/examples.js'
 import type { Style } from '../shared/look.js'
 import type { RecordType } from './commands/store.js'
 
@@ -24,6 +25,13 @@ export interface WidgetType {
   label?(settings: Record<string, unknown>): string
 }
 
+export interface Example {
+  type: RecordType
+  /** Starts with `EXAMPLE`, unless it is something every deck has, which this then changes. */
+  id: string
+  data: object
+}
+
 /** What a folder in `src/modules` provides. See docs/modules.md. */
 export interface DeckModule {
   name: string
@@ -40,12 +48,20 @@ export interface DeckModule {
   changeMarker?(db: D1Database): Promise<string>
   /** A small summary for `deck_overview`. */
   overview?(context: CommandContext): Promise<Record<string, unknown>>
+  /** Records that show a new deck off, with the words from `src/shared/examples.ts`. */
+  examples?(context: { say: Say; today: string }): Example[]
 }
 
 /** Keeps the module's own types while checking them against the contract. */
 export function defineModule(module: DeckModule): DeckModule {
   return module
 }
+
+export const example = <Data extends object>(
+  type: RecordType<Data>,
+  id: string,
+  data: Data,
+): Example => ({ type: anyRecord(type), id, data })
 
 /** Hides a record type's data type, so that different ones fit in one list. */
 export const anyRecord = <Data extends object>(type: RecordType<Data>) =>

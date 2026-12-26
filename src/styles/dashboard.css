@@ -493,6 +493,18 @@
   }
 
   /* Takes the place of the page's header while a dashboard is being arranged. */
+  /* Says that a new deck has examples, with the way to clear them. */
+  .deck-examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pds-space-2) var(--pds-space-4);
+    padding: var(--pds-space-2) var(--pds-space-4);
+    background: var(--pds-selected);
+    border-radius: var(--pds-radius-panel);
+  }
+
   .deck-edit-bar {
     position: sticky;
     top: 0;

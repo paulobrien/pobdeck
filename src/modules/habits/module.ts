@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { readToday } from '../../worker/commands/settings.js'
 import { anyRecord, defineModule } from '../../worker/modules.js'
+import { examples } from './examples.js'
 import {
   habitsAdd,
   habitsCheckIn,
@@ -21,6 +22,7 @@ const habit = z
 export default defineModule({
   name: 'habits',
   title: 'Habits',
+  examples,
   recordTypes: [anyRecord(habitType), anyRecord(checkInType)],
   commands: [habitsList, habitsAdd, habitsUpdate, habitsDelete, habitsCheckIn],
   widgets: [
