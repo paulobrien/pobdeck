@@ -9,7 +9,7 @@ import { Dialog } from '../../app/dialog.js'
 import { Field } from '../../app/fields.js'
 import { describe, formatTime } from '../../app/format.js'
 import { Menu } from '../../app/menu.js'
-import { settingEditors } from '../../app/modules.js'
+import { addPicture, settingEditors } from '../../app/modules.js'
 import { PageIconInput } from '../../app/page-icon.js'
 import { addRecent } from '../../app/recent.js'
 import { useRemembered } from '../../app/remembered.js'
@@ -345,7 +345,7 @@ function Details({
   const { refresh } = useDeck()
   const { mine, saved } = useSessionState(session)
   const { id } = session
-  const Cover = settingEditors.image
+  const Cover = addPicture() && settingEditors.image
   const headings = headingsOf(mine.text)
 
   return (

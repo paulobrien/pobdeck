@@ -3,6 +3,8 @@ import { defineRead } from './define.js'
 import { CommandError } from './errors.js'
 import { findRecord, readActor, recordFields, searchRecords, type RecordType } from './store.js'
 import { excerpt, shorten } from './text.js'
+import { moduleOfRecord } from '../registry.js'
+import { checkModuleOn, readSettings } from './settings.js'
 import { recordType, recordTypes } from './types.js'
 
 const MAX_WORDS = 8
@@ -48,7 +50,10 @@ export const search = defineRead({
   }),
   async run({ query, limit }, { db }) {
     const words = query.toLowerCase().split(/\s+/)
-    const searchable = recordTypes.filter(({ name }) => !SETTINGS.has(name))
+    const off = new Set<string | undefined>((await readSettings(db)).modulesOff)
+    const searchable = recordTypes.filter(
+      ({ name }) => !SETTINGS.has(name) && !off.has(moduleOfRecord(name)),
+    )
     const lists = await Promise.all(searchable.map((type) => searchType(db, type, words, limit)))
     const results = lists.flat().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     return { results: results.slice(0, limit) }
@@ -70,6 +75,7 @@ export const recordRead = defineRead({
     data: z.record(z.string(), z.unknown()),
   }),
   async run({ type, id }, { db }) {
+    await checkModuleOn(db, moduleOfRecord(type))
     const { deletedAt, data, ...record } = await findRecord(db, recordType(type), id)
     if (deletedAt !== null)
       throw new CommandError('not_found', 'This {type} is in the trash.', { type })

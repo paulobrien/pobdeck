@@ -27,7 +27,7 @@ function DayName({ date }: { date: string }) {
         {datePart(date, { weekday: 'short', day: 'numeric' })}
         {date === today && <span className="sr-only"> {t('(today)')}</span>}
       </h2>
-      {dayPages.map(({ label, address }) => (
+      {dayPages().map(({ label, address }) => (
         <a
           key={label}
           className="deck-link deck-day-page"

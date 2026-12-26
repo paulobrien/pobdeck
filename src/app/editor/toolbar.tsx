@@ -136,7 +136,7 @@ export function Toolbar({
         setBox={setBox}
         on={active.link}
       />
-      {addPicture && (
+      {addPicture() && (
         <BoxButton label={t('Picture')} icon={Image} box="picture" open={box} setBox={setBox} />
       )}
       {active.block !== null && (
@@ -418,7 +418,7 @@ export function LinkBox({ editor, onDone }: { editor: Editor; onDone: () => void
   const [targets, setTargets] = useState<{ title: string; address: string }[]>([])
 
   useEffect(() => {
-    void Promise.all(linkTargets.map(({ load }) => load())).then(
+    void Promise.all(linkTargets().map(({ load }) => load())).then(
       (lists) => setTargets(lists.flat()),
       (error) => console.error('Could not list what to link to', error),
     )
@@ -470,14 +470,16 @@ export function LinkBox({ editor, onDone }: { editor: Editor; onDone: () => void
       {targets.length > 0 && (
         <select
           className="pds-input deck-address"
-          aria-label={linkTargets.map(({ label }) => t(label)).join(' ')}
+          aria-label={linkTargets()
+            .map(({ label }) => t(label))
+            .join(' ')}
           value=""
           onChange={({ target }) => {
             const chosen = targets.find(({ address }) => address === target.value)
             if (chosen) apply(chosen.address, chosen.title)
           }}
         >
-          <option value="">{t(linkTargets[0]!.label)}…</option>
+          <option value="">{t(linkTargets()[0]!.label)}…</option>
           {targets.map(({ title, address }) => (
             <option key={address} value={address}>
               {title}

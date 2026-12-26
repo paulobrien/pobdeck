@@ -7,7 +7,7 @@ import type { Badge, ModuleScreen } from './deck.js'
 import { Dialog } from './dialog.js'
 import { Icon } from './icons.js'
 import { t } from './language.js'
-import { screens } from './modules.js'
+import { isModuleOff, screens } from './modules.js'
 import { useRemembered } from './remembered.js'
 import { useMedia } from './window.js'
 
@@ -28,10 +28,10 @@ interface Place {
   useBadge?: () => Badge | null
 }
 
-/** Module pages in the owner's order, without those they have left out. */
+/** Module pages in the owner's order, without those that are off or left out. */
 export function shownScreens(settings: Settings): ModuleScreen[] {
   return arrangePages(settings.pages).flatMap(({ page, shown }) =>
-    shown ? screens.filter(({ name }) => name === page) : [],
+    shown && !isModuleOff(page) ? screens.filter(({ name }) => name === page) : [],
   )
 }
 

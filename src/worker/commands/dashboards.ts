@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ICON_NAMES } from '../../shared/icons.js'
+import { arrangeDashboards } from '../../shared/pages.js'
 import { defineWrite } from './define.js'
 import { editTarget, needTarget } from './edit.js'
 import { CommandError } from './errors.js'
@@ -43,15 +44,18 @@ const toDashboard = ({ id, version, data }: StoredRecord<DashboardData>) => ({
   ...data,
 })
 
-/** Oldest first, which is the order of the tabs on the page. */
-export const readDashboards = async (db: D1Database) =>
-  (await listRecords(db, dashboardType, 'live', MAX_DASHBOARDS)).reverse().map(toDashboard)
+/** In the owner's order. Any they have not placed follow, oldest first. */
+export const readDashboards = async (db: D1Database, order: readonly string[]) =>
+  arrangeDashboards(
+    (await listRecords(db, dashboardType, 'live', MAX_DASHBOARDS)).reverse().map(toDashboard),
+    order,
+  )
 
 export const dashboardEdit = defineWrite({
   name: 'dashboard_edit',
   title: 'Add, change or delete a dashboard',
   description:
-    'Change the deck’s dashboards, such as Work or Weekend. A new one is empty: pass its id to widgets_add to fill it. Deleting moves it to the trash with its widgets, which come back with it. The last dashboard cannot be deleted.',
+    'Change the deck’s dashboards, such as Work or Weekend. A new one is empty: pass its id to widgets_add to fill it. Deleting moves it to the trash with its widgets, which come back with it. The last dashboard cannot be deleted. To change their order, use settings_update.',
   input: z.object({
     ...editTarget('deck_overview'),
     name: dashboardData.shape.name.optional().describe('Needed for add.'),

@@ -179,6 +179,8 @@ Tu es connecté à mon BotDeck, un tableau de bord personnel, par ses outils MCP
 Ne modifie et ne supprime rien de ce qui est déjà sur le deck sans me demander.
 ```
 
+Vous n'utilisez pas tout ? Sous **Réglages > Général > Modules**, vous pouvez désactiver ce qui ne vous sert pas, comme les habitudes. Vos données sont conservées. Au même endroit, vous choisissez l'ordre des tableaux de bord et des pages.
+
 Tout ce que fait un agent apparaît dans l'**Historique**, où vous pouvez l'annuler. Ne connectez que des agents en qui vous avez confiance.
 
 Si votre agent dispose de hooks ou de tâches planifiées, il peut aussi [être informé de vos modifications](#être-informé-de-vos-modifications).

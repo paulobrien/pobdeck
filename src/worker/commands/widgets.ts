@@ -12,11 +12,12 @@ import {
 import { LABEL_COLOURS } from '../../shared/colours.js'
 import { ICON_NAMES } from '../../shared/icons.js'
 import { HEIGHTS, STYLES, type Height } from '../../shared/look.js'
-import { findWidgetType, widgetTypes } from '../registry.js'
+import { findWidgetType, moduleOfWidget, widgetTypes } from '../registry.js'
 import { dashboardSchema, dashboardType, readDashboards } from './dashboards.js'
 import { defineRead, defineWrite } from './define.js'
 import { CommandError } from './errors.js'
 import { orNull } from './nullable.js'
+import { checkModuleOn, readSettings } from './settings.js'
 import {
   type Draft,
   findRecord,
@@ -156,8 +157,8 @@ const loadDashboard = async (db: D1Database, dashboard: string) =>
 export const dashboardWithWidgets = dashboardSchema.extend({ widgets: z.array(widgetSchema) })
 
 /** Every dashboard as the page shows it, with its widgets in reading order. */
-export async function readDeck(db: D1Database) {
-  const [dashboards, all] = await Promise.all([readDashboards(db), loadWidgets(db)])
+export async function readDeck(db: D1Database, order: readonly string[]) {
+  const [dashboards, all] = await Promise.all([readDashboards(db, order), loadWidgets(db)])
   return dashboards.map((dashboard) => {
     const widgets = all.filter((widget) => widget.data.dashboard === dashboard.id)
     const phone = new Map(layoutOf(widgets, 'phone').map(({ id, ...box }) => [id, box]))
@@ -258,11 +259,13 @@ export const widgetTypesList = defineRead({
       }),
     ),
   }),
-  async run() {
+  async run(_input, { db }) {
+    const off = new Set<string | undefined>((await readSettings(db)).modulesOff)
+    const offered = widgetTypes.filter(({ type }) => !off.has(moduleOfWidget(type)))
     return {
       columns: COLUMNS,
       advice: ADVICE,
-      types: widgetTypes.map(({ type, title, description, size, style, fills, settings }) => ({
+      types: offered.map(({ type, title, description, size, style, fills, settings }) => ({
         type,
         title,
         description,
@@ -305,7 +308,9 @@ export const widgetsAdd = defineWrite({
   // An embed asks another site for its page.
   openWorld: true,
   async prepare({ dashboard: chosen, widgets: added }, { db }, draft) {
-    const dashboard = chosen ?? (await readDashboards(db))[0]?.id
+    await checkModuleOn(db, ...added.map(({ type }) => moduleOfWidget(type)))
+    const dashboard =
+      chosen ?? (await readDashboards(db, (await readSettings(db)).dashboardOrder))[0]?.id
     if (dashboard === undefined) {
       throw new CommandError('conflict', 'This deck has no dashboard. Add one first.')
     }

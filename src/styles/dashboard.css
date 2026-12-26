@@ -559,6 +559,10 @@
     padding-block: var(--pds-space-1);
     border-top: 1px solid var(--pds-border);
   }
+  .deck-page-choices > li > span {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
   .deck-page-choices label {
     display: flex;
     flex: 1;

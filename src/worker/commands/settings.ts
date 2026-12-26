@@ -1,14 +1,23 @@
 import { z } from 'zod'
 import { LANGUAGE_CODES, LANGUAGES } from '../../shared/language.js'
 import { isTimeZone, todayIn } from '../../shared/dates.js'
-import { arrangePages, PAGES } from '../../shared/pages.js'
+import { arrangePages, PAGES, SWITCHES } from '../../shared/pages.js'
+import { dashboardType } from './dashboards.js'
 import { defineWrite } from './define.js'
 import { CommandError } from './errors.js'
-import { findRecord, recordFields, type RecordType, type StoredRecord } from './store.js'
+import {
+  findRecord,
+  findRecords,
+  recordFields,
+  type RecordType,
+  type StoredRecord,
+} from './store.js'
 import { resolveTheme } from './themes.js'
 
 const SETTINGS_ID = 'deck'
 const MAX_DECK_NAME = 40
+/** Dashboards in the trash keep their place, up to this many. */
+const MAX_ORDER = 100
 
 const settingsData = z.object({
   // Settings saved before a deck could be named have none.
@@ -24,6 +33,9 @@ const settingsData = z.object({
   // Settings saved before the side bar have none. A page can go from a later version, so its name
   // is only checked when it is chosen.
   pages: z.array(z.object({ page: z.string(), shown: z.boolean() })).default([]),
+  // Neither is in settings saved before modules could be turned off and dashboards moved.
+  modulesOff: z.array(z.string()).default([]),
+  dashboardOrder: z.array(z.string()).default([]),
 })
 type SettingsData = z.infer<typeof settingsData>
 
@@ -45,20 +57,45 @@ export const agentEmailType: RecordType<z.infer<typeof agentEmailData>> = {
   ownerOnly: true,
 }
 
+const moduleNames = z.array(z.enum(SWITCHES))
+const isModule = (name: string) => (SWITCHES as readonly string[]).includes(name)
+
 const pageChoices = z.array(z.object({ page: z.enum(PAGES), shown: z.boolean() }))
 
 export const settingsSchema = settingsData.extend({
   pages: pageChoices.describe('The pages in the side bar, in order, with any that are left out.'),
+  modulesOff: moduleNames.describe(
+    'Modules the owner has turned off. Their tools, search results and new widgets are not available, and their data is kept.',
+  ),
+  dashboardOrder: z
+    .array(z.string())
+    .describe('Ids of dashboards that have been placed, in order. Others follow, oldest first.'),
   version: recordFields.version,
   updatedAt: recordFields.updatedAt,
   updatedBy: recordFields.updatedBy,
 })
 
 const toSettings = ({ data, ...record }: StoredRecord<SettingsData>) =>
-  settingsSchema.parse({ ...record, ...data, pages: arrangePages(data.pages) })
+  settingsSchema.parse({
+    ...record,
+    ...data,
+    pages: arrangePages(data.pages),
+    // A module can go from a later version.
+    modulesOff: data.modulesOff.filter(isModule),
+  })
 
 export const readSettings = async (db: D1Database) =>
   toSettings(await findRecord(db, settingsType, SETTINGS_ID))
+
+/** Refuses what belongs to a module that is off. `module` is undefined for the core's own. */
+export async function checkModuleOn(db: D1Database, ...names: (string | undefined)[]) {
+  const wanted = new Set(names.filter((name) => name !== undefined))
+  if (wanted.size === 0) return
+  const off = (await readSettings(db)).modulesOff.find((name) => wanted.has(name))
+  if (off) throw new CommandError('conflict', TURNED_OFF, { module: off })
+}
+const TURNED_OFF =
+  'The {module} module is turned off. The owner can turn it on in Settings, under General.'
 
 /** Today's date for the owner, wherever the Worker or the agent is. */
 export async function readToday(db: D1Database, now: string): Promise<string> {
@@ -109,17 +146,48 @@ export const settingsUpdate = defineWrite({
       .describe(
         'Pages to put first in the side bar, in this order, and whether each is shown. Any left out of the list follow as they were. A page that is not shown still opens from search.',
       ),
+    modulesOff: moduleNames
+      .max(SWITCHES.length)
+      .optional()
+      .describe(
+        'Every module that should be off, so an empty list turns all of them on. Do this only if the owner asks. Turning one off removes its page, search results and tools, and keeps its data. Tools that come back may need a reconnection.',
+      ),
+    dashboardOrder: z
+      .array(z.string().min(1).max(100))
+      .min(1)
+      .max(MAX_ORDER)
+      .optional()
+      .describe(
+        'Ids of dashboards to put first, in this order. Any left out follow as they were. The first opens with the deck, and is always in reach on a phone.',
+      ),
   }),
   output: z.object({ settings: settingsSchema }),
   destructive: true,
   async prepare(
-    { version, name, appearance, theme, timeZone, dayStart, language, pages },
+    {
+      version,
+      name,
+      appearance,
+      theme,
+      timeZone,
+      dayStart,
+      language,
+      pages,
+      modulesOff,
+      dashboardOrder,
+    },
     { db },
     draft,
   ) {
     const before = await findRecord(db, settingsType, SETTINGS_ID)
     if (theme !== undefined && (await resolveTheme(db, theme)).id !== theme) {
       throw new CommandError('not_found', 'There is no theme with this id. See themes_list.')
+    }
+    if (dashboardOrder) {
+      const chosen = await findRecords(db, dashboardType, [...new Set(dashboardOrder)])
+      if (chosen.some(({ deletedAt }) => deletedAt !== null)) {
+        throw new CommandError('conflict', 'This dashboard is in the trash. Restore it first.')
+      }
     }
     const data = {
       name: name ?? before.data.name,
@@ -129,6 +197,10 @@ export const settingsUpdate = defineWrite({
       dayStart: dayStart ?? before.data.dayStart,
       language: language ?? before.data.language,
       pages: pages ? arrangePages([...pages, ...before.data.pages]) : before.data.pages,
+      modulesOff: modulesOff ? [...new Set(modulesOff)] : before.data.modulesOff,
+      dashboardOrder: dashboardOrder
+        ? [...new Set([...dashboardOrder, ...before.data.dashboardOrder])].slice(0, MAX_ORDER)
+        : before.data.dashboardOrder,
     }
     return {
       summary: 'Changed the settings',

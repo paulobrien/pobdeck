@@ -3,11 +3,12 @@ import type { Widget } from './api.js'
 import { Boundary } from './boundary.js'
 import { Heading } from './icons.js'
 import { t } from './language.js'
-import { ownTitles, widgetComponents } from './modules.js'
+import { isModuleOff, moduleOfWidget, moduleTitle, ownTitles, widgetComponents } from './modules.js'
 
 /** A widget's title and what it shows, for inside its box. */
 export function WidgetContent({ widget, fallback }: { widget: Widget; fallback?: ReactNode }) {
   const Component = widgetComponents[widget.type]
+  const module = moduleOfWidget(widget.type)
   return (
     <>
       {widget.title && !ownTitles.has(widget.type) && (
@@ -17,7 +18,14 @@ export function WidgetContent({ widget, fallback }: { widget: Widget; fallback?:
       )}
       <div className="deck-widget-body">
         <div className="deck-widget-content">
-          {Component ? (
+          {module && isModuleOff(module) ? (
+            <p className="pds-hint">
+              {t('{module} is turned off.', { module: moduleTitle(module) })}{' '}
+              <a href="#/settings/general" className="deck-link">
+                {t('Turn it on in Settings')}
+              </a>
+            </p>
+          ) : Component ? (
             <Boundary {...(fallback !== undefined && { fallback })}>
               <Component widget={widget} />
             </Boundary>

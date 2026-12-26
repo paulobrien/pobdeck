@@ -16,7 +16,7 @@ import { Dialog } from './dialog.js'
 import { ColourPicker, Field } from './fields.js'
 import { Segments } from './filter-group.js'
 import { t, type Message } from './language.js'
-import { gallery } from './modules.js'
+import { gallery, isModuleOff, moduleOfWidget, moduleTitle } from './modules.js'
 import { IconSelect } from './page-icon.js'
 import { initialValue, isComplete, SettingsFields, withoutBlanks } from './settings-form.js'
 import { WidgetPicture } from './widget-content.js'
@@ -131,6 +131,7 @@ export function EditWidgetDialog({
   const [dashboard, setDashboard] = useState(home)
   const { data, error } = useWidgetTypes()
   const type = data?.types.find((candidate) => candidate.type === name)
+  const module = moduleOfWidget(name)
 
   return (
     <Dialog
@@ -141,7 +142,13 @@ export function EditWidgetDialog({
       {(close) => (
         <>
           <ErrorMessage error={error} />
-          {data && !type && <p>{t('This widget’s module is no longer part of the deck.')}</p>}
+          {data && !type && (
+            <p>
+              {module && isModuleOff(module)
+                ? t('{module} is turned off.', { module: moduleTitle(module) })
+                : t('This widget’s module is no longer part of the deck.')}
+            </p>
+          )}
           {type && (
             <WidgetForm
               type={type}

@@ -1,6 +1,7 @@
 import { version } from '../package.json'
 import { describe, expect, it } from 'vitest'
-import { arrangePages } from '../src/shared/pages.js'
+import { arrangePages, SWITCHES } from '../src/shared/pages.js'
+import { modules } from '../src/worker/registry.js'
 import { command, configuredEnv, countSaved, ok, refused, send, signToken } from './helpers.js'
 
 const read = async () =>
@@ -79,5 +80,102 @@ describe('pages in the side bar', () => {
     await refused('settings_update', { version: 1, pages }, 400, /invalid_input/)
     // A page can go from a later version, which must still read what was saved.
     expect(arrangePages([{ page: 'shop', shown: true }])).toHaveLength(6)
+  })
+})
+
+describe('modules that are turned off', () => {
+  const turnOff = (version: number, ...modulesOff: string[]) =>
+    ok<{ activityId: string }>('settings_update', { version, modulesOff })
+  const found = async () =>
+    (await ok<{ results: { type: string }[] }>('search', { query: 'piano' })).results.map(
+      ({ type }) => type,
+    )
+
+  it('leave search, the overview and the choice of widgets, and come back with an undo', async () => {
+    await ok('habits_add', { name: 'Practise piano' })
+    await ok('notes_add', { text: 'Piano lesson' })
+    expect((await found()).sort()).toEqual(['habit', 'note'])
+
+    const { activityId } = await turnOff(1, 'habits', 'habits')
+    expect(await found()).toEqual(['note'])
+    const overview = await ok<any>('deck_overview', {})
+    expect(overview.settings.modulesOff).toEqual(['habits'])
+    expect(overview.modules).not.toHaveProperty('habits')
+    expect(overview.modules).toHaveProperty('tasks')
+    const types = async () =>
+      (await ok<{ types: { type: string }[] }>('widget_types', {})).types.map(({ type }) => type)
+    expect((await types()).filter((type) => type.startsWith('habit'))).toEqual([])
+    expect(await types()).toContain('text')
+
+    await ok('undo', { activityId })
+    expect((await found()).sort()).toEqual(['habit', 'note'])
+    expect((await types()).some((type) => type.startsWith('habit'))).toBe(true)
+  })
+
+  it('refuse new widgets and reading an item, and keep the widgets already there', async () => {
+    const widget = { type: 'habits_today', settings: {} }
+    await ok('widgets_add', { widgets: [widget] })
+    await ok('habits_add', { name: 'Practise piano' })
+    const { results } = await ok<any>('search', { query: 'piano' })
+    await turnOff(1, 'habits')
+    await refused('widgets_add', { widgets: [widget] }, 409, /habits module is turned off/)
+    await refused('record_read', { type: 'habit', id: results[0].id }, 409, /turned off/)
+    const { dashboards } = await ok<any>('deck_overview', {})
+    expect(dashboards[0].widgets).toMatchObject([{ type: 'habits_today' }])
+  })
+
+  it('can be any but the core one, and the list matches the folders', async () => {
+    expect([...SWITCHES, 'deck'].sort()).toEqual(modules.map(({ name }) => name).sort())
+    await refused('settings_update', { version: 1, modulesOff: ['deck'] }, 400, /invalid_input/)
+  })
+})
+
+describe('the order of dashboards', () => {
+  const names = async () =>
+    (await ok<{ dashboards: { name: string }[] }>('deck_overview', {})).dashboards.map(
+      ({ name }) => name,
+    )
+  const add = async (name: string) =>
+    (await ok<any>('dashboard_edit', { action: 'add', name })).dashboard as {
+      id: string
+      version: number
+    }
+
+  it('is oldest first until some are placed, and the first is where widgets go', async () => {
+    const [home] = await names()
+    const work = await add('Work')
+    const muse = await add('Muse')
+    expect(await names()).toEqual([home, 'Work', 'Muse'])
+    const { activityId } = await ok<any>('settings_update', {
+      version: 1,
+      dashboardOrder: [muse.id],
+    })
+    expect(await names()).toEqual(['Muse', home, 'Work'])
+    const { widgets } = await ok<any>('widgets_add', {
+      widgets: [{ type: 'text', settings: { text: 'Hello' } }],
+    })
+    expect(widgets[0].dashboard).toBe(muse.id)
+    // One that is not mentioned keeps its place.
+    await ok('settings_update', { version: 2, dashboardOrder: [work.id] })
+    expect(await names()).toEqual(['Work', 'Muse', home])
+    await add('New')
+    expect(await names()).toEqual(['Work', 'Muse', home, 'New'])
+    await refused('undo', { activityId }, 409, /changed again/)
+  })
+
+  it('is kept by one that comes back from the trash, and only takes those there are', async () => {
+    const [home] = await names()
+    const work = await add('Work')
+    await ok('settings_update', { version: 1, dashboardOrder: [work.id] })
+    const { activityId } = await ok<any>('dashboard_edit', {
+      action: 'delete',
+      id: work.id,
+      version: work.version,
+    })
+    expect(await names()).toEqual([home])
+    await refused('settings_update', { version: 2, dashboardOrder: [work.id] }, 409, /trash/)
+    await refused('settings_update', { version: 2, dashboardOrder: ['nowhere'] }, 404, /nowhere/)
+    await ok('undo', { activityId })
+    expect(await names()).toEqual(['Work', home])
   })
 })

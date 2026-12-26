@@ -227,7 +227,7 @@ export function CalendarScreen({ path }: { path: string }) {
       )}
       {view === 'agenda' && (
         <section className="pds-card pds-card-lg grid gap-4" aria-label={nameOf(view, day)}>
-          {dayPages.map(({ label, address }) => (
+          {dayPages().map(({ label, address }) => (
             <a
               key={label}
               className="pds-button pds-button-sm pds-button-outline justify-self-start"

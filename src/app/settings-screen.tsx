@@ -9,6 +9,7 @@ import {
   Settings2,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { arrangeDashboards, SWITCHES, type ModuleName, type PageName } from '../shared/pages.js'
 import {
   isUnfinished,
   LANGUAGE_CODES,
@@ -25,7 +26,7 @@ import { useDeck, type SettingsSection } from './deck.js'
 import { ExportData } from './export-data.js'
 import { Segments } from './filter-group.js'
 import { t } from './language.js'
-import { screens, settingsSections } from './modules.js'
+import { moduleTitle, settingsSections } from './modules.js'
 import { PageHeader } from './page-header.js'
 import { ThemeChooser } from './theme-dialog.js'
 
@@ -33,19 +34,19 @@ const LATEST_START = 12
 const MAX_NAME = 40
 const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
-const SECTIONS: SettingsSection[] = [
+const sections = (): SettingsSection[] => [
   { name: 'general', title: 'General', icon: Settings2, component: General },
   { name: 'look', title: 'Look and theme', icon: PaletteIcon, component: Look },
   { name: 'agents', title: 'Agents', icon: Bot, component: Connect },
   { name: 'email', title: 'Email your agent', icon: Mail, component: AgentEmail },
-  ...settingsSections,
+  ...settingsSections(),
   { name: 'data', title: 'Your data', icon: Database, component: ExportData },
   { name: 'about', title: 'About', icon: Info, component: About },
 ]
 
 export function SettingsScreen({ path }: { path: string }) {
-  const { name: current, component: Section } =
-    SECTIONS.find(({ name }) => name === path) ?? SECTIONS[0]!
+  const all = sections()
+  const { name: current, component: Section } = all.find(({ name }) => name === path) ?? all[0]!
   const list = useRef<HTMLUListElement>(null)
   // On a phone these are one row that scrolls, so bring the current one into it.
   useEffect(() => {
@@ -61,7 +62,7 @@ export function SettingsScreen({ path }: { path: string }) {
       <div className="deck-settings">
         <nav aria-label={t('Settings')}>
           <ul ref={list} className="deck-settings-nav">
-            {SECTIONS.map(({ name, title, icon: Icon }) => (
+            {all.map(({ name, title, icon: Icon }) => (
               <li key={name}>
                 <a
                   href={`#/settings/${name}`}
@@ -246,75 +247,161 @@ function GeneralSettings({ settings }: { settings: Settings }) {
           )}
         </Row>
       </section>
-      <Pages pages={values.pages} save={(pages) => save({ pages })} />
+      <Dashboards order={values.dashboardOrder} save={save} />
+      <Modules values={values} save={save} />
       {status}
     </>
   )
 }
 
-/** Which pages the side bar shows, and in what order. */
-function Pages({
-  pages,
+/** Moves the item at `index` by one place. */
+function moved<Item>(items: readonly Item[], index: number, by: 1 | -1): Item[] {
+  const next = [...items]
+  next.splice(index + by, 0, ...next.splice(index, 1))
+  return next
+}
+
+function MoveButtons({
+  name,
+  index,
+  count,
+  move,
+}: {
+  name: string
+  index: number
+  count: number
+  move: (by: 1 | -1) => void
+}) {
+  return (
+    <>
+      <button
+        type="button"
+        className="pds-button pds-button-sm pds-icon-button"
+        aria-label={t('Move {name} up', { name })}
+        // Not disabled, so that focus stays when something reaches the end.
+        aria-disabled={index === 0}
+        onClick={() => index > 0 && move(-1)}
+      >
+        <ArrowUp aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="pds-button pds-button-sm pds-icon-button"
+        aria-label={t('Move {name} down', { name })}
+        aria-disabled={index === count - 1}
+        onClick={() => index < count - 1 && move(1)}
+      >
+        <ArrowDown aria-hidden="true" />
+      </button>
+    </>
+  )
+}
+
+/** The order of the dashboards in the side bar. */
+function Dashboards({
+  order,
   save,
 }: {
-  pages: Settings['pages']
-  save: (pages: Settings['pages']) => void
+  order: Settings['dashboardOrder']
+  save: (values: Partial<Settings>) => void
 }) {
-  const title = (page: string) => {
-    const screen = screens.find(({ name }) => name === page)
-    return screen ? t(screen.title) : page
-  }
-  const move = (index: number, by: 1 | -1) => {
-    const next = [...pages]
-    next.splice(index + by, 0, ...next.splice(index, 1))
-    save(next)
-  }
+  const dashboards = arrangeDashboards(useDeck().dashboards, order)
+  if (dashboards.length < 2) return null
   return (
-    <section className="pds-card pds-card-lg" aria-labelledby="settings-pages">
-      <h2 id="settings-pages" className="pds-card-title">
-        {t('Pages in the side bar')}
+    <section className="pds-card pds-card-lg" aria-labelledby="settings-dashboards">
+      <h2 id="settings-dashboards" className="pds-card-title">
+        {t('Dashboards')}
       </h2>
       <p className="pds-hint">
-        {t('On a phone, the first three are always in reach. Search opens any page.')}
+        {t('The first one opens with the deck, and is always in reach on a phone.')}
+      </p>
+      <ul className="deck-page-choices">
+        {dashboards.map(({ id, name }, index) => (
+          <li key={id}>
+            <span>{name}</span>
+            <MoveButtons
+              name={name}
+              index={index}
+              count={dashboards.length}
+              move={(by) =>
+                save({ dashboardOrder: moved(dashboards, index, by).map((moving) => moving.id) })
+              }
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** Which modules are on, and the order of their pages in the side bar. */
+function Modules({
+  values: { pages, modulesOff },
+  save,
+}: {
+  values: Settings
+  save: (values: Partial<Settings>) => void
+}) {
+  const show = (page: PageName) =>
+    pages.map((other) => (other.page === page ? { page, shown: true } : other))
+  function turn(name: ModuleName, on: boolean) {
+    const next = on ? modulesOff.filter((other) => other !== name) : [...modulesOff, name]
+    const page = pages.find((other) => other.page === name)
+    // One that comes back is wanted in the side bar too.
+    save({ modulesOff: next, ...(on && page && !page.shown && { pages: show(page.page) }) })
+  }
+  const Switch = ({ name }: { name: ModuleName }) => (
+    <label>
+      <input
+        type="checkbox"
+        className="deck-checkbox"
+        checked={!modulesOff.includes(name)}
+        onChange={(event) => turn(name, event.target.checked)}
+      />
+      {moduleTitle(name)}
+    </label>
+  )
+  return (
+    <section className="pds-card pds-card-lg" aria-labelledby="settings-modules">
+      <h2 id="settings-modules" className="pds-card-title">
+        {t('Modules')}
+      </h2>
+      <p className="pds-hint">
+        {t(
+          'Turn off what you do not use. It leaves the side bar, Search and the choice of widgets, and agents lose its tools. What you had there is kept.',
+        )}
+      </p>
+      <p className="pds-hint">
+        {t('The order is that of the side bar. On a phone, the first three are always in reach.')}
       </p>
       <ul className="deck-page-choices">
         {pages.map(({ page, shown }, index) => (
           <li key={page}>
-            <label>
-              <input
-                type="checkbox"
-                className="deck-checkbox"
-                checked={shown}
-                onChange={() =>
-                  save(
-                    pages.map((other) => (other.page === page ? { page, shown: !shown } : other)),
-                  )
-                }
-              />
-              {title(page)}
-            </label>
-            <button
-              type="button"
-              className="pds-button pds-button-sm pds-icon-button"
-              aria-label={t('Move {name} up', { name: title(page) })}
-              // Not disabled, so that focus stays when a page reaches the end.
-              aria-disabled={index === 0}
-              onClick={() => index > 0 && move(index, -1)}
-            >
-              <ArrowUp aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="pds-button pds-button-sm pds-icon-button"
-              aria-label={t('Move {name} down', { name: title(page) })}
-              aria-disabled={index === pages.length - 1}
-              onClick={() => index < pages.length - 1 && move(index, 1)}
-            >
-              <ArrowDown aria-hidden="true" />
-            </button>
+            {Switch({ name: page })}
+            {!shown && !modulesOff.includes(page) && (
+              <button
+                type="button"
+                className="pds-button pds-button-sm"
+                onClick={() => save({ pages: show(page) })}
+              >
+                {t('Show in the side bar')}
+              </button>
+            )}
+            <MoveButtons
+              name={moduleTitle(page)}
+              index={index}
+              count={pages.length}
+              move={(by) => save({ pages: moved(pages, index, by) })}
+            />
           </li>
         ))}
+        {SWITCHES.filter((name) => !pages.some(({ page }) => page === name)).map((name) => (
+          <li key={name}>{Switch({ name })}</li>
+        ))}
       </ul>
+      <p className="pds-hint">
+        {t('After turning one on, agents may need to reload the deck’s tools.')}
+      </p>
     </section>
   )
 }

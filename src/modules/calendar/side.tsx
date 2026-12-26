@@ -85,10 +85,10 @@ export function DaySide({
           })}
         </ul>
       )}
-      {dayItems.map((Items, index) => (
+      {dayItems().map((Items, index) => (
         <Items key={index} date={day} />
       ))}
-      {dayPages.map(({ label, address }) => (
+      {dayPages().map(({ label, address }) => (
         <a key={label} className="deck-link justify-self-start" href={address(day)}>
           {t(label)}
         </a>

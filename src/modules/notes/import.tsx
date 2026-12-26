@@ -166,13 +166,14 @@ async function readSources(all: Source[], fallback: string, say: Say): Promise<W
   checkSpace(planned.notes.length, pages.length)
   const added = new Map<string, string>()
   const failed: string[] = []
-  const used = addPicture ? planned.pictures : []
+  const add = addPicture()
+  const used = add ? planned.pictures : []
   for (const [index, path] of used.entries()) {
     say(t('Adding picture {number} of {total}…', { number: index + 1, total: used.length }))
     try {
       const picture = await pictures.get(path)!.read()
       const type = picture.type || TYPES[path.split('.').at(-1)!.toLowerCase()] || ''
-      added.set(path, await addPicture!(new File([picture], path.split('/').at(-1)!, { type })))
+      added.set(path, await add!(new File([picture], path.split('/').at(-1)!, { type })))
     } catch (error) {
       console.error(`${path} could not be added`, error)
       failed.push(path)

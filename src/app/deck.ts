@@ -3,7 +3,13 @@ import type { LucideIcon } from 'lucide-react'
 import type { PageName } from '../shared/pages.js'
 import type { IconName } from '../shared/icons.js'
 import type { Message } from './language.js'
-import { CommandFailure, runCommand, type Settings, type Widget } from './api.js'
+import {
+  CommandFailure,
+  runCommand,
+  type DashboardInfo,
+  type Settings,
+  type Widget,
+} from './api.js'
 
 interface DeckState {
   /** Changes whenever anything in the deck does. */
@@ -14,6 +20,7 @@ interface DeckState {
   refresh: () => Promise<void>
   /** Null until the deck has loaded. */
   settings: Settings | null
+  dashboards: DashboardInfo[]
   /** Opens search. */
   search: () => void
 }
@@ -23,6 +30,7 @@ export const DeckContext = createContext<DeckState>({
   today: '',
   refresh: async () => {},
   settings: null,
+  dashboards: [],
   search: () => {},
 })
 export const useDeck = () => useContext(DeckContext)

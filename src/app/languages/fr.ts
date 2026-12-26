@@ -19,9 +19,6 @@ export default {
   You: 'Vous',
   Everyone: 'Tout le monde',
   'Changes by': 'Changements de',
-  'On a phone, the first three are always in reach. Search opens any page.':
-    'Sur un téléphone, les trois premières restent à portée de main. La recherche ouvre toutes les pages.',
-  'Pages in the side bar': 'Pages de la barre latérale',
   Agents: 'Agents',
   'Look and theme': 'Apparence et thème',
   General: 'Général',
@@ -66,6 +63,9 @@ export default {
     'Ajoutez un widget ici ou demandez à un agent d’en créer un. L’adresse à donner à un agent se trouve dans les Réglages.',
 
   // Shared by several pages
+  'What you had there is kept.': 'Ce qu’il contenait est conservé.',
+  'Turn it on in Settings': 'L’activer dans les réglages',
+  '{module} is turned off.': 'Module désactivé : {module}.',
   Close: 'Fermer',
   Save: 'Enregistrer',
   'Saving…': 'Enregistrement…',
@@ -132,6 +132,16 @@ export default {
   'A deck holds up to {max} open tasks.': 'Un deck contient au maximum {max} tâches en cours.',
 
   // Settings
+  'After turning one on, agents may need to reload the deck’s tools.':
+    'Après avoir activé un module, il faut parfois recharger les outils du deck dans vos agents.',
+  'Show in the side bar': 'Afficher dans la barre latérale',
+  'The first one opens with the deck, and is always in reach on a phone.':
+    'Le premier s’affiche à l’ouverture du deck, et reste à portée de main sur un téléphone.',
+  'The order is that of the side bar. On a phone, the first three are always in reach.':
+    'L’ordre est celui de la barre latérale. Sur un téléphone, les trois premiers restent à portée de main.',
+  'Turn off what you do not use. It leaves the side bar, Search and the choice of widgets, and agents lose its tools. What you had there is kept.':
+    'Désactivez ce que vous n’utilisez pas. Le module disparaît de la barre latérale, de la recherche et du choix de widgets, et les agents perdent ses outils. Ce qu’il contenait est conservé.',
+  Modules: 'Modules',
   'Name of the deck': 'Nom du deck',
   Appearance: 'Apparence',
   'Appearance: {choice}': 'Apparence : {choice}',
@@ -1383,6 +1393,8 @@ les clés de vos connexions n’y sont pas.
   'Reload this page and sign in.': 'Rechargez cette page et connectez-vous.',
 
   // What the deck refuses, and why
+  'The {module} module is turned off. The owner can turn it on in Settings, under General.':
+    'Le module {module} est désactivé. Vous pouvez l’activer dans les réglages, sous Général.',
   'There is no {type} with this id.': 'Cet élément n’est plus sur le deck.',
   'This {type} is in the trash.': 'Cet élément est dans la corbeille.',
   'This {type} is in the trash. Restore it first.':

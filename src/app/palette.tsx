@@ -6,7 +6,7 @@ import { withoutMarks } from '../shared/markdown.js'
 import { runCommand } from './api.js'
 import { useDeck } from './deck.js'
 import { Dialog } from './dialog.js'
-import { quickAdds, typeIcons } from './modules.js'
+import { isModuleOff, moduleOfRecord, quickAdds, typeIcons } from './modules.js'
 import { addRecent, readRecent } from './recent.js'
 import { typeLabel } from './record-types.js'
 
@@ -140,7 +140,9 @@ function Search({
   const listId = useId()
   const box = useRef<HTMLInputElement>(null)
   const { refresh } = useDeck()
-  const [recent] = useState(() => readRecent().filter(({ type }) => typeLabel(type)))
+  const [recent] = useState(() =>
+    readRecent().filter(({ type }) => typeLabel(type) && !isModuleOff(moduleOfRecord(type))),
+  )
   const [text, setText] = useState('')
   const [active, setActive] = useState<string | null>(null)
   const [entered, setEntered] = useState(false)
@@ -182,7 +184,7 @@ function Search({
             openResult(result)
           }),
       })),
-    ...(typed ? quickAdds : [])
+    ...(typed ? quickAdds() : [])
       .filter(({ maxLength }) => typed.length <= maxLength)
       .map(({ label, add }) => ({
         key: label,

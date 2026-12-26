@@ -85,7 +85,7 @@ function replaceText(editor: Editor, markdown: string) {
 /** Loaded once for each time the editor opens, as it is asked for at every letter. */
 async function loadTargets(): Promise<LinkTarget[]> {
   try {
-    return (await Promise.all(linkTargets.map(({ load }) => load()))).flat()
+    return (await Promise.all(linkTargets().map(({ load }) => load()))).flat()
   } catch (error) {
     console.error('Could not list what to link to', error)
     return []
@@ -131,13 +131,13 @@ export default function RichText({
   const [adding, setAdding] = useState(0)
   const [problem, setProblem] = useState<string | null>(null)
   const targets = useRef<Promise<LinkTarget[]>>(null)
-  const creator = linkTargets.find(({ create }) => create)?.create
+  const creator = linkTargets().find(({ create }) => create)?.create
   const listener = useRef<MenuListener>({
     show: setMenu,
     handleKey: () => false,
     openLink: () => setBox('link'),
     openPicture: () => setBox('picture'),
-    hasPictures: addPicture !== undefined,
+    hasPictures: addPicture() !== undefined,
     linkTargets: () => (targets.current ??= loadTargets()),
     createTarget:
       creator &&
@@ -246,7 +246,7 @@ export default function RichText({
     return { at: () => at, stop: () => editor.off('transaction', move) }
   }
 
-  const make = makeTask
+  const make = makeTask()
   const toTask =
     from && make
       ? (position: number) =>
@@ -267,13 +267,14 @@ export default function RichText({
 
   /** Uploads pictures, then puts them where they were dropped, which may have moved by then. */
   async function addAll(files: File[], position: number) {
-    if (!addPicture) return
+    const add = addPicture()
+    if (!add) return
     const place = follower(position)
     setProblem(null)
     setAdding((count) => count + files.length)
     for (const file of files) {
       try {
-        const address = await addPicture(file)
+        const address = await add(file)
         if (!editor.isDestroyed) insertPicture(address, place.at())
       } catch (error) {
         setProblem((error as Error).message)

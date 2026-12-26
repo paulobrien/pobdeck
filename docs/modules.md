@@ -91,6 +91,12 @@ The picture is the widget itself, drawn small. `settings` fills it in, and `own`
 
 `results` says how to open each of the module's record types from search: a label, and a dialog that gets an `id`. Load the record with `LoadRecord` from `src/app/record.tsx`. Give an `address` instead if the record has a page of its own. Search leaves out types that are not listed. `quickAdd` adds something from the text typed in the palette. `scheduled` in `module.ts` runs every ten minutes with nobody signed in. If it changes what the page shows without an entry in the activity log, as reading a calendar does, `changeMarker` gives the page something that differs, so it knows to load again. `companions` on a record type names tables for what its history must not keep, such as a secret, and permanent deletion clears them. `linkTargets` lists what the text editor can link to, by title and address, such as `#/notes/<id>`. Its optional `create` adds one that does not exist yet.
 
+## Turning a module off
+
+The owner can turn off every module but `deck`. Add the name of its folder to `SWITCHES` in `src/shared/pages.ts`, or to `PAGES` if it has a screen; a test checks that none is missing. `modulesOff` in the settings holds those that are off, and the core does the rest: its commands are not offered over MCP, its records leave search, its widgets cannot be added, its `overview` and `scheduled` do not run, and its page and widgets say that it is off. Its records stay in history, the trash and the download.
+
+What a module gives to others goes too, so call `addPicture()` and the like when you need them, do not keep what they return, and expect none.
+
 ## Abilities other modules can use
 
 Modules do not import each other. One that can do something useful to others exports it in `ui.tsx`, and the rest find it through `src/app/modules.ts`:

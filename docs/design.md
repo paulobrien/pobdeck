@@ -35,6 +35,8 @@ Last updated 26 December 2026. The build plans and trial reports that this repla
 - On a wide window, the chosen task or tracked item opens beside the list, which stays in use. Changes to a task there save by themselves, as they do in a note. Narrower windows use a dialog with a Save button.
 - What was opened last, whether the side bar is folded and which calendars are hidden are kept in the browser, not in the deck. They belong to one screen, and logging them would fill History.
 - The gallery draws real widgets from the owner's things, so what is chosen looks like what is added. A new deck gets made-up examples.
+- The order of the dashboards and the modules that are off are in the settings, so each change is one entry in History. A dashboard keeps its place while it is in the trash.
+- Agents are not offered the tools of a module that is off. The page can still run its commands, because hiding them there is tidiness and not security.
 
 ## Dashboards, widgets and themes
 

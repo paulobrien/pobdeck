@@ -1,4 +1,4 @@
-import type { PageChoice } from '../shared/pages.js'
+import type { ModuleName, PageChoice } from '../shared/pages.js'
 import type { LabelColour } from '../shared/colours.js'
 import type { Box } from '../shared/grid.js'
 import type { IconName } from '../shared/icons.js'
@@ -21,6 +21,9 @@ export interface Settings {
   dayStart: number
   language: LanguageSetting
   pages: PageChoice[]
+  modulesOff: ModuleName[]
+  /** Ids of those the owner has placed. The deck's list is already in order. */
+  dashboardOrder: string[]
   version: number
 }
 export interface Theme {

@@ -78,7 +78,7 @@ Every record carries an id, timestamps, a version number and the actor that last
 
 ### Module contract
 
-Each module is a folder that declares its database migrations, settings schema, commands, MCP tools, screens and widgets. The core discovers modules at build time. Switching one off in settings is not built yet.
+Each module is a folder that declares its database migrations, settings schema, commands, MCP tools, screens and widgets. The core discovers modules at build time. The owner can turn off any but the deck's own widgets in settings, which keeps its data.
 
 ## Modules and dashboard widgets
 

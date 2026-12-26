@@ -41,24 +41,26 @@ const deckOverview = defineRead({
   }),
   async run(_input, context) {
     const { db } = context
-    const [dashboards, summaries, trashCounts, settings] = await Promise.all([
-      readDeck(db),
+    const settings = await readSettings(db)
+    const off = new Set<string>(settings.modulesOff)
+    const [dashboards, summaries, trashCounts, theme] = await Promise.all([
+      readDeck(db, settings.dashboardOrder),
       Promise.all(
         modules.flatMap((module) =>
-          module.overview
+          module.overview && !off.has(module.name)
             ? [module.overview(context).then((summary) => [module.name, summary] as const)]
             : [],
         ),
       ),
       Promise.all(listedTypes.map((type) => countRecords(db, type, 'trash'))),
-      readSettings(db),
+      resolveTheme(db, settings.theme),
     ])
     return {
       dashboards,
       modules: Object.fromEntries(summaries),
       trashCount: trashCounts.reduce((total, count) => total + count, 0),
       settings,
-      theme: await resolveTheme(db, settings.theme),
+      theme,
       release: version,
     }
   },

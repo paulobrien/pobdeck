@@ -25,13 +25,15 @@ import { isOwn, isQuiet, onAsked } from './changes.js'
 import { NameDialog } from './dashboard-dialogs.js'
 import { DashboardPage } from './dashboard-page.js'
 import { DeckContext } from './deck.js'
+import { Empty } from './empty.js'
 import { HistoryScreen } from './history-screen.js'
 import { Icon } from './icons.js'
 import { t, type Message } from './language.js'
-import { resultTypes, screens } from './modules.js'
+import { isModuleOff, moduleTitle, resultTypes, screens, setModulesOff } from './modules.js'
 import { mount } from './mount.js'
 import { BottomBar, SideBar } from './navigation.js'
 import { NewVersion } from './new-version.js'
+import { PageHeader } from './page-header.js'
 import { Palette, type Destination, type Result } from './palette.js'
 import { SettingsScreen } from './settings-screen.js'
 import { ThemeDialog } from './theme-dialog.js'
@@ -51,11 +53,27 @@ const CORE_SCREENS: {
 const allScreens = [...screens, ...CORE_SCREENS]
 
 const REFRESH_MS = 3000
+const NONE: DashboardData[] = []
 
 interface Overview {
   dashboards: DashboardData[]
   settings: Settings
   theme: Theme
+}
+
+/** In place of the page of a module that is off, for old links and bookmarks. */
+function TurnedOff({ name }: { name: string }) {
+  return (
+    <>
+      <PageHeader title={moduleTitle(name)} />
+      <Empty title={t('{module} is turned off.', { module: moduleTitle(name) })}>
+        {t('What you had there is kept.')}{' '}
+        <a href="#/settings/general" className="deck-link">
+          {t('Turn it on in Settings')}
+        </a>
+      </Empty>
+    </>
+  )
 }
 
 function App() {
@@ -90,6 +108,7 @@ function App() {
         settings.current = overview.settings
         applyLook({ appearance: overview.settings.appearance, theme: overview.theme })
         await applyLanguage(overview.settings.language)
+        setModulesOff(overview.settings.modulesOff)
         setDeck(overview)
         setRevision((value) => value + 1)
       } else if (failed.current) {
@@ -132,9 +151,17 @@ function App() {
   }, [refresh])
 
   const saved = deck?.settings ?? null
+  const dashboards = deck?.dashboards ?? NONE
   const context = useMemo(
-    () => ({ revision, today, refresh, settings: saved, search: () => setOpen('palette') }),
-    [revision, today, refresh, saved],
+    () => ({
+      revision,
+      today,
+      refresh,
+      settings: saved,
+      dashboards,
+      search: () => setOpen('palette'),
+    }),
+    [revision, today, refresh, saved, dashboards],
   )
   const close = () => setOpen(null)
   const targetShown = useCallback(() => setTarget(null), [])
@@ -206,7 +233,9 @@ function App() {
     ...deck.dashboards.map(({ id, name, icon }) =>
       page(name, id, icon ? <Icon name={icon} /> : <LayoutDashboard />),
     ),
-    ...screens.map(({ name, title, icon: Drawing }) => page(t(title), `/${name}`, <Drawing />)),
+    ...screens
+      .filter(({ name }) => !isModuleOff(name))
+      .map(({ name, title, icon: Drawing }) => page(t(title), `/${name}`, <Drawing />)),
     ...(dashboard
       ? [
           action(t('Add widget'), () => setOpen('add')),
@@ -264,7 +293,11 @@ function App() {
           )}
           {deck && Screen && (
             <Boundary key={screen?.name}>
-              <Screen path={path} />
+              {isModuleOff(screen?.name) ? (
+                <TurnedOff name={screen!.name} />
+              ) : (
+                <Screen path={path} />
+              )}
             </Boundary>
           )}
           {deck && dashboard && (

@@ -76,7 +76,11 @@ export function WidgetGallery({
   const shelves: { name: Shelf; label: string }[] = [
     { name: 'suggested', label: t('Suggested') },
     { name: 'all', label: t('All') },
-    ...GROUPS.map((name) => ({ name, label: t(name) })),
+    // One whose module is off has nothing in it.
+    ...GROUPS.filter((name) => onShelfOf(name).length > 0).map((name) => ({
+      name,
+      label: t(name),
+    })),
   ]
   return (
     <div className="deck-picker">

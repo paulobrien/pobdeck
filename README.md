@@ -369,7 +369,9 @@ The tracked items filter is a row of buttons that narrows every box of tracked i
 
 ## Name and themes
 
-The side bar lists your dashboards and the pages, and folds to icons. On a phone, a bar along the bottom has the first few, with the rest under **More**. **Settings > General** changes the order of the pages and leaves out those you do not use. A number beside a page counts what needs you there, such as overdue tasks.
+The side bar lists your dashboards and the pages, and folds to icons. On a phone, a bar along the bottom has the first few, with the rest under **More**. **Settings > General** changes the order of both. The first dashboard opens with the deck, and is the one on a phone's bar. A number beside a page counts what needs you there, such as overdue tasks.
+
+**To turn off a module you do not use**, such as Habits or Live data, clear its box under **Settings > General > Modules**. Its page, its search results and its widgets in the gallery go, and agents lose its tools. Widgets of it that are already on a dashboard say that it is off. Followed calendars are not refreshed and live charts record nothing while their module is off. Everything you had is kept, and is still in **Your data**, so you can turn it on again. Agents may then need to reload the deck's tools, or reconnect.
 
 The deck is called My Deck until you change its name under **Settings > General**. The name is at the top of every page and in the browser tab, and is used when you install the deck as an app. An app that is already installed may keep its old name.
 
